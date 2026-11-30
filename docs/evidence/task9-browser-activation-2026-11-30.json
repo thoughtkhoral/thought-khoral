@@ -1,0 +1,109 @@
+{
+  "kind": "routing-corrected-browser-window-attempt",
+  "proposedPacketSha256": "145cb937d08df66c613d17cbd771d917b6019c8bc1491d3425e16c08994d9768",
+  "rootExecutionCommit": "1879000e61cc99690cd627bb202e96a610b5964f",
+  "platformExecutionCommit": "b0bf95de7c706ac188819334af79b970298d0a30",
+  "startedAt": "2026-11-30T16:37:57.403120+00:00",
+  "expiresAt": "2026-11-30T17:37:57.403120+00:00",
+  "endedAt": "2026-11-30T16:38:47.123112+00:00",
+  "durationSeconds": 49.72,
+  "status": "stopped-base-restored",
+  "activationApproved": true,
+  "providerCallsApproved": false,
+  "toolProbesApproved": false,
+  "initialStateSnapshots": [
+    {
+      "sourceUnchanged": true,
+      "counts": {
+        "conversations": 0,
+        "receipts": 0
+      },
+      "queriedPrivateCopyOnly": true
+    },
+    {
+      "pendingRecoveryRecords": 0,
+      "stateUnchanged": true
+    }
+  ],
+  "finalStateSnapshots": [
+    {
+      "sourceUnchanged": true,
+      "counts": {
+        "conversations": 0,
+        "receipts": 0
+      },
+      "queriedPrivateCopyOnly": true
+    },
+    {
+      "pendingRecoveryRecords": 0,
+      "stateUnchanged": true
+    }
+  ],
+  "protectedContainersAndMountsPreserved": true,
+  "sevenBaseServicesHealthy": true,
+  "optInServicesStopped": true,
+  "recordedAt": "2026-11-30T16:53:46.602752+00:00",
+  "result": "incomplete: operator route-inspection dependency absent",
+  "inspectionFailure": {
+    "expectedExecutable": "ip",
+    "actualFailure": "FileNotFoundError",
+    "location": "namespace route inspection before proxy/worker/mediator startup",
+    "classification": "operator instrumentation; actual isolation proof incomplete"
+  },
+  "reviewedUiImage": "sha256:685f3e5ab2af74be76a0855cf94e61e4d139b3fec9f085675d39aef46ce3b634",
+  "runningUiImageAfterRecovery": "sha256:05a28c0bc46bfa1d22b71f497981e4a8ad7cfbe01d6e609e7a291fe6cefb92cc",
+  "reviewedUiImageActivated": false,
+  "codexNamespaceOwnerStartedThenStopped": true,
+  "codexProxyWorkerMediatorStarted": false,
+  "postgresCountsAfterRecovery": {
+    "conversations": 0,
+    "tasks": 0
+  },
+  "providerCalls": 0,
+  "explicitCodexTurns": 0,
+  "protectedServices": [
+    "PostgreSQL",
+    "Keycloak",
+    "memory"
+  ],
+  "baseDependentsRecreatedWithOriginalImages": true,
+  "nginxUnchangedConfigurationValidatedAndReloaded": true,
+  "uiAndKeycloakHttpStatusAfterRecovery": 200,
+  "browserRecovery": {
+    "controller": "Safari native accessibility",
+    "aliceReloadAndExplicitRoomReentry": "passed",
+    "connectedRoom": "09301130-2026-4000-8000-000000000001",
+    "bobPrivateContext": "locked by Safari; requires operator authentication",
+    "messagesOrTasksSubmitted": 0
+  },
+  "routeInspectorCorrection": {
+    "location": "private operational helper; no product source/image changes",
+    "method": "Python standard-library NETLINK_ROUTE dumps of all routing tables, addresses and policy rules; /sys interface inventory",
+    "verification": {
+      "actualKernelDump": "passed",
+      "allTablesRead": true,
+      "interfaces": [
+        "lo"
+      ],
+      "routeRecords": 4,
+      "policyRules": 7,
+      "negativeRouteCasesRejected": 6,
+      "requiredExternalCommands": 0
+    },
+    "realTwoInterfaceNamespaceVerification": "pending",
+    "sha256": "978cf73ea12e88ca312b8c0c791d235a1187cffb8608bd8e92f0921ac382e72a"
+  },
+  "admissionRenewed": false,
+  "windowRestarted": false,
+  "sourcePublished": false,
+  "imagePublished": false,
+  "runtimeSourceChanged": false,
+  "task9Accepted": false,
+  "remainingGates": [
+    "unlock and reverify the independent private browser context",
+    "review a fresh bounded no-turn browser attempt with corrected inspection",
+    "complete admitted-stack browser evidence",
+    "separately approved live/provider/isolation acceptance",
+    "aggregate Task 9 review"
+  ]
+}

@@ -4,20 +4,16 @@
 
 **Goal:** Let humans explicitly address a shared Codex room participant that uses authorized room conversation history and survives ordinary restart.
 
-**Current next actions — 2026-11-30:** Review the exact changed-image
-provider-isolated no-turn browser packet in the
-[resumption procedure](task9-acceptance-resumption-2026-11-30.md#routing-corrected-browser-packet).
-The approved [routing correction](task9-browser-api-routing-proposal-2026-11-30.md)
-is implemented and verified locally: seven baked-image proxy tests, four
-interruption-cleanup cases, 54 offline guards and five Compose tests pass.
-The [correction report](../../../docs/task9-browser-routing-correction-2026-11-30.md)
-records exact source/image identities. Earlier composed cleanup, recipient/image
-and two-human browser prerequisites retain their scope. Use the explicit
-`packaged-v1.1-runtime-compat` profile and prepared durable inputs. The running
-stack is unchanged; Codex/mediator remain off. Changed-image activation,
-provider/live verification, publication and aggregate Task 9 acceptance remain
-separate gates. Historical unqualified live commands below do not govern this
-provider-isolated no-turn window.
+**Current next actions — 2026-11-30:** Restore the independent private-browser
+context, then review a fresh bounded no-turn attempt using the corrected route
+inspector and unchanged reviewed sources/images. The last approved startup
+stopped because the operator inspection used `ip`, absent from the frozen image;
+the supervisor restored seven healthy original-image base services. The
+[attempt report](../../../docs/task9-browser-activation-2026-11-30.md) records
+scope, exact execution identities, recovery and the verified replacement kernel
+inspector. The [routing correction](../../../docs/task9-browser-routing-correction-2026-11-30.md)
+retains its package-test evidence. Admitted-stack browser checks did not run;
+provider/live, publication and aggregate Task 9 acceptance remain open.
 
 **Architecture:** Keep the retained room socket and deterministic Reference Agent unchanged. A separately versioned HTTP conversation API creates atomic public prompts/tasks, mediates revision-bound room context through the agent gateway, and records accepted Codex replies as ordinary room messages. An independent Rust A2A worker owns pinned Codex app-server processes, native history, and SQLite execution receipts.
 

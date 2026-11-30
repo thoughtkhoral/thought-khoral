@@ -1,5 +1,14 @@
 # Current ThoughtKhoral workspace
 
+Latest activation attempt — 2026-11-30: startup stopped at actual route
+inspection because the operator used `ip`, absent from the frozen image. The
+supervisor restored seven healthy base services with original images and
+protected state unchanged. Proxy/worker/mediator and corrected UI were not
+started; no provider call or turn occurred. A replacement read-only kernel
+inspector passes checks in the exact image. Safari's private fixture window is
+currently locked and needs operator authentication before a fresh browser
+attempt. See the [execution report](task9-browser-activation-2026-11-30.md) for actual scope and remaining gates.
+
 Updated 2026-11-30 from the [workspace-state specification](../.ai/specs/how/workspace-state.md),
 [acceptance resumption plan](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
 and [coordinated acceptance record](../.ai/specs/how/codex-room-conversations-implementation-plan.md).

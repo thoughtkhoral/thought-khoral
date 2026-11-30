@@ -1,5 +1,13 @@
 # Task 9 acceptance resumption plan — 2026-11-30
 
+**Subsequent activation result:** The approved changed-image attempt stopped
+at actual route inspection because the operator used a utility absent from the
+frozen image. The supervisor restored the healthy original-image base after
+49.720 seconds. No proxy/worker/mediator or corrected UI startup occurred. The
+[execution report](../../../docs/task9-browser-activation-2026-11-30.md)
+records the verified operational-inspector correction and locked private-browser
+prerequisite. The window is closed; no admission renewal or restart occurred.
+
 **Latest execution:** The subsequently approved narrow routing correction is
 implemented, tested and rebuilt locally. The
 [correction report](../../../docs/task9-browser-routing-correction-2026-11-30.md)

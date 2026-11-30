@@ -1,5 +1,14 @@
 # Codex room conversations: cross-project status
 
+Latest activation attempt — 2026-11-30: startup stopped at actual route
+inspection because the operator used `ip`, absent from the frozen image. The
+supervisor restored seven healthy base services with original images and
+protected state unchanged. Proxy/worker/mediator and corrected UI were not
+started; no provider call or turn occurred. A replacement read-only kernel
+inspector passes checks in the exact image. Safari's private fixture window is
+currently locked and needs operator authentication before a fresh browser
+attempt. See the [execution report](task9-browser-activation-2026-11-30.md) for actual scope and remaining gates.
+
 Latest local correction — 2026-11-30: the approved conversation HTTP proxy
 is implemented and the rebuilt UI image passes seven actual nginx scenarios.
 Four interruption-cleanup cases, 54 offline guards and five Compose tests pass;
