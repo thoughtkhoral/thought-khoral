@@ -1,5 +1,13 @@
 # Codex room conversations: cross-project status
 
+Latest readiness — 2026-11-30: Safari's private fixture window is unlocked.
+Bob login/callback and explicit room entry pass; Alice and Bob are both online.
+A fresh packet with the verified kernel route inspector, unchanged reviewed
+images and a new internal-only provider network passes preparation checks.
+No admission clock or service activation began. The
+[fresh-attempt review](task9-browser-retry-readiness-2026-11-30.md) is the current next step; prior failure evidence
+retains its scope.
+
 Latest activation attempt — 2026-11-30: startup stopped at actual route
 inspection because the operator used `ip`, absent from the frozen image. The
 supervisor restored seven healthy base services with original images and

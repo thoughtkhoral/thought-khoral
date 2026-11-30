@@ -1,5 +1,10 @@
 # Task 9 acceptance resumption plan — 2026-11-30
 
+**Current readiness:** The operator unlocked Safari's private fixture window.
+Bob login/callback and explicit room entry pass, with Alice/Bob both online.
+The [fresh-attempt packet](#fresh-attempt-after-inspection-correction) is prepared
+for activation review; no new admission clock or runtime startup occurred.
+
 **Subsequent activation result:** The approved changed-image attempt stopped
 at actual route inspection because the operator used a utility absent from the
 frozen image. The supervisor restored the healthy original-image base after
@@ -378,3 +383,29 @@ agent interoperability. This plan establishes no adoption or productivity claim.
 
 See the [resumption report](../../../docs/task9-acceptance-resumption-2026-11-30.md)
 and [sanitized receipt](../../../docs/evidence/task9-acceptance-resumption-2026-11-30.json).
+
+## Fresh attempt after inspection correction
+
+The first changed-image window stopped at missing `ip` instrumentation and
+restored the original base. The private-browser prerequisite is now resolved.
+The [fresh-attempt report](../../../docs/task9-browser-retry-readiness-2026-11-30.md)
+and [receipt](../../../docs/evidence/task9-browser-retry-readiness-2026-11-30.json)
+record the complete proposed packet. SHA-256:
+`05e6ab9f49d911fe04971e335228da41412948114e1962243ce00f5b6a1b7155`.
+
+Use the same platform `b0bf95d`, UI image `sha256:685f3e5ab2af74be76a0855cf94e61e4d139b3fec9f085675d39aef46ce3b634`,
+all component/profile pins and the same five-file order, with only the final
+private provider-network override using fresh internal-only network
+`thought-khoral-codex-browser-provider-20261130-r2`. The durable
+`routing-corrected-window-20261130-r2` directory retains the proposed packet,
+render, corrected inspector and single supervisor. All approval flags are false.
+
+After fresh activation approval, recheck current clean sources, both browser
+contexts, exclusive ownership, zero work and protected state. Set the fixed
+expiry once to startup plus 3,600 seconds; never reuse or renew the failed
+window. Preserve its failure evidence. Require actual kernel route/interface
+inspection, including all routing tables, before starting proxy/worker/mediator.
+The read-only netlink inspector works in the exact frozen image and rejects all
+six unsafe-route fixtures; its real two-interface namespace result remains open.
+All original provider-isolated no-turn scope and shutdown/base-recovery
+requirements apply. No model/provider/tool call or aggregate acceptance follows.

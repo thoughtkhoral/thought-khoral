@@ -4,16 +4,13 @@
 
 **Goal:** Let humans explicitly address a shared Codex room participant that uses authorized room conversation history and survives ordinary restart.
 
-**Current next actions — 2026-11-30:** Restore the independent private-browser
-context, then review a fresh bounded no-turn attempt using the corrected route
-inspector and unchanged reviewed sources/images. The last approved startup
-stopped because the operator inspection used `ip`, absent from the frozen image;
-the supervisor restored seven healthy original-image base services. The
-[attempt report](../../../docs/task9-browser-activation-2026-11-30.md) records
-scope, exact execution identities, recovery and the verified replacement kernel
-inspector. The [routing correction](../../../docs/task9-browser-routing-correction-2026-11-30.md)
-retains its package-test evidence. Admitted-stack browser checks did not run;
-provider/live, publication and aggregate Task 9 acceptance remain open.
+**Current next actions — 2026-11-30:** Review the
+[fresh bounded no-turn packet](../../../docs/task9-browser-retry-readiness-2026-11-30.md).
+The unlocked private context passes Bob's login/callback/explicit entry, with
+Alice and Bob both online. The corrected kernel inspector and unchanged exact
+images pass preparation checks. The previous startup's missing-utility failure
+and verified base recovery retain their scope. No new deadline or activation
+began; admitted-stack browser, provider/live and aggregate acceptance remain open.
 
 **Architecture:** Keep the retained room socket and deterministic Reference Agent unchanged. A separately versioned HTTP conversation API creates atomic public prompts/tasks, mediates revision-bound room context through the agent gateway, and records accepted Codex replies as ordinary room messages. An independent Rust A2A worker owns pinned Codex app-server processes, native history, and SQLite execution receipts.
 

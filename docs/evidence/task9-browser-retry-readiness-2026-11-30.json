@@ -1,0 +1,48 @@
+{
+  "recordedAt": "2026-11-30T17:00:26.673746+00:00",
+  "scope": "proposed-provider-isolated-rendered-browser-no-turn-routing-corrected-r2",
+  "packetSha256": "05e6ab9f49d911fe04971e335228da41412948114e1962243ce00f5b6a1b7155",
+  "rootPreparationCommit": "cfa1446463882afbdaca30c6cb45d0cc11f16bab",
+  "platformCommit": "b0bf95de7c706ac188819334af79b970298d0a30",
+  "uiImage": "sha256:685f3e5ab2af74be76a0855cf94e61e4d139b3fec9f085675d39aef46ce3b634",
+  "routeInspection": {
+    "method": "Python standard-library NETLINK_ROUTE and /sys; no ip executable",
+    "helperSha256": "978cf73ea12e88ca312b8c0c791d235a1187cffb8608bd8e92f0921ac382e72a",
+    "verification": {
+      "actualKernelDump": "passed",
+      "allTablesRead": true,
+      "interfaces": [
+        "lo"
+      ],
+      "routeRecords": 4,
+      "policyRules": 7,
+      "negativeRouteCasesRejected": 6,
+      "requiredExternalCommands": 0
+    }
+  },
+  "freshProviderNetwork": "thought-khoral-codex-browser-provider-20261130-r2",
+  "providerNetworkInternal": true,
+  "providerNetworkNameAbsent": true,
+  "fiveFileComposeRender": "passed",
+  "elevenImageIdentitiesVerified": true,
+  "credentialSeparation": "passed",
+  "databaseSchema": "ready",
+  "postgresReadOnlyCounts": {
+    "conversations": 0,
+    "tasks": 0
+  },
+  "browserPrerequisite": {
+    "bobPrivateLoginAndExplicitRoomEntry": "passed",
+    "bothHumansConnectedSameRoom": true,
+    "securitySettingsChanged": false
+  },
+  "admissionWindowSeconds": 3600,
+  "admissionClockStarted": false,
+  "activationApproved": false,
+  "providerCallsApproved": false,
+  "toolProbesApproved": false,
+  "stackActivated": false,
+  "providerCalls": 0,
+  "supervisorSha256": "a5603b31d6b6deb90aa43656bb902ad754cdd3faa2f2ea70c59edf096d15ab00",
+  "supervisorStateSnapshotDependencies": "embedded reviewed read-only copy/SQLite and recovery inspections; no temporary script dependency"
+}
