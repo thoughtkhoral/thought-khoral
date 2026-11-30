@@ -1,5 +1,12 @@
 # ThoughtKhoral specification index
 
+Latest execution — 2026-11-30: the fresh window reached admitted browser
+controls, then failed on operator-supervisor readiness/recovery defects. Manual
+exact-ID recovery restored the healthy original seven-service base and protected
+state. No turn was submitted. Independent review found further lifecycle gaps;
+the next work is provider-free supervisor hardening before another activation.
+See the [execution and audit](../../docs/task9-browser-r2-execution-2026-11-30.md) and [hardening plan](how/task9-browser-supervisor-hardening-2026-11-30.md).
+
 Latest readiness — 2026-11-30: Safari's private fixture window is unlocked.
 Bob login/callback and explicit room entry pass; Alice and Bob are both online.
 A fresh packet with the verified kernel route inspector, unchanged reviewed

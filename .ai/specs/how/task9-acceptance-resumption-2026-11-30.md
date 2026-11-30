@@ -1,5 +1,12 @@
 # Task 9 acceptance resumption plan — 2026-11-30
 
+**Latest result:** The maintainer approved the fresh r2 packet. The attempt
+reached admitted UI controls, but operator-supervisor readiness and recovery
+defects prevented acceptance. Manual recovery restored the original healthy base.
+The [execution/audit](../../../docs/task9-browser-r2-execution-2026-11-30.md)
+and [provider-free hardening plan](task9-browser-supervisor-hardening-2026-11-30.md)
+supersede earlier next-activation instructions. No further window is ready.
+
 **Current readiness:** The operator unlocked Safari's private fixture window.
 Bob login/callback and explicit room entry pass, with Alice/Bob both online.
 The [fresh-attempt packet](#fresh-attempt-after-inspection-correction) is prepared
@@ -398,7 +405,9 @@ all component/profile pins and the same five-file order, with only the final
 private provider-network override using fresh internal-only network
 `thought-khoral-codex-browser-provider-20261130-r2`. The durable
 `routing-corrected-window-20261130-r2` directory retains the proposed packet,
-render, corrected inspector and single supervisor. All approval flags are false.
+render, corrected inspector and single supervisor. All proposed-packet flags are false. The maintainer subsequently approved this
+exact r2 packet with “approve”; its execution is now closed and incomplete, as
+recorded above. That approval does not authorize another window.
 
 After fresh activation approval, recheck current clean sources, both browser
 contexts, exclusive ownership, zero work and protected state. Set the fixed

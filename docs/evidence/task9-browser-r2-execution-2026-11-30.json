@@ -1,0 +1,161 @@
+{
+  "kind": "provider-isolated-browser-r2-execution",
+  "result": "incomplete: supervisor readiness and recovery defects",
+  "authority": "maintainer approved exact fresh packet",
+  "packetSha256": "05e6ab9f49d911fe04971e335228da41412948114e1962243ce00f5b6a1b7155",
+  "rootExecutionCommit": "a7570079a9e2cdf4e3af1e514d30428f26250ffd",
+  "platformExecutionCommit": "b0bf95de7c706ac188819334af79b970298d0a30",
+  "reviewedUiImage": "sha256:685f3e5ab2af74be76a0855cf94e61e4d139b3fec9f085675d39aef46ce3b634",
+  "startedAt": "2026-11-30T17:18:56.463284+00:00",
+  "fixedExpiry": "2026-11-30T18:18:56.463284+00:00",
+  "supervisorEndedAt": "2026-11-30T17:21:56.065866+00:00",
+  "supervisorDurationSeconds": 179.602,
+  "supervisorStatus": "recovery-unverified",
+  "supervisorFailure": "full stack health timeout",
+  "supervisorRecoveryFailure": "command failed: podman rm",
+  "manualRecovery": {
+    "recordedAt": "2026-11-30T17:23:36.155511+00:00",
+    "manualRecovery": "passed",
+    "sevenBaseServicesHealthy": true,
+    "optInServicesAbsent": true,
+    "protectedIdsAndMountsPreserved": true,
+    "postgresReadOnlyCounts": {
+      "conversations": 0,
+      "tasks": 0
+    },
+    "stateSnapshots": [
+      {
+        "sourceUnchanged": true,
+        "counts": {
+          "conversations": 0,
+          "receipts": 0
+        },
+        "queriedPrivateCopyOnly": true
+      },
+      {
+        "pendingRecoveryRecords": 0,
+        "stateUnchanged": true
+      }
+    ],
+    "baseImageSet": "original eleven-image override, seven explicit base services",
+    "nginxValidatedAndUnchangedConfigurationReloaded": true,
+    "uiAndKeycloakHttp200": true,
+    "volumesRemovedOrReplaced": false
+  },
+  "baseBrowserRecovery": {
+    "bobReloadAndExplicitReentry": "connected",
+    "bothFixtureHumansOnline": true,
+    "normalChatControlsPresent": true,
+    "codexControlsAbsent": true,
+    "messagesOrTasksSent": 0
+  },
+  "partialBrowserObservations": {
+    "recordedAt": "2026-11-30T17:22:00.354433+00:00",
+    "browser": "Safari 27.2 native accessibility",
+    "context": "Bob private",
+    "room": "09301130-2026-4000-8000-000000000001",
+    "observed": {
+      "reloadAndExplicitEntry": "connected",
+      "bothFixtureHumansOnline": true,
+      "session": "not started",
+      "initialPair": "gpt-6.1-sol / effort-medium",
+      "modelControl": "GPT-6.1-Sol",
+      "reasoningEffortChoices": 6,
+      "effectiveSettings": "unconfirmed or unavailable",
+      "usage": "Last-request context estimate unavailable.",
+      "sharedRoomDisclosure": "direct human addressing, room history, model selection, reasoning effort, context estimate"
+    },
+    "screenshot": "captured in native-controller tool output; no token shown",
+    "messagesOrTasksSubmitted": 0,
+    "furtherBrowserCases": "stopped after supervisor health-gate mismatch identified",
+    "mediatorState": {
+      "running": false,
+      "configuredHealthcheck": false,
+      "hasStateHealth": false
+    }
+  },
+  "initialQuiescentSnapshots": [
+    {
+      "sourceUnchanged": true,
+      "counts": {
+        "conversations": 0,
+        "receipts": 0
+      },
+      "queriedPrivateCopyOnly": true
+    },
+    {
+      "pendingRecoveryRecords": 0,
+      "stateUnchanged": true
+    }
+  ],
+  "namespaceInspection": {
+    "actualKernelDataCollected": true,
+    "internalNetworksObserved": 2,
+    "fullPolicyAndDumpValidation": "incomplete per independent review"
+  },
+  "providerCallsApproved": false,
+  "toolProbesApproved": false,
+  "explicitCodexTurnsRequested": 0,
+  "providerRequestsIndependentlyCounted": false,
+  "providerActivityClaim": "no provider/model/tool call was requested by the operator; no audited request counter was retained",
+  "admissionRenewed": false,
+  "windowRestarted": false,
+  "databaseMigrated": false,
+  "productRuntimeSourceChanged": false,
+  "sourceOrImagePublished": false,
+  "task9Accepted": false,
+  "independentReview": {
+    "scope": "operator supervisor and route inspector, read-only; no credentials or container actions",
+    "findings": [
+      {
+        "priority": "P1",
+        "issue": "mediator without configured healthcheck falsely fails readiness",
+        "evidence": "actual image/config has no healthcheck; supervisor requires State.Health.Status healthy for every service",
+        "requiredCorrection": "verify all configured healthchecks; require mediator liveness plus authenticated catalog/default projections"
+      },
+      {
+        "priority": "P1",
+        "issue": "failure recovery leaves namespace dependents before removal",
+        "evidence": "stopped mediator blocked podman rm of reference-agent namespace; supervisor recovery ended unverified",
+        "requiredCorrection": "capture exact owned IDs, stop all opt-ins, remove dependents before namespace owners and attempt every recovery step"
+      },
+      {
+        "priority": "P1",
+        "issue": "failed final sample can still select success recovery and exit zero",
+        "evidence": "browserObservationsComplete is set before final sample; exit condition ignores failureType",
+        "requiredCorrection": "set completion only after all gates and derive successful exit from explicit failure-free terminal status"
+      },
+      {
+        "priority": "P1",
+        "issue": "fixed expiry does not bound all sampling/shutdown operations",
+        "evidence": "sequential subprocess timeouts are independent of remaining fixed deadline",
+        "requiredCorrection": "one immutable monotonic deadline, remaining-time command budgets and independently verified shutdown watchdog"
+      },
+      {
+        "priority": "P1",
+        "issue": "firewall gate checks substrings rather than complete effective ordered policy",
+        "evidence": "an earlier ACCEPT could satisfy jump/final REJECT substring assertions",
+        "requiredCorrection": "compare complete approved IPv4/IPv6 ordering and rules before dependent startup"
+      },
+      {
+        "priority": "P2",
+        "issue": "actual execution render is not validated/frozen before startup",
+        "evidence": "supervisor records render then starts services from mutable source paths",
+        "requiredCorrection": "validate and bind exact executing images, mounts, networking and expiry; detect input changes before every mutation"
+      },
+      {
+        "priority": "P2",
+        "issue": "netlink evidence validation misses interrupted dumps and indirect routes",
+        "evidence": "dump flags/completion errors ignored; RTA_NH_ID and policy-rule semantics not rejected or validated",
+        "requiredCorrection": "reject incomplete/error dumps and unapproved indirect routing/rules; cover with provider-free tests"
+      },
+      {
+        "priority": "P2",
+        "issue": "readiness and provider-activity evidence can overstate measurement",
+        "evidence": "ready marker not invalidated at shutdown; providerCalls initialized rather than audited",
+        "requiredCorrection": "invalidate readiness on exit; separate requested scope from measured counters; verify real browser recovery"
+      }
+    ]
+  },
+  "nextWork": "provider-free supervisor lifecycle hardening and independent review before another activation"
+}

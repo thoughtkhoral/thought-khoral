@@ -13,6 +13,7 @@ versioned repositories.
 - [Current workspace status and exact source checkouts](docs/workspace-status.md)
 - [Current acceptance resumption and remaining prerequisites](docs/task9-acceptance-resumption-2026-11-30.md)
 - [Completed prerequisite execution and next browser window](docs/task9-prerequisites-2026-11-30.md)
+- [Latest browser execution, recovery and supervision audit](docs/task9-browser-r2-execution-2026-11-30.md)
 - [Fresh browser-attempt readiness and activation review](docs/task9-browser-retry-readiness-2026-11-30.md)
 - [Latest activation attempt and safe recovery](docs/task9-browser-activation-2026-11-30.md)
 - [Verified local routing correction and next activation packet](docs/task9-browser-routing-correction-2026-11-30.md)
