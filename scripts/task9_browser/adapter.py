@@ -1,0 +1,220 @@
+"""Compose/Podman adapter for BrowserWindow.
+
+The packet binding supplies the read-only source/state/catalog checks and the
+browser controller observations. Those checks remain deployment-specific.
+"""
+from copy import deepcopy
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+from .engine import PodmanSession, container_name
+from .execution import EXPIRY, write_private
+from .gates import GateError, check_services, require
+from .lifecycle import Watchdog
+from .runtime import validate_render
+from .window import AGENT_NS, BASE, BROKER, OPT_IN, OWNER, REFERENCE, UI, WORKER
+
+
+class LocalAdapter(PodmanSession):
+    def __init__(self, commands, active, recovery, run_id, directory, sources, images, networks, evidence, protected_volumes=None):
+        super().__init__(commands, active, recovery, run_id, images, None, sources)
+        self.directory = Path(directory)
+        self.evidence = evidence
+        self.network_names = networks
+        self.protected_volumes = protected_volumes
+        self.receipt_sequence = 0
+
+    def preflight(self, inputs):
+        self.source_inputs.verify()
+        folder = self.directory.stat()
+        require(self.directory.is_dir() and not self.directory.is_symlink() and
+                folder.st_uid == os.getuid() and folder.st_mode & 0o077 == 0 and not any(self.directory.iterdir()),
+                'execution requires an empty owner-only directory')
+        require(self.protected_volumes and set(self.protected_volumes) == {'thought-khoral-postgres-data'},
+                'packet must bind the protected external database volume')
+        validate_render(self.active.reviewed, self.services,
+                        {'thought-khoral-agent-internal', 'thought-khoral-codex-internal',
+                         'thought-khoral-codex-provider'}, self.protected_volumes)
+        validate_render(self.recovery.reviewed, {name: inputs.recovery[name]['image'] for name in BASE},
+                        {'thought-khoral-agent-internal'}, self.protected_volumes)
+        for name, image in self.services.items():
+            require(inputs.active[name]['image'] == image, 'reviewed runtime binding image mismatch')
+            raw = self.commands.run(['podman', 'image', 'inspect', image]).stdout
+            item = json.loads(raw)[0]
+            require(item['Id'].removeprefix('sha256:') == image.removeprefix('sha256:') and
+                    item['Architecture'] == 'arm64' and item['Os'] == 'linux', 'local image identity or architecture mismatch')
+        self.evidence.preflight(self.commands)
+        self._base_expected = inputs.recovery
+        self._network_existing_id = self._network(self.network_names['existing'])['id']
+        probe = self.commands.run(['podman', 'network', 'exists', self.network_names['fresh']], check=False)
+        require(probe.returncode == 1, 'fresh network is not absent')
+        return self.inventory()
+
+    def freeze_execution(self, deadline):
+        self.deadline = self.commands.deadline = deadline
+        self.source_inputs.verify()
+        expiry = deadline.expires_utc.isoformat().replace('+00:00', 'Z')
+        # The final render is produced by the packet binding with the fixed
+        # deadline. Compare every field to the reviewed template before use.
+        render = self.evidence.render_active(expiry, self.commands)
+        self.active.freeze(render, expiry)
+        self.recovery.freeze(self.evidence.render_recovery(self.commands))
+        require(render['services'][WORKER]['environment'][EXPIRY] == expiry, 'wrong admission expiry')
+        require(render['networks']['thought-khoral-codex-provider']['name'] == self.network_names['fresh'],
+                'provider network name differs from approved render')
+        for service in OPT_IN:
+            require(render['services'][service].get('restart', 'no') == 'no', 'opt-in restart policy must be disabled')
+        self.source_inputs.verify()
+
+    def _network(self, name):
+        data = json.loads(self.commands.run(['podman', 'network', 'inspect', name]).stdout)[0]
+        require(data['internal'] is True and data['name'] == name, 'wrong managed network identity or isolation')
+        return data
+
+    def create_internal_network(self):
+        self._inputs(False)
+        name = self.network_names['fresh']
+        self.commands.run(['podman', 'network', 'create', '--internal', '--label',
+                           'io.podman.compose.project=thought-khoral', '--label',
+                           'com.docker.compose.project=thought-khoral', name])
+        info = self._network(name)
+        require(not info.get('containers'), 'fresh network is already occupied')
+        parent = self.network_names['existing']
+        return {parent: self._network_existing_id, name: info['id']}
+
+    def resolve_runtime(self, expected, started):
+        result = deepcopy(expected)
+        for spec in result.values():
+            for option in ('pidMode', 'networkMode'):
+                value = spec[option]
+                if value.startswith('attempt:'):
+                    spec[option] = 'container:' + started[value.removeprefix('attempt:')]
+        return result
+
+    def wait_running(self, name, identifier, health):
+        cutoff = self.deadline.clock() + self.deadline.timeout(50, shutdown=self.shutdown)
+        while self.deadline.clock() < cutoff:
+            item = self.inspect(identifier)
+            try:
+                check_services({name: item}, {name: health})
+            except GateError:
+                time.sleep(min(0.5, max(0, cutoff - self.deadline.clock())))
+            else:
+                return
+        raise TimeoutError('service readiness deadline reached')
+
+    def inspect_isolation(self, identifier):
+        item = self.inspect(identifier)
+        self._attempt_owned(OWNER, item)
+        host = item['HostConfig']
+        require(not host.get('PortBindings') and host['NetworkMode'] != 'host' and host['PidMode'] != 'host',
+                'provider namespace has published ports or host bindings')
+        attachments = {}
+        for name, endpoint in item['NetworkSettings']['Networks'].items():
+            network = self._network(name)
+            require(endpoint['NetworkID'] == network['id'] and not endpoint['GlobalIPv6Address'],
+                    'unexpected network identity or global IPv6 endpoint')
+            attachments[name] = {'id': network['id'], 'internal': network['internal'], 'mac': endpoint['MacAddress'],
+                                 'gateway': endpoint['Gateway'] or endpoint['IPv6Gateway'],
+                                 'address': f"{endpoint['IPAddress']}/{endpoint['IPPrefixLen']}"}
+        routes = Path(__file__).with_name('routes.py').read_bytes()
+        base = ['podman', 'exec', identifier]
+        raw = self.commands.run(['podman', 'exec', '-i', identifier, 'python3', '-', 'lo', 'eth0', 'eth1'], data=routes).stdout
+        resolver = self.commands.run([*base, 'cat', '/etc/resolv.conf']).stdout.decode()
+        dns = [line.split()[1] for line in resolver.splitlines() if line.startswith('nameserver ')]
+        rules = {family: self.commands.run([*base, cmd, '-S']).stdout.decode()
+                 for family, cmd in [('ipv4', 'iptables'), ('ipv6', 'ip6tables')]}
+        return json.loads(raw), attachments, dns, rules
+
+    def retain_isolation_sample(self, snapshot, attachments):
+        self.receipt_sequence += 1
+        data = json.dumps({'namespace':snapshot, 'attachments':attachments}, sort_keys=True).encode()
+        write_private(self.directory / f'isolation-{self.receipt_sequence:04d}.private.json', data)
+
+    def isolation_identity(self, snapshot, attachments):
+        stable = deepcopy(snapshot)
+        for section, cache_type in (('addresses', 6), ('routesAllTables', 12)):
+            for entry in stable[section]:
+                entry['attributes'] = sorted((attr for attr in entry['attributes'] if attr['type'] != cache_type),
+                                             key=lambda attr: attr['type'])
+            stable[section].sort(key=lambda entry: json.dumps(entry, sort_keys=True))
+        return stable, attachments
+
+    def read_catalog_and_defaults(self, actor):
+        require(actor in {'alice', 'bob'}, 'unexpected fixture identity')
+        return self.evidence.read_catalog_and_defaults(actor, self.commands)
+
+    def check_database_zero(self):
+        return self.evidence.check_database_zero(self.commands, shutdown=self.shutdown)
+
+    def check_quiescence(self, *, shutdown):
+        self.check_database_zero()
+        self.evidence.check_worker_and_mediator_quiescence(self.commands, shutdown=shutdown)
+
+    def arm_watchdog(self, deadline, services):
+        require(tuple(services) == OPT_IN, 'watchdog opt-in scope mismatch')
+        self.watchdog = Watchdog([sys.executable, '-m', 'scripts.task9_browser.stop_attempt',
+                                 self.run_id, str(self.directory.resolve()), str(deadline.end)],
+                                 environment=self.commands.environment)
+        # Allow ordinary recovery to start at the work cutoff. If it stalls,
+        # the independent stop process still gets a separate deadline budget.
+        delay = deadline.timeout(deadline.seconds, shutdown=True) - 45
+        self.watchdog.start(delay=delay, timeout=25)
+
+    def disarm_watchdog(self):
+        self.watchdog.disarm()
+
+    def set_ready(self, ready):
+        path = self.directory / 'ready-for-browser.marker'
+        if ready:
+            require(self.watchdog.process.poll() is None, 'shutdown watchdog already inactive')
+            write_private(path, json.dumps({'attempt': self.run_id, 'expiresAt': self.deadline.expires_utc.isoformat()}).encode())
+        else:
+            path.unlink(missing_ok=True)
+
+    def observe(self, sample, deadline):
+        next_sample = deadline.clock() + 15
+        while True:
+            deadline.timeout(1)
+            if deadline.clock() >= next_sample:
+                sample()
+                next_sample = deadline.clock() + 15
+            observations = self.evidence.browser_observations(self.run_id)
+            if observations is not None:
+                break
+            time.sleep(deadline.timeout(0.5))
+        require(observations.get('attempt') == self.run_id and
+                set(observations.get('fixtureHumans', [])) == {'alice', 'bob'} and
+                observations.get('turnsSubmitted') == 0 and
+                observations.get('checks') == {name: 'passed' for name in
+                    ('pkce-callback-entry-reload', 'ordinary-and-targeted-noninvocation',
+                     'codex-targeted-delivery-refusal', 'initial-defaults-and-disclosure')},
+                'incomplete or mismatched browser observations')
+        return {key: observations[key] for key in ('attempt', 'fixtureHumans', 'turnsSubmitted', 'checks')}
+
+    def begin_shutdown(self, deadline):
+        self.shutdown = True
+        self.commands.deadline = deadline
+
+    def restore_base(self, services):
+        require(tuple(services) == BASE, 'unexpected original base scope')
+        restored = {}
+        for name in (BROKER, AGENT_NS, REFERENCE, UI):
+            identifier = self.create(name, timeout_seconds=None, recovery=True)
+            bindings = self.resolve_runtime({name:self._base_expected[name]}, restored)[name]
+            self.start_exact(name, identifier, latest_start=None, timeout_seconds=None, bindings=bindings, recovery=True)
+            self.wait_running(name, identifier, self._base_expected[name]['healthcheck'])
+            restored[name] = identifier
+        return restored
+
+    def verify_opt_ins_stopped(self):
+        items = self.inventory()
+        require(all(not items[name]['State']['Running'] for name in OPT_IN if name in items), 'opt-in shutdown incomplete')
+        return items
+
+    def verify_restored_browser(self):
+        require(self.evidence.verify_restored_browser(self.run_id, self.deadline) is True,
+                'browser/WebSocket recovery has not been verified')

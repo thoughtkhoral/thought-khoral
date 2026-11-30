@@ -1,5 +1,11 @@
 # Task 9 acceptance resumption plan — 2026-11-30
 
+**Offline hardening checkpoint:** The revised lifecycle and validators pass 31
+offline tests, plus disposable frozen-image route and Compose/Podman checks.
+Bind the [offline candidate](../../../docs/task9-browser-supervisor-offline-2026-11-30.md)
+to the packet's read-only evidence and resolve delayed engine-start handling
+before proposing another activation. Earlier matrix results retain their scope.
+
 **Latest result:** The maintainer approved the fresh r2 packet. The attempt
 reached admitted UI controls, but operator-supervisor readiness and recovery
 defects prevented acceptance. Manual recovery restored the original healthy base.

@@ -1,0 +1,98 @@
+"""Independent validation of supervisor evidence and exact-ID cleanup."""
+from dataclasses import dataclass
+import hashlib
+import hmac
+from pathlib import Path
+
+
+class GateError(RuntimeError):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise GateError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+@dataclass(frozen=True)
+class FrozenInputs:
+    fingerprints: tuple
+
+    @classmethod
+    def capture(cls, paths):
+        return cls(tuple((Path(path), digest(Path(path).read_bytes())) for path in paths))
+
+    def verify(self):
+        for path, expected in self.fingerprints:
+            require(hmac.compare_digest(digest(path.read_bytes()), expected), 'reviewed execution input changed')
+
+
+def check_services(inventory, configured_healthchecks):
+    require(inventory.keys() == configured_healthchecks.keys(), 'service inventory mismatch')
+    for name, expects_healthcheck in configured_healthchecks.items():
+        item = inventory[name]
+        test = (item['Config'].get('Healthcheck') or {}).get('Test') or []
+        require(bool(test and test[0] != 'NONE') == expects_healthcheck, f'{name}: healthcheck configuration changed')
+        state = item['State']
+        require(state['Running'] is True and not state.get('Restarting'), f'{name}: process not running')
+        if expects_healthcheck:
+            require(state.get('Health', {}).get('Status') == 'healthy', f'{name}: configured healthcheck failed')
+
+
+def catalog_ready(models, defaults, model, efforts, effort, *, room=None, agent=None):
+    for status, content_type, cache_control, _ in (models, defaults):
+        require(status == 200 and content_type.split(';', 1)[0] == 'application/json', 'catalog/defaults request failed')
+        require('no-store' in {part.strip().lower() for part in cache_control.split(',')}, 'catalog/defaults response can be cached')
+    catalog = models[3]
+    if room is not None and agent is not None:
+        projection = defaults[3]
+        require(projection['roomId'] == room and projection['agentId'] == agent,
+                'defaults projection has unexpected room or agent identity')
+        require(all(body.get('profileVersion') == 'thought-khoral.agent-conversation.v1'
+                    for body in (catalog, projection)), 'unexpected conversation profile')
+    options = catalog.get('data', [])
+    require(len(options) == 1 and options[0]['id'] == model and not catalog.get('nextCursor'), 'admitted model mismatch')
+    actual_efforts = [option['id'] for option in options[0]['supportedReasoningEfforts']]
+    require(set(actual_efforts) == efforts and len(actual_efforts) == len(efforts), 'admitted efforts mismatch')
+    pair = defaults[3]['selectedSettings']
+    revision = catalog.get('catalogRevision')
+    require(bool(revision) and pair == {'model': model, 'reasoningEffort': effort, 'catalogRevision': revision}, 'default pair mismatch')
+
+
+def remove_owned(dependencies, inventory, stop, remove):
+    """Operate only on captured IDs. Dependent failures cannot skip other branches."""
+    pending = {name: set(dependencies[name]) & inventory.keys() for name in inventory}
+    order = []
+    while pending:
+        parents = set().union(*pending.values())
+        leaves = sorted(pending.keys() - parents)
+        require(leaves, 'container dependency cycle')
+        order.extend(leaves)
+        for name in leaves:
+            pending.pop(name)
+    errors = {}
+    for name in order:
+        item = inventory[name]
+        try:
+            if item['State']['Running']:
+                stop(item['Id'])
+            remove(item['Id'])
+        except (Exception, KeyboardInterrupt) as error:
+            errors[name] = type(error).__name__
+    return errors
+
+
+def validate_firewall(rules, approved_sha256):
+    """Require independently pinned, canonical `iptables -S` output, in order."""
+    require(hmac.compare_digest(digest(rules.encode()), approved_sha256), 'effective filter policy differs from reviewed rules')
+    lines = rules.splitlines()
+    chain = 'THOUGHT_CODEX_EGRESS'
+    ordinary = {'-P INPUT ACCEPT', '-P OUTPUT ACCEPT', '-P FORWARD ACCEPT'}
+    require(len(lines) >= 6 and set(lines[:3]) == ordinary, 'unexpected built-in filter policy')
+    require(lines[3:5] == [f'-N {chain}', f'-A OUTPUT -j {chain}'], 'unexpected filter chain or jump order')
+    require(all(line.startswith(f'-A {chain} ') for line in lines[5:]), 'unexpected filter rule outside reviewed chain')
+    require(lines[-1].startswith(f'-A {chain} -j REJECT'), 'missing terminal reject')

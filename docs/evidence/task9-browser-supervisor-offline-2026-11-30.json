@@ -1,0 +1,45 @@
+{
+  "kind": "task9-offline-supervisor-candidate",
+  "authority": "maintainer: proceed",
+  "productRuntimeSourcesChanged": false,
+  "red": {
+    "legacyMissingMediatorHealthReproduced": true,
+    "legacyStoppedDependentRemovalReproduced": true,
+    "legacyFinalSampleFalseExitZeroReproduced": true,
+    "watchdogReadinessUnlinkFailureReproduced": true,
+    "watchdogRenamedWorkerFalseSuccessReproduced": true
+  },
+  "green": {
+    "offlineTestsPassed": 31,
+    "offlineTestsFailed": 0,
+    "signalTests": [
+      "SIGINT",
+      "SIGTERM"
+    ],
+    "controllerLossTest": "detached watchdog on parent EOF",
+    "routeProbe": {
+      "frozenImage": "sha256:54dc5c7d649e486bff7f5f8821050b800ae5cb454cd8496a9f93ce0047d07cf1",
+      "network": "none",
+      "routeRecords": 4,
+      "policyRules": 7
+    },
+    "retainedR2RouteAndPolicyRecords": "passed revalidation",
+    "composeProbe": {
+      "network": "none",
+      "createdStopped": true,
+      "engineTimeoutSeconds": 4,
+      "startDispatchToExitSeconds": 4.519,
+      "exitStatus": "nonzero",
+      "restartDisabled": true,
+      "removed": true
+    }
+  },
+  "liveEvidence": {
+    "attemptActivated": false,
+    "browserAcceptance": "open",
+    "absoluteExpiryAcrossDelayedRemoteStart": "unverified",
+    "packetSpecificEvidenceCallbacks": "not bound",
+    "providerRequestCounter": null
+  },
+  "review": "independent reviews found deadline, start ordering, route, firewall and watchdog integration issues. Applicable offline fixes and regression coverage were added."
+}

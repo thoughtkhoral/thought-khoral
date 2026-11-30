@@ -1,10 +1,10 @@
 # Provider-free browser-supervisor hardening — 2026-11-30
 
-**Status:** Recommended next prerequisite after the approved fresh browser window
-exposed operator readiness/recovery defects. This document does not authorize
-another activation, provider/model/tool call, image build/pull, migration or
-source/image publication. Product runtime sources and frozen package/profile
-bytes remain unchanged.
+**Status:** The maintainer authorized offline hardening with “proceed”. The
+[offline execution record](../../../docs/task9-browser-supervisor-offline-2026-11-30.md)
+records the candidate, tests and remaining live bindings. The previous window is
+closed. The next activation review depends on a concrete packet that binds the
+local evidence callbacks and verifies engine startup against the fixed deadline.
 
 **Evidence:** The [execution report](../../../docs/task9-browser-r2-execution-2026-11-30.md)
 and [independent findings](../../../docs/evidence/task9-browser-r2-execution-2026-11-30.json)
