@@ -1,5 +1,25 @@
 # ThoughtKhoral specification index
 
+Latest local correction — 2026-11-30: the maintainer-approved conversation
+HTTP proxy is implemented on the isolated platform branch and the rebuilt UI
+image passes all seven actual nginx scenarios. Four interruption-cleanup cases,
+54 offline guards and five Compose tests also pass. The
+[correction report](../../docs/task9-browser-routing-correction-2026-11-30.md)
+records exact source/image identities and the validated updated browser packet.
+The running stack is unchanged; changed-image activation awaits review.
+The [original preflight report](../../docs/task9-browser-window-2026-11-30.md)
+retains the failure that led to the approved correction.
+
+Current prerequisite execution — 2026-11-30: the
+[resumption plan](how/task9-acceptance-resumption-2026-11-30.md) now records
+54 passing offline guards, three passing composed cleanup scenarios, five passing
+Compose tests, exact image/recipient checks and working Safari normal/private
+fixture-human contexts. Private inputs are preserved outside Git. The same seven
+base containers are healthy after gateway restart and nginx upstream refresh;
+Codex/mediator remain off. The [execution report](../../docs/task9-prerequisites-2026-11-30.md)
+records the actual scope. Next is review of the proposed bounded provider-isolated
+browser packet; provider/live and aggregate Task 9 acceptance remain open.
+
 Latest source publication — 2026-11-25: approved workspace/worker/platform
 fast-forwards are integrated and pushed. Worker main is `423d4e8`; platform main
 is `60ec83c`. Merged-tree checks pass and frozen bytes remain unchanged. Worker

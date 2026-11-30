@@ -1,0 +1,73 @@
+{
+  "recordedAt": "2026-11-30T15:35:15.391319+00:00",
+  "scope": "approved provider-isolated browser window; stopped during preflight",
+  "routeObservations": [
+    {
+      "endpoint": "models",
+      "port": 8082,
+      "status": 200,
+      "contentType": "text/html",
+      "bodySha256": "c03cc773b1e76b05d0832eaa3eb0b8d07763ad98c98c4012732fa75f16e86573",
+      "bodyBytes": 474,
+      "htmlDocument": true
+    },
+    {
+      "endpoint": "models",
+      "port": 8080,
+      "status": 401,
+      "contentType": "application/json",
+      "bodySha256": "247a729ca2fcbade9de37c2ca02d301cb3fd0145fc06b1153768db67ccb6fb7a",
+      "bodyBytes": 143,
+      "errorCode": "authentication_required"
+    },
+    {
+      "endpoint": "defaults",
+      "port": 8082,
+      "status": 200,
+      "contentType": "text/html",
+      "bodySha256": "c03cc773b1e76b05d0832eaa3eb0b8d07763ad98c98c4012732fa75f16e86573",
+      "bodyBytes": 474,
+      "htmlDocument": true
+    },
+    {
+      "endpoint": "defaults",
+      "port": 8080,
+      "status": 401,
+      "contentType": "application/json",
+      "bodySha256": "247a729ca2fcbade9de37c2ca02d301cb3fd0145fc06b1153768db67ccb6fb7a",
+      "bodyBytes": 143,
+      "errorCode": "authentication_required"
+    }
+  ],
+  "admissionWindowStarted": false,
+  "codexOrMediatorActivated": false,
+  "providerCalls": 0,
+  "runtimeConfigChanged": false,
+  "kind": "task9-approved-browser-window-preflight-failure",
+  "approval": "maintainer: approved, following exact 60-minute no-turn window proposal",
+  "approvedPacketSha256": "2a3e61eb355f685b4b317c934f1fe7990aae82c55375074818c4b290713d2b44",
+  "rootBaseCommit": "ca50517102711058d173dea37368f8815b2435ad",
+  "platformCommit": "60ec83c06b1e4bbffcd5bdd69aee6575608e5e3a",
+  "workerCommit": "423d4e84985eb535caa66c7522c4191c6dbccad6",
+  "uiComponentSource": "29a940012adfeb796f59c5b89b00cab7a4d0df68",
+  "uiImage": "sha256:05a28c0bc46bfa1d22b71f497981e4a8ad7cfbe01d6e609e7a291fe6cefb92cc",
+  "compatibilityProfileSha256": "14c5a784a1f6d8c944f25570f1b0dda741831178348ad7052ecb7301529d2f0c",
+  "cause": "UI nginx has no conversation HTTP proxy; requests to the same-origin prefix fall into SPA index fallback",
+  "runtimeSourceChanged": false,
+  "serviceImagesChanged": false,
+  "credentialsChanged": false,
+  "databaseOrWorkerStateChanged": false,
+  "networkCreatedOrReconnected": false,
+  "task9Accepted": false,
+  "governance": {
+    "linksChecked": 1582,
+    "brokenLinks": 0,
+    "hierarchyReferencesIdentityAndWhitespace": "passed"
+  },
+  "finalRuntime": {
+    "healthyBaseServices": 7,
+    "codexAndMediatorRunning": false,
+    "codexConversations": 0,
+    "codexTasks": 0
+  }
+}

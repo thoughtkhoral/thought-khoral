@@ -1,0 +1,7 @@
+{
+  "services": {
+    "thought-khoral-workspace-ui": {
+      "image": "sha256:685f3e5ab2af74be76a0855cf94e61e4d139b3fec9f085675d39aef46ce3b634"
+    }
+  }
+}

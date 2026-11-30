@@ -1,5 +1,65 @@
 # Current workspace state
 
+## Verified local routing correction — 2026-11-30
+
+The approved narrow platform correction is complete on local branch
+`task9-browser-api-routing-20261130`; clean execution commit is
+`b0bf95de7c706ac188819334af79b970298d0a30`, with production UI build source
+`2106cbe72eebeed025b959e1e37a227c0038028a`. The rebuilt image is
+`sha256:685f3e5ab2af74be76a0855cf94e61e4d139b3fec9f085675d39aef46ce3b634`.
+Seven baked-image proxy scenarios, four interruption-cleanup cases, 54 offline
+guards and five Compose tests pass. Independent re-review has no actionable
+findings. The five-file updated Compose packet validates all eleven image
+identities, exact sources and an internal-only provider network.
+
+The [correction report](../../../docs/task9-browser-routing-correction-2026-11-30.md)
+and [updated packet](task9-acceptance-resumption-2026-11-30.md#routing-corrected-browser-packet)
+are the next starting points. Changed-image activation requires its own review;
+provider/tool flags remain false. No canonical source, running stack or protected
+state changed, and no source/image was published. Codex/mediator remain off.
+
+## Approved browser window stopped at preflight — 2026-11-30
+
+The maintainer approved the exact provider-isolated no-turn browser packet.
+Unauthenticated models/defaults GETs reproduce a platform routing defect:
+UI origin returns HTTP 200 HTML, direct broker returns HTTP 401 JSON. The
+deployed nginx configuration has no conversation HTTP proxy, and the UI client
+uses the UI origin. No deadline, network, Codex/mediator activation or provider
+call followed the failed preflight. Seven base services remain available.
+The [routing proposal](task9-browser-api-routing-proposal-2026-11-30.md) and
+[execution report](../../../docs/task9-browser-window-2026-11-30.md) govern the
+next corrective review. Prior prerequisite results below retain their scope.
+
+## Prerequisites complete — 2026-11-30
+
+The maintainer authorized proceeding with prerequisites. The
+[current execution sequence](task9-acceptance-resumption-2026-11-30.md) and
+[execution report](../../../docs/task9-prerequisites-2026-11-30.md) record:
+
+- Six exact historical inputs and six separate exact packaged inputs are restored
+  under `.worktrees/task9-regression-inputs-20261130/` and
+  `.worktrees/task9-acceptance-inputs-20261130/`. All pins are unchanged.
+- All 54 offline guards, three actual composed cleanup scenarios and five Compose
+  tests pass. Actual packaged source and read-only schema preflight pass.
+- The exact bridge credential was recovered; saved provider authentication was
+  reused, and a distinct inactive invocation replacement was prepared after
+  zero-work checks. Final private inputs live in durable owner-only state outside Git.
+- All eleven images and actual worker/mediator/broker recipient checks pass;
+  disposable probes used network-none and scratch state, which was removed.
+- Safari 27.2 normal/private contexts authenticate Alice/Bob and show both connected
+  in the same room. Chrome permissions and browser security settings are unchanged.
+
+The supervised cleanup window restarted only the captured gateway, retaining all
+seven base container IDs and protected volumes. Its new network address required
+an nginx reload of unchanged configuration; browser connectivity then passed.
+Codex/mediator remain off, and original database/worker/mediator state is preserved
+with zero Codex work. The exact proposed provider-isolated browser packet and
+private Compose render are ready for scope review. No activation/provider window,
+registry-image release or aggregate Task 9 acceptance is granted by preparation.
+The [receipt](../../../docs/evidence/task9-prerequisites-2026-11-30.json) retains
+actual identities/results and supersedes the earlier missing-prerequisite state.
+Earlier readiness and publication evidence below keep their original scope.
+
 ## Compatibility source integrated and published — 2026-11-25
 
 The approved three-repository bundle is integrated and pushed through exact

@@ -1,0 +1,168 @@
+{
+  "kind": "task9-acceptance-resumption-preparation",
+  "recordedAt": "2026-11-30T14:46:35.837103+00:00",
+  "authority": "maintainer: proceed as recommended, following read-only project review",
+  "workspaceBaseCommit": "ca50517102711058d173dea37368f8815b2435ad",
+  "platformCommit": "60ec83c06b1e4bbffcd5bdd69aee6575608e5e3a",
+  "componentRevisions": {
+    "contracts": "f1c8621810c8c121c1aafc8e5a342d6626c4b843",
+    "broker": "673294e66fed2b6e98d73e08cfe4a23a0e5e4d48",
+    "mediator": "48a72bcd6a8c668004e10fe2ae3cd01cdaf9361c",
+    "worker": "423d4e84985eb535caa66c7522c4191c6dbccad6",
+    "ui": "29a940012adfeb796f59c5b89b00cab7a4d0df68",
+    "memory": "7b4651839d1fbb41b426f80ca34712669da667f1"
+  },
+  "acceptanceProfile": {
+    "id": "packaged-v1.1-runtime-compat",
+    "sha256": "14c5a784a1f6d8c944f25570f1b0dda741831178348ad7052ecb7301529d2f0c",
+    "originalProfileSha256": "7106f7e41a6bc13feab8a0b51fccde9b47fefca2d63980d551ed929eac1c1a71"
+  },
+  "historicalRestoration": {
+    "canonicalLocalObjectsOnly": true,
+    "oldTreesRegularFileCount": 0,
+    "emptyDirectoryRemnantsPreserved": true,
+    "durableLocalRoot": ".worktrees/task9-regression-inputs-20261130",
+    "historicalCompatibilitySymlinks": true,
+    "sources": [
+      {
+        "component": "contracts",
+        "commit": "1ea828f28725ddaaefa21d083473f9abbd777975"
+      },
+      {
+        "component": "defaults-broker",
+        "commit": "2e7d23b467c572819f498c3b9bf14d74a62dc821"
+      },
+      {
+        "component": "defaults-ui",
+        "commit": "79e5e7310a450efea561548cd87871446c1939aa"
+      },
+      {
+        "component": "baseline-broker",
+        "commit": "fd05cb48b8508e7939f9cdf9df275742a06fc4f8"
+      },
+      {
+        "component": "mediator",
+        "commit": "6c3d96b4763871b9addc9bc7223e71ee7d38abd9"
+      },
+      {
+        "component": "worker",
+        "commit": "b0d43ec2b5b0c8da035d4ccff754545132b978d4"
+      }
+    ],
+    "archiveSha256": "fab59a486f6498b843467202debcb0768403bd57ba7dda41be2a01e5f23fdda8",
+    "lockSha256": "7914d32eae2487879a68405b5095a6b9aa91355f87529c43f4055844821902a9",
+    "pinsReanchored": false
+  },
+  "currentSourceRestoration": {
+    "durableLocalRoot": ".worktrees/task9-acceptance-inputs-20261130",
+    "exactCleanCheckouts": 6,
+    "actualPackagedSourcePreflight": "passed",
+    "activationApproved": false,
+    "providerCallsApproved": false
+  },
+  "verification": {
+    "offlineGuards": {
+      "tests": 54,
+      "passed": 54,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "defaultsSuiteAfterDurableMove": {
+      "tests": 26,
+      "passed": 26,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "composeTests": {
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "schema": {
+      "conversationSchemaReady": true,
+      "migrations": [
+        "0006",
+        "0007"
+      ],
+      "exitCode": 0
+    },
+    "cleanupSuite": {
+      "tests": 3,
+      "passed": 0,
+      "failed": 3,
+      "exitCode": 1,
+      "classification": "prerequisite failure before intended cleanup assertions",
+      "cause": "EADDRINUSE 127.0.0.1:8080; running base gateway port is held by gvproxy",
+      "cleanupBehaviorVerified": false
+    },
+    "governance": {
+      "markdownLinksChecked": 1547,
+      "markdownFilesChecked": 213,
+      "brokenLinks": 0,
+      "specificationHierarchy": "passed",
+      "repositoryReferences": "passed",
+      "productIdentity": "passed",
+      "patchWhitespace": "passed",
+      "receiptJson": "valid"
+    },
+    "finalSourceState": {
+      "canonicalComponentTreesUnchanged": 7,
+      "restoredCleanHistoricalCheckouts": 6,
+      "restoredCleanPackagedCheckouts": 6,
+      "bothImmutableProfileHashesUnchanged": true
+    }
+  },
+  "remoteObservation": {
+    "workerMain": "423d4e84985eb535caa66c7522c4191c6dbccad6",
+    "platformMain": "60ec83c06b1e4bbffcd5bdd69aee6575608e5e3a",
+    "workerRuns": [
+      {
+        "id": 45673007315,
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "423d4e84985eb535caa66c7522c4191c6dbccad6"
+      },
+      {
+        "id": 45673007526,
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "423d4e84985eb535caa66c7522c4191c6dbccad6"
+      }
+    ]
+  },
+  "runtime": {
+    "healthyBaseServices": 7,
+    "codexAndMediatorRunning": false,
+    "servicesRestarted": false,
+    "existingDatabaseSchemaQueriedReadOnly": true
+  },
+  "privateInputObservation": {
+    "priorProviderInvocationAndBridgeHostFiles": "missing",
+    "savedShellApiAuthenticationAvailable": true,
+    "credentialValuesPrintedOrCopied": false,
+    "newCredentialsGenerated": false
+  },
+  "browserObservation": {
+    "chromeConnector": "unavailable: macOS permission denied reading DevToolsActivePort",
+    "inAppBrowser": "unavailable: browser access host unavailable",
+    "browserScenariosExecuted": false
+  },
+  "runtimeSourceChanged": false,
+  "profileOrImageBytesChanged": false,
+  "databaseOrWorkerStateChanged": false,
+  "activationPerformed": false,
+  "publicProviderCalls": 0,
+  "modelTurns": 0,
+  "task9Accepted": false,
+  "remainingGates": [
+    "actual composed cleanup in exclusive free-port environment",
+    "private recipient credential and policy recovery or reviewed reprovisioning",
+    "working real-browser controller",
+    "fresh exact operator preflight and activation scope review",
+    "rendered-browser verification",
+    "separately authorized provider/live and isolation acceptance",
+    "aggregate Task 9 review"
+  ],
+  "subsequentPrerequisiteExecution": "task9-prerequisites-2026-11-30.json"
+}

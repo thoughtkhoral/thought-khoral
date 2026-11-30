@@ -1,0 +1,372 @@
+# Task 9 acceptance resumption plan — 2026-11-30
+
+**Latest execution:** The subsequently approved narrow routing correction is
+implemented, tested and rebuilt locally. The
+[correction report](../../../docs/task9-browser-routing-correction-2026-11-30.md)
+records seven baked-image proxy tests, four interruption cases, 54 offline guards
+and five Compose tests passing. The running stack is unchanged. The
+[routing-corrected packet](#routing-corrected-browser-packet) supersedes the
+original proposed packet for next activation review; the original preflight
+failure and original approval retain their historical scope.
+
+> **For agentic workers:** Use superpowers:executing-plans. Execute inline;
+> delegation requires a separately selected execution mode.
+
+**Status:** The maintainer authorized the review recommendation with “proceed
+as recommended”: restore exact regression inputs and prepare the current
+acceptance procedure. The subsequent prerequisite execution is complete: 54
+offline guards, three composed cleanup scenarios, five Compose tests, exact
+image/recipient checks and two independent fixture-human browser contexts pass.
+The [execution report](../../../docs/task9-prerequisites-2026-11-30.md) records
+credential recovery, the inactive invocation replacement and nginx recovery.
+This is not approval of a new
+activation/provider window. No runtime implementation change is proposed.
+
+The subsequent instruction “proceed with prequisites” authorizes prerequisite
+execution: recover the exact existing catalog-bridge credential, reuse saved
+provider authentication, and prepare a distinct replacement internal invocation
+credential only after read-only checks establish zero broker/worker/recovery work.
+The replacement remains inactive until a reviewed activation packet consumes it.
+Restore the exact bridge host file before any base gateway restart. An exclusive
+cleanup-test window may stop only the captured base gateway container, run the
+existing provider-free fixtures with warmed offline dependencies and then restart
+that same container under a finally/supervisor deadline. Preserve every volume
+and the other six base containers. Browser prerequisites may use a separate
+supported browser without changing Chrome permissions or security settings.
+No Codex/mediator activation, provider connectivity or model call follows this scope.
+
+Restoration includes the UI-to-gateway WebSocket path, not just container health.
+The cleanup restart changed the gateway network address; nginx retained its old
+upstream and returned HTTP 502. After verifying actual gateway/DNS addresses and
+running `nginx -t`, reload nginx's unchanged configuration in the existing UI
+container. Verify browser room entry again. No image/configuration change or UI
+container restart is needed for this operational recovery.
+
+**Goal:** Finish milestone-one evidence using reproducible frozen inputs and
+the existing Task 9 acceptance criteria.
+
+**Architecture:** Root coordinates evidence; platform owns the existing runners
+and Compose operations. Reconstruct exact checkouts from local Git objects,
+preserve immutable profiles/images and existing state, then execute browser and
+provider scenarios in separately reviewed bounded windows.
+
+**Tech stack:** Existing Node test runner, Python, rootless Podman Compose,
+PostgreSQL, real browser/Keycloak and packaged Codex CLI 0.160.0.
+
+**Spec:** [Codex requirements](../what/codex-chat-agent.md),
+[Decision 009](../decisions/009-codex-chat-agent.md),
+[coordinated plan](codex-room-conversations-implementation-plan.md),
+[acceptance matrix P1–C1](task9-packaged-acceptance-2026-11-20.md#acceptance-matrix),
+[published compatibility sources](task9-compatibility-integration-execution-2026-11-25.md)
+and [accepted timed readiness](task9-readiness-renewal-execution-2026-11-25.md).
+This amendment supersedes their next-action instructions only where explicitly
+stated below. Historical results and source identities retain their original scope.
+
+## Global constraints
+
+- Keep milestone-one behavior, contracts, CLI, image and profile bytes fixed.
+- Keep Codex/mediator off during preparation. No provider/model/tool calls.
+- Preserve the database volume and engine-native worker/mediator state.
+- Keep credentials, tokens, receipts and raw captures outside every Git worktree.
+- Keep historical synthetic inputs separate from current packaged inputs.
+- No new API key is required. Reuse saved shell API authentication without
+  importing host configuration or personal native sessions.
+- Browser checks requiring turns belong to provider-authorized execution.
+- Memory, guided directories, remote admission and production remain deferred.
+- Failed/unavailable coverage stays explicit; it cannot count as acceptance.
+
+## Current inputs and observations
+
+Platform source is `60ec83c06b1e4bbffcd5bdd69aee6575608e5e3a`; worker source is
+`423d4e84985eb535caa66c7522c4191c6dbccad6`. Both remote main refs and the two
+recorded successful worker CI runs were checked again on 2026-11-30.
+Use the separate `packaged-v1.1-runtime-compat` profile, SHA-256
+`14c5a784a1f6d8c944f25570f1b0dda741831178348ad7052ecb7301529d2f0c`.
+The original `packaged-v1.1` profile remains unchanged, SHA-256
+`7106f7e41a6bc13feab8a0b51fccde9b47fefca2d63980d551ed929eac1c1a71`.
+
+| Component | Exact packaged source |
+| --- | --- |
+| Contracts | `f1c8621810c8c121c1aafc8e5a342d6626c4b843` |
+| Broker | `673294e66fed2b6e98d73e08cfe4a23a0e5e4d48` |
+| Mediator | `48a72bcd6a8c668004e10fe2ae3cd01cdaf9361c` |
+| Worker | `423d4e84985eb535caa66c7522c4191c6dbccad6` |
+| UI | `29a940012adfeb796f59c5b89b00cab7a4d0df68` |
+| Memory | `7b4651839d1fbb41b426f80ca34712669da667f1` |
+
+Six clean detached clones now live under the ignored workspace directory
+`.worktrees/task9-acceptance-inputs-20261130/`. Its `sources.sh` exports all six
+`TASK9_*_REPO` paths; `source-paths.json` records the mapping. Actual packaged
+source preflight passes with these paths and the clean platform source above.
+These are local convenience copies, not published release artifacts.
+
+Retain the [eleven-image override](../../../docs/evidence/task9-corrected-stack-images-2026-11-25.json).
+Recheck availability and actual IDs before any activation; this preparation
+does not claim a fresh eleven-image/package verification.
+
+Seven base services are healthy. Codex and mediator remain stopped. The former
+port-8080 prerequisite was resolved in a supervised 96.284-second test window;
+all three cleanup scenarios pass and the same gateway/container inventory was
+restored. Nginx's unchanged configuration was reloaded after its upstream address
+changed. Exact bridge recovery, reuse of saved API authentication and a distinct
+inactive invocation replacement now pass recipient checks from durable owner-only
+storage outside Git. Safari 27.2 native control verifies Alice and Bob in separate
+normal/private contexts in the same room. Chrome and in-app controller limits
+remain, but are no longer browser prerequisites. P1–C1 remain open at aggregate
+Codex acceptance scope; the browser observations here cover the base stack only.
+
+## Task 1: Restore and verify historical regression inputs
+
+**Files:** Existing platform fixture metadata/runners are read-only. Local
+restored sources live in `.worktrees/task9-regression-inputs-20261130/`.
+
+- [x] Verify all historical commits exist in canonical local object stores.
+- [x] Verify the two old temporary trees contain no regular files or symlinks;
+  preserve their empty directory remnants before replacing them.
+- [x] Clone exact clean detached sources, rebuild the candidate artifact and
+  compare archive/lock hashes to the source-controlled anchors.
+- [x] Retain restored sources under the ignored workspace directory, with
+  `/private/tmp/codex-conversation-defaults` and
+  `/private/tmp/codex-conversation-final-fix` as compatibility symlinks.
+- [x] Run the five offline suites below: 54 tests pass.
+- [x] Attempt the three composed cleanup scenarios and classify the result:
+  unavailable at their intended assertion because port 8080 is already bound.
+  They fail source-independent listener preflight, not a cleanup assertion.
+- [x] In a separately arranged exclusive test window, require ports 8080,
+  9091 and 9092 to be free, an accessible engine/PostgreSQL image and the pinned
+  offline Cargo dependencies. Run the cleanup suite serially. Do not stop the
+  existing gateway implicitly or describe the current three failures as passes.
+  The authorized follow-up warmed the offline build, captured/restored the exact
+  gateway under a deadline watchdog and passed failure/SIGTERM/SIGINT scenarios.
+  The earlier listener failures remain classified as historical prerequisites.
+
+Run from the canonical platform checkout:
+
+```sh
+node --test scripts/tests/codex-conversation-smoke.test.mjs \
+  scripts/tests/codex-defaults-pins.test.mjs \
+  scripts/tests/codex-packaged-pins.test.mjs \
+  scripts/tests/codex-schema-readiness.test.mjs \
+  scripts/tests/codex-runtime-compat.test.mjs
+python3 scripts/tests/codex-compose.py
+# Exclusive free-port test window only:
+node --test --test-concurrency=1 scripts/tests/codex-conversation-cleanup.test.mjs
+```
+
+To reconstruct inputs again, read the exact commit/path tuples in the retained
+platform `defaults-candidate-pins.json` and `smoke-codex-conversation.mjs` `pins`
+table. For each tuple, use `git clone --shared --no-checkout` from its canonical
+local repository into a new destination, followed by `git checkout --detach`
+at that full commit. Verify clean status and HEAD before installing compatibility
+symlinks. Preserve any existing files; never overwrite an unclassified tree.
+From the exact candidate contracts clone run:
+
+```sh
+python3 scripts/build-conversation-candidate.py \
+  --commit 1ea828f28725ddaaefa21d083473f9abbd777975 \
+  --output /private/tmp/codex-conversation-defaults/artifacts
+```
+
+The builder requires an absent output commit directory. A pre-existing candidate
+must instead pass `--verify` with the original external lock digest
+`7914d32eae2487879a68405b5095a6b9aa91355f87529c43f4055844821902a9`.
+Require archive digest
+`fab59a486f6498b843467202debcb0768403bd57ba7dda41be2a01e5f23fdda8`.
+Never re-anchor fixture metadata to make reconstruction pass.
+
+**Exit:** Complete. All 54 offline guards and all three actual composed cleanup
+scenarios passed. The same seven base container IDs remain; other six containers
+were not stopped. UI-to-gateway WebSocket connectivity was verified after nginx
+reload, beyond container health alone.
+
+## Task 2: Finish a reviewable operator packet without activation
+
+**Files:** Keep platform runtime files read-only. Prepare private configuration
+outside Git and use the existing `live-operator-packet.runtime-compat.example.json`
+as the packet schema/example. Root owns the sanitized report and receipt.
+
+- [x] Reconstruct six exact current packaged inputs; pass real source preflight.
+- [x] Verify existing database schema read-only: migrations 0006/0007 are ready.
+- [x] Run five Compose interpolation/generated-argument tests without activation.
+- [x] Recover the three private recipient credentials and matching policies.
+  Reuse saved API authentication for the provider file. Do not print values or
+  import sessions. Invocation/catalog credentials must be consistent across
+  recipients and retained admission/recovery state; if original values cannot
+  be recovered, explicitly review reprovisioning before activation. Do not
+  silently synthesize replacements or assume the vanished paths remain usable.
+  Follow-up authority above permits preparing a distinct inactive invocation
+  replacement after zero-work checks. The exact bridge was recovered from the
+  existing gateway process and restored to its base restart path. Provider and
+  bridge values remain unchanged. All final private inputs are preserved outside
+  Git under owner-only durable storage and pass actual recipient/package checks.
+- [x] Restore a working real-browser controller and verify two independent
+  fixture-human contexts before opening any admission window. Do not change
+  Chrome security settings or substitute HTTP/jsdom evidence for browser proof.
+  Safari 27.2 normal/private contexts authenticated Alice/Bob and showed both in
+  the room roster. Alice's reload and explicit reentry passed; no message or
+  model turn was sent. Chrome permissions and browser security settings are unchanged.
+- [x] Recheck exact eleven images, native architecture, private credential
+  ownership/recipient separation, state ownership, protected container/volume
+  identities and current zero dispatch/recovery state. Inspect worker SQLite
+  only through the approved read-only quiescent snapshot procedure.
+  All eleven images are locally present with exact IDs/native ARM64 architecture.
+  Existing worker/mediator ownership is correct; worker copied SQLite,
+  mediator recovery and PostgreSQL checks show zero work. Recipient probes used
+  separate disposable scratch state, not the original writable runtime volume.
+- [x] Render the exact Compose inputs privately, bind profile hash, actual
+  executing platform/root commits, source paths, image IDs, fixture identities,
+  cleanup ownership, supervisor/deadline and sanitized evidence destinations.
+  Keep activation/provider/tool flags false until their concrete scope is approved.
+  A proposed no-turn browser packet and internal-network Compose render are
+  prepared. Their exact scope is below; final root commit/current-zero checks
+  remain measured execution inputs, not reusable approval from this preparation.
+
+**Exit:** Complete for prerequisite preparation. The proposed no-turn browser
+packet is ready for scope review; activation/provider/tool approvals remain false.
+Freshness, exclusive-operator and current-zero-work checks repeat immediately
+before any later approved startup.
+
+## Proposed next browser packet
+
+The private packet SHA-256 is
+`2a3e61eb355f685b4b317c934f1fe7990aae82c55375074818c4b290713d2b44`.
+It uses the exact profile, component/platform commits and eleven-image override
+above, and the prepared durable private input files. It is a browser-only
+activation proposal, not a live-runner packet. No inference credential is sent
+to a provider by rendering or preparing it.
+
+- Fresh provider network:
+  `thought-khoral-codex-browser-provider-20261130-r1`, `internal: true`.
+  The existing Codex internal network must also remain internal; inspect real
+  attachments/routes before starting proxy/worker/mediator. Reject name conflicts.
+- Fixed admission expiry: startup UTC plus 3,600 seconds, set once only after
+  approval; one supervisor owns startup, observation and shutdown before expiry.
+- Two fixture humans in the dedicated room
+  `09301130-2026-4000-8000-000000000001`, using Safari's independent contexts.
+- Only current P1, B1 and no-turn B2/B4 portions listed in Task 3. No explicit
+  Codex invocation, live runner, provider/tool probe, new model admission, build,
+  pull, migration or source publication.
+- Capture exact affected resource IDs and mounts first. Preserve the database,
+  Keycloak, memory and original runtime state. Recreate owner/dependents only in
+  the approved order; preserve unrelated networks. On failure stop opt-in services
+  and restore the base, including nginx upstream re-resolution if the gateway
+  address changes. Verify actual browser connectivity as well as health.
+- At execution record actual clean platform/root revisions, current private
+  input/profile/image fingerprints, exclusive-operator ownership and zero work.
+  The packet records root base `ca50517` plus the local preparation draft; it does
+  not claim those uncommitted documents are already a new published source.
+
+## Routing-corrected browser packet
+
+The maintainer approved this exact routing-corrected packet with “approved”
+after the completed local correction and verification were presented. This
+authorizes one 3,600-second provider-isolated no-turn browser window, including
+controlled startup, the listed checks and shutdown/base recovery. Provider/tool
+calls, source/image publication and aggregate acceptance remain excluded. The clean executing platform revision is
+`b0bf95de7c706ac188819334af79b970298d0a30`. UI build source is
+`2106cbe72eebeed025b959e1e37a227c0038028a`; their runtime/build inputs are
+identical. UI source remains `29a940012adfeb796f59c5b89b00cab7a4d0df68`.
+Use the new exact UI image
+`sha256:685f3e5ab2af74be76a0855cf94e61e4d139b3fec9f085675d39aef46ce3b634`.
+
+The updated owner-only packet is retained under the durable private root in
+`routing-corrected-window-20261130/browser-window.proposed.private.json`.
+Its SHA-256 is
+`145cb937d08df66c613d17cbd771d917b6019c8bc1491d3425e16c08994d9768`.
+Private values remain outside Git. The
+[sanitized receipt](../../../docs/evidence/task9-browser-routing-correction-2026-11-30.json)
+records the validated packet and image override identities.
+
+Compose file order is the corrected platform's `compose.yaml`, its
+`compose.codex.yaml`, the unchanged
+[original eleven-image override](../../../docs/evidence/task9-corrected-stack-images-2026-11-25.json),
+the new [UI-only override](../../../docs/evidence/task9-browser-ui-image-2026-11-30.json),
+and the existing private internal-provider-network override. All eleven rendered
+image identities and exact packaged sources passed preflight. Both profile
+hashes and all six component pins remain unchanged. The provider network name
+below was confirmed absent; it has not been created.
+
+All other original bounded-window requirements below remain: fixed 3,600-second
+admission from startup, exclusive supervisor, fresh internal-only provider network,
+two fixture humans, no explicit Codex invocation/provider/tool calls, protected
+state preservation and verified shutdown/base recovery. No deadline was started
+or renewed during preparation. Record a clean reviewed root execution revision
+before activation; local preparation documents are not a published source.
+The prior frozen-image approval does not approve this changed image.
+
+## Task 3: Provider-isolated browser window
+
+The packet was approved by the maintainer with “approved”. The attempted
+preflight found the missing same-origin conversation HTTP proxy; startup and
+the browser/admitted-stack checks below were not run. They remain open. The
+separate approved routing proposal owns the completed local correction. Use the
+routing-corrected packet above for changed-image activation review.
+
+After Task 2 and review of the concrete window, reuse the accepted supervised
+[startup/isolation/shutdown method](task9-readiness-window-renewal-2026-11-25.md)
+with a fresh fixed admission deadline and fresh dedicated internal-only network.
+Recheck actual interfaces/routes and bindings, not only rendered configuration.
+Provider/tool flags remain false. Preserve PostgreSQL, Keycloak, memory and all
+persistent state. Any unexpected allocation, loss of isolation or failed gate
+stops opt-in services and restores the seven-service base.
+
+- [ ] Recheck P1 for the exact executing sources/images and current private inputs.
+- [ ] Record B1: real Keycloak PKCE login, callback, explicit room entry and reload
+  for two humans, with browser version and sanitized DOM/screenshots.
+- [ ] Record only the no-turn portions of B2–B4: ordinary/targeted noninvocation,
+  Codex targeted-delivery refusal, visible catalog/default controls and disclosure.
+  Do not send an explicit Codex invocation. Shared continuation, busy/stale and
+  reply rendering observations needing real turns remain for Task 4.
+- [ ] Stop Codex/mediator before the fixed deadline; verify protected state and
+  base availability, then publish only reviewed sanitized results.
+
+This is a new browser window, not a renewal of the expired November 25 approval.
+
+## Task 4: Separately reviewed live window and acceptance
+
+The browser network deliberately blocks providers. A live run requires its own
+reviewed provider-capable network/route configuration and fixed window; do not
+reconnect the provider-isolated namespace in place. Recreate the exact owner and
+dependent services using the existing default-deny proxy/kernel policy. Check
+for pending recovery immediately before enabling provider connectivity.
+
+- [ ] Review the fresh exact operator packet and activation/provider/tool scope.
+  Use the configured admitted model and six efforts; a second model requires
+  admitted accessible capability or explicitly remains missing coverage.
+- [ ] Run real browser turn cases B2–B4 and L1–L3: two-human baseline/correction,
+  targeted/cross-room exclusion, intervening delta, restart with same native
+  thread, explicit New with distinct thread and room baseline, settings and usage.
+- [ ] Use only this live runner selection, in the required interactive terminal
+  with the private `TASK9_LIVE_OPERATOR_PACKET` and six `TASK9_*_REPO` paths:
+
+```sh
+node scripts/smoke-codex-conversation.mjs --live --allow-live \
+  --acceptance-profile packaged-v1.1-runtime-compat
+```
+
+- [ ] Bind packet `workerContainer` to the actual name
+  `thought-khoral_thought-khoral-codex-agent_1`, not the shorter example name;
+  bind PostgreSQL to `thought-khoral_thought-khoral-postgres_1` and verify actual
+  IDs immediately before the run. Keep commands bound to captured ownership.
+- [ ] Collect native thread/input/receipt and proxy/kernel evidence for I1–I2.
+  The runner's API result alone cannot prove thread identity, context exclusion,
+  tool denial or provider-key exclusion. Tool probes need explicit approval.
+- [ ] Run applicable regressions R1, clean up owned resources C1 and verify the
+  preserved database/state and healthy base. Record partial failures and all
+  unavailable coverage; never turn unavailable second-model access into a pass.
+- [ ] Review P1–C1 and the original Task 9 checklist together before accepting
+  the milestone. Source publication, registry-image release and production
+  deployment retain their existing separate scopes.
+
+## Follow-on product decision
+
+After technical acceptance, observe two humans completing a real collaboration
+workflow. Evaluate their ability to reconstruct an active decision and find
+agent-result provenance, as proposed in the [product vision](../what/product-vision.md#evidence-needed-to-validate-the-vision).
+Use those observations before selecting memory, guided workspaces or broader
+agent interoperability. This plan establishes no adoption or productivity claim.
+
+## Execution evidence
+
+See the [resumption report](../../../docs/task9-acceptance-resumption-2026-11-30.md)
+and [sanitized receipt](../../../docs/evidence/task9-acceptance-resumption-2026-11-30.json).

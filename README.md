@@ -11,6 +11,10 @@ versioned repositories.
 ## Start here
 
 - [Current workspace status and exact source checkouts](docs/workspace-status.md)
+- [Current acceptance resumption and remaining prerequisites](docs/task9-acceptance-resumption-2026-11-30.md)
+- [Completed prerequisite execution and next browser window](docs/task9-prerequisites-2026-11-30.md)
+- [Verified local routing correction and next activation packet](docs/task9-browser-routing-correction-2026-11-30.md)
+- [Original browser-window preflight](docs/task9-browser-window-2026-11-30.md)
 - [Completed database maintenance](docs/task9-database-upgrade-2026-11-25.md)
 - [Corrected startup subchecks and open stability gate](docs/task9-corrected-startup-2026-11-25.md)
 - [Passed provider-isolated timed readiness](docs/task9-readiness-renewal-2026-11-25.md)

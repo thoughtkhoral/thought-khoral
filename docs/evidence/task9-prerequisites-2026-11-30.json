@@ -1,0 +1,181 @@
+{
+  "kind": "task9-prerequisites-execution",
+  "recordedAt": "2026-11-30T15:27:48.778570+00:00",
+  "authority": "maintainer: proceed with prequisites",
+  "workspaceBaseCommit": "ca50517102711058d173dea37368f8815b2435ad",
+  "workspaceSourceStatus": "local documentation draft; final executing root source measured before activation",
+  "platformCommit": "60ec83c06b1e4bbffcd5bdd69aee6575608e5e3a",
+  "componentRevisions": {
+    "contracts": "f1c8621810c8c121c1aafc8e5a342d6626c4b843",
+    "broker": "673294e66fed2b6e98d73e08cfe4a23a0e5e4d48",
+    "mediator": "48a72bcd6a8c668004e10fe2ae3cd01cdaf9361c",
+    "worker": "423d4e84985eb535caa66c7522c4191c6dbccad6",
+    "ui": "29a940012adfeb796f59c5b89b00cab7a4d0df68",
+    "memory": "7b4651839d1fbb41b426f80ca34712669da667f1"
+  },
+  "profileId": "packaged-v1.1-runtime-compat",
+  "profileSha256": "14c5a784a1f6d8c944f25570f1b0dda741831178348ad7052ecb7301529d2f0c",
+  "privateInputPreparation": {
+    "recordedAt": "2026-11-30T15:11:50.964030+00:00",
+    "workerSnapshot": {
+      "sourceUnchanged": true,
+      "counts": {
+        "conversations": 0,
+        "receipts": 0
+      },
+      "queriedPrivateCopyOnly": true
+    },
+    "mediatorRecovery": {
+      "pendingRecoveryRecords": 0,
+      "stateUnchanged": true
+    },
+    "postgresReadOnlyCounts": {
+      "conversations": 0,
+      "tasks": 0
+    },
+    "bridgeRecoveredExact": true,
+    "baseGatewayBridgeHostFileRestoredExact": true,
+    "providerSource": "existing saved shell API authentication",
+    "newProviderKeyCreated": false,
+    "candidateInvocationReprovisioned": true,
+    "candidateCredentialsDistinct": true,
+    "candidateFilesOwnerOnly": true,
+    "hostConfigurationOrSessionsImported": false,
+    "existingStateUnchanged": true,
+    "inputSeparationCheck": "passed",
+    "composeRender": "passed",
+    "admissionExpiryRenewed": false,
+    "activationApproved": false,
+    "providerCallsApproved": false,
+    "toolProbesApproved": false,
+    "providerCalls": 0
+  },
+  "cleanupWindow": {
+    "startedAt": "2026-11-30T15:14:46.083301+00:00",
+    "endedAt": "2026-11-30T15:16:22.367462+00:00",
+    "gatewayId": "2e9669a389e9fa96b6f36bc449fe7ad394835b6efed75d173a1e72dc72047f18",
+    "testExitCode": 0,
+    "sameGatewayRestoredHealthy": true,
+    "sameSevenBaseContainerIds": true,
+    "otherSixBaseContainersNotStopped": true,
+    "volumesRemovedOrReplaced": false,
+    "codexAndMediatorActivated": false,
+    "providerCalls": 0
+  },
+  "cleanupTests": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "exitCode": 0,
+    "durationMs": 83685.817084,
+    "logSha256": "90981d2ad8c6c067e14c7baa1b3c732bcb22c113d2efd7369db3b17b4d11284e",
+    "scenarioLogSha256": {
+      "cleanup-SIGINT.log": "c68bafc312d33c7a6abda24981e27b9ce94ba0a45c73d95b927962ef9b4a7270",
+      "cleanup-SIGTERM.log": "581e4775d47f8d14d2d43717dc06ee4a0ed06db5de2158293d0ed915b98147b3",
+      "cleanup-failure.log": "0ae5e9e801e0f92bf826dae4c7e20b1cda3c361ca3924b2e7b65193c81b672b7"
+    }
+  },
+  "offlineFixtureBuild": {
+    "mode": "locked/offline",
+    "exitCode": 0,
+    "elapsedSeconds": 299,
+    "performedBeforeGatewayStop": true
+  },
+  "recipientAndImageChecks": {
+    "recordedAt": "2026-11-30T15:21:59.619854+00:00",
+    "exactImagesVerified": {
+      "thought-khoral-postgres": "sha256:9ebc92cd2ad89039f1913fb2cd2f0f1754003ef191e8067a65a3de6e014ebf1c",
+      "thought-khoral-keycloak": "sha256:f47df0b32f2362ba08a0dd0ce9bb69c439480b2b65f3102adaa1f966e62e7ef5",
+      "thought-khoral-room-gateway": "sha256:d346f279cf6f0beb13645516642b032b61132a2e470055eeb61e005da1dc5d8f",
+      "thought-khoral-memory-engine": "sha256:ee080acefb06673d692b54ae78c12ce802b04aa46bf3dbec07da53f52eab0e5c",
+      "thought-khoral-reference-agent": "sha256:7379722a5b1196e97e544028a7d9be48a1978ead08a9e1c5eea952973879f172",
+      "thought-khoral-agent-gateway": "sha256:b1b7f66c41ee138969e0e3f943417dd7caf1c1142628a8b19948a303524349f9",
+      "thought-khoral-agent-egress": "sha256:817b321e472265c3469510a3ac74d137ba6e0b1ebb3ff1128e80e17114ec4ae0",
+      "thought-khoral-workspace-ui": "sha256:05a28c0bc46bfa1d22b71f497981e4a8ad7cfbe01d6e609e7a291fe6cefb92cc",
+      "thought-khoral-codex-provider-proxy": "sha256:54dc5c7d649e486bff7f5f8821050b800ae5cb454cd8496a9f93ce0047d07cf1",
+      "thought-khoral-codex-egress": "sha256:54dc5c7d649e486bff7f5f8821050b800ae5cb454cd8496a9f93ce0047d07cf1",
+      "thought-khoral-codex-agent": "sha256:1ac229b25167845b4d7cec217304f3064b02d65d60c53f35b07c5ae3e3683b3b"
+    },
+    "nativeArchitecture": "arm64",
+    "checksPassed": [
+      "worker-real-recipient-package-check",
+      "mediator-recipient-and-scratch-state-check",
+      "broker-recipient-check",
+      "actual-host-wrapper-compose-render"
+    ],
+    "scratchVolumeRemoved": true,
+    "originalRuntimeStateMountedByRecipientProbes": false,
+    "allProbeNetworks": "none",
+    "providerCalls": 0,
+    "activationPerformed": false,
+    "admissionRenewed": false,
+    "credentialPathsDurable": true
+  },
+  "finalObservations": {
+    "recordedAt": "2026-11-30T15:26:32.985976+00:00",
+    "stateOwnership": {
+      "originalStateOwnershipAndModes": "passed"
+    },
+    "postgresReadOnlyCounts": {
+      "conversations": 0,
+      "tasks": 0
+    },
+    "healthyBaseServices": 7,
+    "codexAndMediatorRunning": false,
+    "browser": {
+      "name": "Safari",
+      "version": "27.2",
+      "build": "22625.2.8.11.9",
+      "control": "native accessibility API",
+      "independentContexts": [
+        "normal",
+        "private"
+      ],
+      "fixtureHumans": [
+        "alice",
+        "bob"
+      ],
+      "bothConnectedSameRoom": true,
+      "aliceReloadAndExplicitReentry": "passed",
+      "chromePermissionsChanged": false,
+      "passwordSavingDeclined": true,
+      "modelTurnsRequested": 0
+    },
+    "nginxRecovery": {
+      "cachedUpstreamBefore": "10.89.3.15",
+      "actualGatewayAfterRestart": "10.89.3.17",
+      "dnsMatchedActual": true,
+      "configurationValidation": "passed",
+      "unchangedConfigurationReloaded": true,
+      "uiContainerRestarted": false,
+      "browserConnectionAfterReload": "passed",
+      "reloadAt": "2026-11-30T15:19:52Z"
+    },
+    "privateInputLocation": "durable owner-only state outside Git",
+    "proposedBrowserPacketPrepared": true,
+    "proposedIsolatedComposeRender": "passed",
+    "proposedBrowserPacketSha256": "2a3e61eb355f685b4b317c934f1fe7990aae82c55375074818c4b290713d2b44",
+    "activationPerformed": false,
+    "admissionRenewed": false,
+    "providerCalls": 0,
+    "task9Accepted": false
+  },
+  "codeChanges": false,
+  "immutableProfileOrImageChanges": false,
+  "databaseOrWorkerStateReset": false,
+  "publicProviderCalls": 0,
+  "codexAndMediatorActivated": false,
+  "task9Accepted": false,
+  "governance": {
+    "markdownLinksChecked": 1557,
+    "markdownFilesChecked": 214,
+    "brokenLinks": 0,
+    "specificationHierarchy": "passed",
+    "repositoryReferences": "passed",
+    "productIdentity": "passed",
+    "patchWhitespace": "passed",
+    "canonicalComponentTreesUnchanged": 7,
+    "bothImmutableProfileHashesUnchanged": true,
+    "exactCredentialExclusionScan": "passed"
+  }
+}

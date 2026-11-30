@@ -1,9 +1,19 @@
 # Current ThoughtKhoral workspace
 
-Updated 2026-11-25 from the [workspace-state specification](../.ai/specs/how/workspace-state.md)
+Updated 2026-11-30 from the [workspace-state specification](../.ai/specs/how/workspace-state.md),
+[acceptance resumption plan](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
 and [coordinated acceptance record](../.ai/specs/how/codex-room-conversations-implementation-plan.md).
 This is the starting point for resuming work in this checkout. It separates
 published artifacts, canonical runtime sources and verified local branches.
+
+Latest local correction — 2026-11-30: the approved conversation HTTP proxy
+is implemented on an isolated platform branch. The rebuilt UI image passes seven
+actual nginx scenarios; four interruption-cleanup cases, 54 offline guards and
+five Compose tests also pass. The
+[correction report](task9-browser-routing-correction-2026-11-30.md) records exact
+source/image identities and the validated updated packet. The running stack is
+unchanged. Review changed-image activation next; prior prerequisite results
+retain their scope.
 
 The approved [compatibility source integration](task9-compatibility-integration-2026-11-25.md)
 is published: worker main `423d4e8`, platform main `60ec83c` and the companion
@@ -105,6 +115,24 @@ worktree. Platform main now contains both explicitly named profiles. Do not
 replace historical proof source IDs with the current documentation/main HEAD.
 
 ## Next work and limits
+
+The [2026-11-30 prerequisite execution](task9-prerequisites-2026-11-30.md)
+resolves the initial blocking observations. All 54 offline guards, three composed
+cleanup scenarios and five Compose tests pass, together with current source,
+schema, exact-image and actual recipient checks. Current exact source copies
+live under `.worktrees/task9-acceptance-inputs-20261130/`; its `sources.sh` supplies
+six frozen component paths. Historical inputs remain separate under
+`.worktrees/task9-regression-inputs-20261130/` with compatibility symlinks.
+
+Private inputs are recovered/reprepared in durable owner-only storage outside
+Git. The bridge/provider values are retained; a distinct invocation replacement
+is prepared but inactive. Safari 27.2 normal/private contexts authenticate two
+fixture humans and show both connected. The cleanup window restarted the same
+gateway; an nginx reload of unchanged configuration refreshed its new address.
+All seven base container IDs remain and protected volumes/state are preserved.
+The [current procedure](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md#routing-corrected-browser-packet)
+contains the exact next provider-isolated no-turn browser proposal. Activation,
+provider calls and aggregate Task 9 acceptance retain their separate gates.
 
 Compatibility, firewall and existing-database prerequisites now have component
 and provider-isolated timed readiness evidence. The [latest report](task9-readiness-renewal-2026-11-25.md)

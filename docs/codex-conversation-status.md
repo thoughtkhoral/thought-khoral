@@ -1,5 +1,24 @@
 # Codex room conversations: cross-project status
 
+Latest local correction — 2026-11-30: the approved conversation HTTP proxy
+is implemented and the rebuilt UI image passes seven actual nginx scenarios.
+Four interruption-cleanup cases, 54 offline guards and five Compose tests pass;
+independent re-review has no actionable findings. The
+[correction report](task9-browser-routing-correction-2026-11-30.md) records the
+exact local source/image and validated updated packet. Changed-image activation
+awaits review; canonical sources and the running stack are unchanged.
+
+Current prerequisite execution — 2026-11-30: the
+[acceptance procedure](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
+now records completed prerequisites: 54 offline guards, three composed cleanup
+scenarios, five Compose tests, exact images/recipient checks and two independent
+Safari fixture-human contexts pass. Private inputs are preserved outside Git.
+The [execution report](task9-prerequisites-2026-11-30.md) records gateway restart,
+nginx upstream refresh and the inactive invocation replacement. Seven base
+containers are healthy and Codex/mediator remain off. The next gate is review of
+the proposed bounded provider-isolated browser packet. No runtime source or
+profile/image changed; browser/provider/live and aggregate Task 9 acceptance remain open.
+
 **Status as of 2026-11-25: experimental POC.** The provider-free worker and
 reviewed room-integration changes are pushed to the owning repositories'
 `main` branches. Packaged-stack and separately authorized live verification are

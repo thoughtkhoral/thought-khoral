@@ -4,6 +4,21 @@
 
 **Goal:** Let humans explicitly address a shared Codex room participant that uses authorized room conversation history and survives ordinary restart.
 
+**Current next actions — 2026-11-30:** Review the exact changed-image
+provider-isolated no-turn browser packet in the
+[resumption procedure](task9-acceptance-resumption-2026-11-30.md#routing-corrected-browser-packet).
+The approved [routing correction](task9-browser-api-routing-proposal-2026-11-30.md)
+is implemented and verified locally: seven baked-image proxy tests, four
+interruption-cleanup cases, 54 offline guards and five Compose tests pass.
+The [correction report](../../../docs/task9-browser-routing-correction-2026-11-30.md)
+records exact source/image identities. Earlier composed cleanup, recipient/image
+and two-human browser prerequisites retain their scope. Use the explicit
+`packaged-v1.1-runtime-compat` profile and prepared durable inputs. The running
+stack is unchanged; Codex/mediator remain off. Changed-image activation,
+provider/live verification, publication and aggregate Task 9 acceptance remain
+separate gates. Historical unqualified live commands below do not govern this
+provider-isolated no-turn window.
+
 **Architecture:** Keep the retained room socket and deterministic Reference Agent unchanged. A separately versioned HTTP conversation API creates atomic public prompts/tasks, mediates revision-bound room context through the agent gateway, and records accepted Codex replies as ordinary room messages. An independent Rust A2A worker owns pinned Codex app-server processes, native history, and SQLite execution receipts.
 
 **Tech stack:** Rust edition 2024/minimum 1.85; Axum 0.8.9, Tokio, SQLx 0.8.6 (PostgreSQL in the broker, SQLite in the worker); existing reviewed A2A core/client/server versions; Codex CLI 0.160.0; JSON Schema Draft 2020-12 and locked Ajv 8.20.0/ajv-formats 3.0.1; existing React/TypeScript/PatternFly UI; rootless Podman Compose.
