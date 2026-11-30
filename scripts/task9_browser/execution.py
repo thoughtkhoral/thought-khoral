@@ -1,5 +1,6 @@
 """Bound local subprocesses and execute an immutable reviewed Compose render."""
 from copy import deepcopy
+from datetime import datetime
 import json
 import math
 import os
@@ -8,6 +9,7 @@ import signal
 import subprocess
 
 from .gates import FrozenInputs, require
+from .lease import LEASE_ENV, verify_entrypoint
 
 EXPIRY = 'THOUGHT_KHORAL_CODEX_ADMISSION_EXPIRES_AT'
 
@@ -55,16 +57,31 @@ def write_private(path, value):
 
 
 class ComposeSnapshot:
-    def __init__(self, reviewed, path, worker=None):
+    def __init__(self, reviewed, path, worker=None, *, leased_services=()):
         self.reviewed = deepcopy(reviewed)
         self.path = path
         self.worker = worker
+        self.leased_services = frozenset(leased_services)
         self.frozen = None
 
-    def freeze(self, rendered, expiry=None):
+    def bound_render(self, expiry):
         expected = deepcopy(self.reviewed)
         if self.worker is not None:
             expected['services'][self.worker]['environment'][EXPIRY] = expiry
+        if self.leased_services:
+            cutoff = datetime.fromisoformat(expiry)
+            require(cutoff.utcoffset() is not None and cutoff.utcoffset().total_seconds() == 0,
+                    'lease expiry requires UTC')
+            epoch = str(int(cutoff.timestamp()))
+            for name in self.leased_services:
+                service = expected['services'][name]
+                verify_entrypoint(service['entrypoint'])
+                require(service['environment'][LEASE_ENV] == '0', 'reviewed lease field must be the placeholder')
+                service['environment'][LEASE_ENV] = epoch
+        return expected
+
+    def freeze(self, rendered, expiry=None):
+        expected = self.bound_render(expiry)
         require(rendered == expected, 'executing Compose data differs from reviewed input')
         # Compose interpolates values on every read, including already-rendered
         # files. Escape literal dollars so shell expressions survive reloading.

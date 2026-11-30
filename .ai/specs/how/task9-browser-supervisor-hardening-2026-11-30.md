@@ -56,6 +56,22 @@ add no product feature, health endpoint or relaxed isolation policy.
 
 ## Provider-free verification gate
 
+The next offline iteration adds an absolute deadline check at each opt-in
+container entrypoint. The supervisor freezes the same UTC expiry into the
+window packet and the four container configurations. The entrypoint reads the
+engine's clock before invoking the original command, refuses expired or invalid
+leases and bounds accepted execution by the remaining time. Keep the relative
+Podman timeout and detached watchdog as independent shutdown controls. Verify
+clock agreement and the reviewed entrypoint in the engine before start.
+Exercise this with a delayed start of an owned disposable container after the
+simulated controller timeout and inventory sweep.
+
+Bind operator evidence to the run identity and observe the loopback broker
+through authenticated catalog/default GETs for both fixture humans. Preserve
+bounded, read-only state checks and require a fresh browser recovery observation
+after opt-in shutdown. Browser evidence must distinguish the two users, the
+tested room and the actual recovery result.
+
 Use deterministic synthetic engine/clock/command fixtures, plus disposable
 network-none exact-image checks where necessary. Mount no real credentials or
 runtime state in offline tests and change no running base services. Cover:

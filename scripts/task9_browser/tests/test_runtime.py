@@ -45,3 +45,24 @@ class RuntimeTests(unittest.TestCase):
         render['services']['ui']['ports'] = ['8082:8080']
         with self.assertRaises(GateError):
             validate_render(render, {'ui':image}, {'provider'}, {})
+
+    def test_internal_bridge_gateway_metadata_is_distinct_from_a_default_route(self):
+        from scripts.task9_browser.runtime import verify_namespace
+        attachments = {'one': {'id':'id1','internal':True,'gateway':'10.200.1.1','bridgeGateway':'10.200.1.1',
+                              'mac':'01','address':'10.200.1.2/24'},
+                       'two': {'id':'id2','internal':True,'gateway':'10.200.2.1','bridgeGateway':'10.200.2.1',
+                              'mac':'02','address':'10.200.2.2/24'}}
+        snapshot = {'interfaces':{'lo':{'ifindex':'1'},'eth0':{'address':'01','ifindex':'2'},
+                                  'eth1':{'address':'02','ifindex':'3'}},
+                    'addresses':[{'index':2,'prefix':24,'attributes':[{'type':1,'value':'0ac80102'}]},
+                                 {'index':3,'prefix':24,'attributes':[{'type':1,'value':'0ac80202'}]}],
+                    'forwarding':{'ipv4':False,'ipv6':False},'routesAllTables':[]}
+        expected = {'one':'id1','two':'id2'}
+        verify_namespace(snapshot, attachments, ['10.200.1.1','10.200.2.1'], expected)
+        attachments['one']['gateway'] = '10.200.1.5'
+        with self.assertRaises(GateError):
+            verify_namespace(snapshot, attachments, ['10.200.1.1','10.200.2.1'], expected)
+        attachments['one']['gateway'] = '10.200.1.1'
+        snapshot['routesAllTables'] = [{'type':1, 'destinationPrefixLength':0, 'attributes':[]}]
+        with self.assertRaises(GateError):
+            verify_namespace(snapshot, attachments, ['10.200.1.1','10.200.2.1'], expected)

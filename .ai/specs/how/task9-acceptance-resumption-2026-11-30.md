@@ -1,10 +1,10 @@
 # Task 9 acceptance resumption plan — 2026-11-30
 
-**Offline hardening checkpoint:** The revised lifecycle and validators pass 31
-offline tests, plus disposable frozen-image route and Compose/Podman checks.
-Bind the [offline candidate](../../../docs/task9-browser-supervisor-offline-2026-11-30.md)
-to the packet's read-only evidence and resolve delayed engine-start handling
-before proposing another activation. Earlier matrix results retain their scope.
+**Offline hardening checkpoint:** The v3 packet runner and deadline guard pass
+41 offline tests. Six disposable Podman runs verified on-time and delayed
+starts on all three frozen images. Assemble and preflight the exact v3 packet
+for the real stack before activation review. Earlier matrix results retain
+their scope. [Verification record](../../../docs/task9-browser-supervisor-offline-2026-11-30.md)
 
 **Latest result:** The maintainer approved the fresh r2 packet. The attempt
 reached admitted UI controls, but operator-supervisor readiness and recovery
@@ -385,6 +385,12 @@ node scripts/smoke-codex-conversation.mjs --live --allow-live \
   deployment retain their existing separate scopes.
 
 ## Follow-on product decision
+
+The Pi worker and self-hosted model spike are scoped as a follow-on development
+track. Start the standalone spike after Task 3 verifies browser readiness and
+base recovery. Schedule shared room integration after Task 4 closes Codex
+acceptance. Keep evidence for each worker under its own acceptance scope.
+[Pi spike design](pi-self-hosted-model-spike.md)
 
 After technical acceptance, observe two humans completing a real collaboration
 workflow. Evaluate their ability to reconstruct an active decision and find

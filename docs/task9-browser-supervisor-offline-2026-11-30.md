@@ -1,5 +1,45 @@
 # Offline browser supervisor verification — 2026-11-30
 
+## Packet integration and deadline verification
+
+The packet runner now connects the supervisor to authenticated PKCE catalog and
+defaults reads for Alice and Bob, read-only checks of the protected database
+and recovery state, and attempt-scoped browser receipts. A recovery receipt
+must identify a fresh challenge and a connected fixture room after shutdown.
+The runner accepts one reviewed packet hash and uses the shared owner-only
+Task 9 operator lock. [Packet runner](../scripts/task9_browser/packet.py)
+
+Each opt-in entrypoint checks the engine's UTC clock before launching its
+reviewed command. It exits with status 124 for an expired lease and limits an
+accepted command to the remaining time. The supervisor checks clock agreement
+before rendering the packet and verifies the actual frozen entrypoint, command,
+and lease in the stopped container before issuing its start. Podman's relative
+timeout and the detached watchdog remain independent shutdown controls.
+
+| Check | Result |
+| --- | --- |
+| Full offline suite | 41 tests passed, including PKCE through a loopback HTTP fixture, stale browser receipts, private packet identity, and invalid or expired entrypoint leases |
+| On-time Podman starts | The fixture workload ran under each of the three frozen images and was killed by the entrypoint limit before expiry, with exit status 137 |
+| Delayed Podman starts | After a simulated client timeout and an inspection of the stopped fixture, each frozen image started after expiry and exited 124 without running the workload |
+| Cleanup | All six disposable containers were removed. All seven base services reported healthy |
+
+The disposable start proof used the real Compose and Podman commands with a
+synthetic workload and networking disabled. It models the delayed engine start
+with a deliberate second command after a simulated client timeout. It does not
+measure the behavior of a contested production Podman request or cover a VM
+clock jump after the clock agreement check. Run it from the workspace root with
+`python3 -B -m scripts.task9_browser.tests.lease_probe`.
+
+The next step is to assemble and preflight the owner-only v3 packet for the
+actual stack. Bind the four original entrypoints and arguments, active and
+recovery Compose renders, runtime mounts and namespace identities, fresh
+internal network, reviewed firewall fingerprints, and source and credential
+fingerprints. The packet checker is read-only with respect to the base stack.
+The actual admitted browser window still needs execution and recovery evidence.
+[Current procedure](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
+
+## Earlier offline checkpoint
+
 The revised supervisor and Podman adapter are available as an offline candidate
 under [`scripts/task9_browser/`](../scripts/task9_browser/). The earlier attempt
 remains incomplete. Its original namespace, readiness and recovery results
@@ -34,9 +74,6 @@ start, so also verify how the packet handles a delayed remote start after a
 local timeout and a watchdog inventory sweep. The fixture tests and disposable
 engine probe establish neither this guarantee nor admitted browser acceptance.
 
-The next supported action is packet integration and isolated verification of
-those bindings before proposing deployment. The candidate has no executable
-activation entry point. No live window, migrations or provider requests were
-part of this work. The [hardening plan](../.ai/specs/how/task9-browser-supervisor-hardening-2026-11-30.md)
-and [verification receipt](evidence/task9-browser-supervisor-offline-2026-11-30.json)
-record the evidence and remaining work.
+At this earlier checkpoint, packet integration and isolated verification were
+still pending. The [earlier verification receipt](evidence/task9-browser-supervisor-offline-2026-11-30.json)
+retains the results from that checkpoint.

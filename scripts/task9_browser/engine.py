@@ -5,6 +5,7 @@ import re
 import shlex
 
 from .gates import require
+from .lease import verify_lease
 from .runtime import image_id, verify_bindings
 from .window import AGENT_NS, ATTEMPT_ORDER, OPT_IN, OWNER, PROTECTED
 
@@ -85,6 +86,11 @@ class PodmanSession:
             require(wait > 0, 'latest safe engine startup has passed')
             require(item['Config']['Timeout'] == timeout_seconds and
                     item['HostConfig']['RestartPolicy']['Name'] in ('no', ''), 'engine timeout or restart policy mismatch')
+        if name in self.active.leased_services:
+            verify_lease(item['Config'], self.active.reviewed['services'][name]['entrypoint'],
+                         int(self.deadline.expires_utc.timestamp()))
+            require((item['Config']['Cmd'] or []) == self.active.reviewed['services'][name]['command'],
+                    'engine command differs from reviewed lease')
         self.commands.run(['podman', 'start', identifier], timeout=wait, shutdown=self.shutdown)
         if latest_start is not None:
             require(self.deadline.clock() <= latest_start, 'engine start returned after latest safe startup')

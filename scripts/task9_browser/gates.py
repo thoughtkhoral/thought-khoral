@@ -87,8 +87,11 @@ def remove_owned(dependencies, inventory, stop, remove):
 
 
 def validate_firewall(rules, approved_sha256):
-    """Require independently pinned, canonical `iptables -S` output, in order."""
-    require(hmac.compare_digest(digest(rules.encode()), approved_sha256), 'effective filter policy differs from reviewed rules')
+    """Match a full reviewed rule list, including an allowed DNS order variant."""
+    approved = [approved_sha256] if isinstance(approved_sha256, str) else approved_sha256
+    actual = digest(rules.encode())
+    require(isinstance(approved, list) and any(hmac.compare_digest(actual, pin) for pin in approved),
+            'effective filter policy differs from reviewed rules')
     lines = rules.splitlines()
     chain = 'THOUGHT_CODEX_EGRESS'
     ordinary = {'-P INPUT ACCEPT', '-P OUTPUT ACCEPT', '-P FORWARD ACCEPT'}

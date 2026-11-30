@@ -72,10 +72,22 @@ def verify_namespace(snapshot, attachments, dns_servers, expected_network_ids):
             'provider namespace attachments differ from the reviewed networks')
     endpoints = {}
     for attachment in attachments.values():
-        require(attachment['internal'] is True and not attachment['gateway'], 'non-internal network or gateway')
+        require(attachment['internal'] is True, 'non-internal network attachment')
         mac = attachment['mac'].lower()
         require(mac and mac not in endpoints, 'duplicate or missing network endpoint')
-        endpoints[mac] = ipaddress.ip_interface(attachment['address'])
+        address = ipaddress.ip_interface(attachment['address'])
+        gateway = attachment['gateway']
+        if gateway:
+            # Podman also reports the internal DNS bridge IP as Gateway. The
+            # actual namespace dump is the authority on kernel forwarding.
+            require(gateway == attachment.get('bridgeGateway') and ipaddress.ip_address(gateway) in address.network,
+                    'unreviewed bridge gateway metadata')
+            require('routesAllTables' in snapshot, 'kernel route dump required for bridge metadata')
+        endpoints[mac] = address
+    for route in snapshot.get('routesAllTables', []):
+        require(not (route['type'] == 1 and route['destinationPrefixLength'] == 0) and
+                not {attr['type'] for attr in route['attributes']} & {5, 9, 18, 21, 22, 30},
+                'kernel has a default or indirect route')
     nonloopback = [info for name, info in snapshot['interfaces'].items() if name != 'lo']
     active = {info['address'].lower(): int(info['ifindex']) for info in nonloopback}
     loopback_id = int(snapshot['interfaces']['lo']['ifindex'])

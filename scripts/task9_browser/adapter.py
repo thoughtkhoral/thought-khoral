@@ -4,6 +4,7 @@ The packet binding supplies the read-only source/state/catalog checks and the
 browser controller observations. Those checks remain deployment-specific.
 """
 from copy import deepcopy
+from ipaddress import ip_interface
 import json
 import os
 from pathlib import Path
@@ -15,7 +16,7 @@ from .execution import EXPIRY, write_private
 from .gates import GateError, check_services, require
 from .lifecycle import Watchdog
 from .runtime import validate_render
-from .window import AGENT_NS, BASE, BROKER, OPT_IN, OWNER, REFERENCE, UI, WORKER
+from .window import AGENT_NS, BASE, BROKER, FIXTURE_ROOM, OPT_IN, OWNER, POSTGRES, REFERENCE, UI, WORKER
 
 
 class LocalAdapter(PodmanSession):
@@ -46,15 +47,28 @@ class LocalAdapter(PodmanSession):
             item = json.loads(raw)[0]
             require(item['Id'].removeprefix('sha256:') == image.removeprefix('sha256:') and
                     item['Architecture'] == 'arm64' and item['Os'] == 'linux', 'local image identity or architecture mismatch')
-        self.evidence.preflight(self.commands)
+        inventory = self.inventory()
+        postgres = inventory[POSTGRES]
+        require(self.evidence.pg_id == postgres['Id'], 'database probe target differs from protected inventory')
+        postgres_volume = self.protected_volumes['thought-khoral-postgres-data']
+        require(any(item.get('Name') == postgres_volume and item['Destination'] == '/var/lib/postgresql/data'
+                    for item in postgres['Mounts']), 'reviewed database volume differs from protected inventory')
+        self.evidence.preflight(self.commands, inputs.active)
         self._base_expected = inputs.recovery
         self._network_existing_id = self._network(self.network_names['existing'])['id']
+        require(self._network_existing_id == self.network_names['existingId'], 'existing Codex network ID changed')
+        fresh = self.active.reviewed['networks']['thought-khoral-codex-provider']
+        require(fresh['name'] == self.network_names['fresh'] and fresh['ipam']['config'] == [
+                {'subnet': self.network_names['freshSubnet'], 'gateway': self.network_names['freshGateway']}],
+                'fresh network parameters differ from reviewed Compose data')
         probe = self.commands.run(['podman', 'network', 'exists', self.network_names['fresh']], check=False)
         require(probe.returncode == 1, 'fresh network is not absent')
-        return self.inventory()
+        return inventory
 
     def freeze_execution(self, deadline):
         self.deadline = self.commands.deadline = deadline
+        require(self.active.leased_services == set(OPT_IN), 'lease required for all opt-in services')
+        self.evidence.verify_engine_clock(self.commands)
         self.source_inputs.verify()
         expiry = deadline.expires_utc.isoformat().replace('+00:00', 'Z')
         # The final render is produced by the packet binding with the fixed
@@ -77,11 +91,15 @@ class LocalAdapter(PodmanSession):
     def create_internal_network(self):
         self._inputs(False)
         name = self.network_names['fresh']
-        self.commands.run(['podman', 'network', 'create', '--internal', '--label',
+        self.commands.run(['podman', 'network', 'create', '--internal',
+                           '--subnet', self.network_names['freshSubnet'],
+                           '--gateway', self.network_names['freshGateway'], '--label',
                            'io.podman.compose.project=thought-khoral', '--label',
                            'com.docker.compose.project=thought-khoral', name])
         info = self._network(name)
-        require(not info.get('containers'), 'fresh network is already occupied')
+        require(not info.get('containers') and info.get('subnets') == [
+                {'subnet': self.network_names['freshSubnet'], 'gateway': self.network_names['freshGateway']}],
+                'fresh network identity or subnet mismatch')
         parent = self.network_names['existing']
         return {parent: self._network_existing_id, name: info['id']}
 
@@ -117,9 +135,13 @@ class LocalAdapter(PodmanSession):
             network = self._network(name)
             require(endpoint['NetworkID'] == network['id'] and not endpoint['GlobalIPv6Address'],
                     'unexpected network identity or global IPv6 endpoint')
+            address = f"{endpoint['IPAddress']}/{endpoint['IPPrefixLen']}"
+            cidr = str(ip_interface(address).network)
+            gateways = [subnet['gateway'] for subnet in network['subnets'] if subnet['subnet'] == cidr]
+            require(len(gateways) == 1, 'unexpected engine bridge subnet')
             attachments[name] = {'id': network['id'], 'internal': network['internal'], 'mac': endpoint['MacAddress'],
                                  'gateway': endpoint['Gateway'] or endpoint['IPv6Gateway'],
-                                 'address': f"{endpoint['IPAddress']}/{endpoint['IPPrefixLen']}"}
+                                 'bridgeGateway': gateways[0], 'address': address}
         routes = Path(__file__).with_name('routes.py').read_bytes()
         base = ['podman', 'exec', identifier]
         raw = self.commands.run(['podman', 'exec', '-i', identifier, 'python3', '-', 'lo', 'eth0', 'eth1'], data=routes).stdout
@@ -186,14 +208,14 @@ class LocalAdapter(PodmanSession):
             if observations is not None:
                 break
             time.sleep(deadline.timeout(0.5))
-        require(observations.get('attempt') == self.run_id and
+        require(observations.get('attempt') == self.run_id and observations.get('room') == FIXTURE_ROOM and
                 set(observations.get('fixtureHumans', [])) == {'alice', 'bob'} and
                 observations.get('turnsSubmitted') == 0 and
                 observations.get('checks') == {name: 'passed' for name in
                     ('pkce-callback-entry-reload', 'ordinary-and-targeted-noninvocation',
                      'codex-targeted-delivery-refusal', 'initial-defaults-and-disclosure')},
                 'incomplete or mismatched browser observations')
-        return {key: observations[key] for key in ('attempt', 'fixtureHumans', 'turnsSubmitted', 'checks')}
+        return {key: observations[key] for key in ('attempt', 'room', 'fixtureHumans', 'turnsSubmitted', 'checks')}
 
     def begin_shutdown(self, deadline):
         self.shutdown = True
