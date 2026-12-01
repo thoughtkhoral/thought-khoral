@@ -13,8 +13,9 @@ Approved
 ## Organization repository
 
 `thoughtkhoral/.github` owns organization profile content and shared GitHub
-community defaults. Its `profile/README.md` remains a concise landing page and
-links to `thought-khoral` for the maintained project overview and repository map.
+community defaults. Its `profile/README.md` lists the eight component
+repositories and distinguishes MVP components from incubating integrations.
+It links to `thought-khoral` for the maintained project overview and repository map.
 It does not own product architecture, runtime specifications, contract
 definitions, or cross-project generated reports.
 
@@ -45,13 +46,14 @@ Shared workflows may validate Markdown links, repository-catalog entries,
 required public files, and generated-content markers. They must not silently
 change specifications or implementation code.
 
-The approved organization documentation coverage checks out the project
-home and all seven component repositories, tests its link checker, and validates
+The organization documentation workflow checks out the project home and all
+eight component repositories, tests its link checker, and validates
 relative Markdown targets plus `github.com/thoughtkhoral` repository links to
 the current `main` file tree. It runs for organization push and pull requests,
 on manual dispatch, and weekly so links changed in other repositories are
 rechecked. Third-party URLs and links to historical non-`main` revisions are
-outside this deterministic workspace check.
+outside this deterministic workspace check. The eight-component workflow passed
+at organization revision `65ceffb`. [Verification run](https://github.com/thoughtkhoral/.github/actions/runs/46575157936)
 
 Implementation attribution — 2026-11-19: the seven-component coverage includes
 Codex. The original published checker lists six and reproduces 55 unknown-Codex
