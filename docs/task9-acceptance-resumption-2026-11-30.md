@@ -1,5 +1,20 @@
 # Task 9 acceptance resumption — 2026-11-30
 
+## Verified provider-isolated browser retry — 2026-12-01
+
+The v3 retry closed successfully at 02:40 UTC. Its execution receipt recorded
+exit code 0, verified base recovery and zero submitted Codex turns. Two fixture
+humans passed the PKCE callback, room entry and reload, ordinary and targeted
+message behavior, targeted Codex refusal, and initial defaults and disclosure.
+Provider calls and tool probes were outside the reviewed window.
+
+The earlier v3 attempt at 02:02 UTC stopped at `runtime-bindings` and verified
+base recovery. The earlier r2 failure and offline hardening reports retain
+their own scope. The operator receipts remain in local private storage. Live
+Codex turns, Task 9 regression and acceptance review, registry-image release,
+and production verification remain open.
+[Acceptance procedure](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md) · [Supervisor verification](task9-browser-supervisor-offline-2026-11-30.md)
+
 **Subsequent prerequisite execution:** all three composed cleanup scenarios now
 pass, private inputs are prepared in durable storage, and Safari verifies two
 independent fixture humans. The

@@ -1,6 +1,8 @@
 # ThoughtKhoral architecture
 
-> **Documentation draft.** The current view summarizes the [approved root specifications](../.ai/specs/README.md), [component map](repository-map.md), and [compatibility matrix](compatibility-matrix.md), refreshed on 2026-11-19. Possible future boundaries come from the draft [architecture evolution brief](../.ai/specs/how/architecture-evolution.md); they are not approved production designs.
+> **Documentation draft.** This guide summarizes the current local system and
+> opt-in agent designs. The architecture evolution brief tracks possible
+> future boundaries. [Root specifications](../.ai/specs/README.md) · [Component map](repository-map.md) · [Compatibility matrix](compatibility-matrix.md) · [Architecture evolution](../.ai/specs/how/architecture-evolution.md)
 
 ## Current local system
 
@@ -40,12 +42,21 @@ receives a room-wide authorized baseline followed by revision-bound deltas and
 never reads room storage directly. The deterministic reference agent remains a
 separate path. Codex does not use the memory-engine proof or a mounted repository.
 
-Native worker runtime/package-policy acceptance passed on AMD64 and ARM64 at
-Rust 1.85.0/1.93.1 and the reviewed final lock. That synthetic evidence does not
-validate the full opt-in room stack, rendered browser, provider account access,
-live egress or production operation. The v1.1 contract artifact is now published;
-consumer adoption and those remaining gates are recorded in the
-[status guide](codex-conversation-status.md).
+Native worker runtime and package-policy checks passed on AMD64 and ARM64 at
+Rust 1.85.0 and 1.93.1. The provider-isolated v3 browser retry passed with two
+fixture humans. The v1.1 contract is published and adopted by the broker and
+workspace UI. Live provider and production verification remain open.
+[Codex status guide](codex-conversation-status.md)
+
+## Opt-in Pi text-turn candidate
+
+The room gateway admits specific fixture humans, freezes the authorized room
+transcript and persists one accepted reply. A dedicated mediator invokes the
+Pi SDK worker with the frozen context. The worker opens a fresh SDK session
+for each turn and the provider proxy controls EnMaaS access. The workspace
+renders the reply from the room event stream. Two fixture humans verified this
+flow with a mock provider. Full Compose browser acceptance with Keycloak and
+live EnMaaS remains open. [Pi design](../.ai/specs/how/pi-room-integration.md)
 
 ## Possible future boundaries
 

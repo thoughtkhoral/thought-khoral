@@ -63,6 +63,12 @@ full Codex room-stack/browser/live gates.
 See the [coordinated implementation plan](../.ai/specs/how/codex-room-conversations-implementation-plan.md)
 for exact pushed integration commits and evidence.
 
+The local Pi candidate spans the contracts, room gateway, agent gateway,
+workspace UI, and platform repositories. The platform repository owns the
+Pi SDK worker and provider proxy. The workspace state records the exact
+candidate branches and the separate live acceptance gate.
+[Current workspace state](../.ai/specs/how/workspace-state.md)
+
 ## Where to contribute
 
 Start with an issue in the repository that owns the behavior. The organization

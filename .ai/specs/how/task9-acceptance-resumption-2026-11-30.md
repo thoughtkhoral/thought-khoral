@@ -1,19 +1,24 @@
 # Task 9 acceptance resumption plan — 2026-11-30
 
-**Offline hardening checkpoint:** The v3 packet runner and deadline guard pass
+**Current checkpoint:** The provider-isolated v3 retry accepted all four
+rendered checks from two fixture humans with zero Codex turns and verified
+base recovery. The live-turn matrix and aggregate Task 9 acceptance remain
+open. [Verified browser retry](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
+
+**Earlier offline hardening checkpoint:** The v3 packet runner and deadline guard pass
 41 offline tests. Six disposable Podman runs verified on-time and delayed
 starts on all three frozen images. Assemble and preflight the exact v3 packet
 for the real stack before activation review. Earlier matrix results retain
 their scope. [Verification record](../../../docs/task9-browser-supervisor-offline-2026-11-30.md)
 
-**Latest result:** The maintainer approved the fresh r2 packet. The attempt
+**Earlier r2 result:** The maintainer approved the fresh r2 packet. The attempt
 reached admitted UI controls, but operator-supervisor readiness and recovery
 defects prevented acceptance. Manual recovery restored the original healthy base.
 The [execution/audit](../../../docs/task9-browser-r2-execution-2026-11-30.md)
 and [provider-free hardening plan](task9-browser-supervisor-hardening-2026-11-30.md)
 supersede earlier next-activation instructions. No further window is ready.
 
-**Current readiness:** The operator unlocked Safari's private fixture window.
+**Earlier browser readiness:** The operator unlocked Safari's private fixture window.
 Bob login/callback and explicit room entry pass, with Alice/Bob both online.
 The [fresh-attempt packet](#fresh-attempt-after-inspection-correction) is prepared
 for activation review; no new admission clock or runtime startup occurred.
@@ -322,11 +327,10 @@ The prior frozen-image approval does not approve this changed image.
 
 ## Task 3: Provider-isolated browser window
 
-The packet was approved by the maintainer with “approved”. The attempted
-preflight found the missing same-origin conversation HTTP proxy; startup and
-the browser/admitted-stack checks below were not run. They remain open. The
-separate approved routing proposal owns the completed local correction. Use the
-routing-corrected packet above for changed-image activation review.
+The first approved preflight found the missing same-origin conversation proxy.
+The routing correction and supervisor follow-up preceded the completed v3
+retry. The execution receipt records the four no-turn checks and base recovery.
+[Verified v3 result](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
 After Task 2 and review of the concrete window, reuse the accepted supervised
 [startup/isolation/shutdown method](task9-readiness-window-renewal-2026-11-25.md)
@@ -336,17 +340,16 @@ Provider/tool flags remain false. Preserve PostgreSQL, Keycloak, memory and all
 persistent state. Any unexpected allocation, loss of isolation or failed gate
 stops opt-in services and restores the seven-service base.
 
-- [ ] Recheck P1 for the exact executing sources/images and current private inputs.
-- [ ] Record B1: real Keycloak PKCE login, callback, explicit room entry and reload
-  for two humans, with browser version and sanitized DOM/screenshots.
-- [ ] Record only the no-turn portions of B2–B4: ordinary/targeted noninvocation,
-  Codex targeted-delivery refusal, visible catalog/default controls and disclosure.
-  Do not send an explicit Codex invocation. Shared continuation, busy/stale and
-  reply rendering observations needing real turns remain for Task 4.
-- [ ] Stop Codex/mediator before the fixed deadline; verify protected state and
-  base availability, then publish only reviewed sanitized results.
+- [x] Complete the v3 packet's preflight, runtime binding and final sample checks.
+- [x] Record the two-human PKCE callback, explicit room entry and reload in the
+  browser receipt.
+- [x] Verify the no-turn checks for ordinary and targeted noninvocation,
+  targeted Codex refusal, and initial defaults and disclosure.
+- [x] Record zero submitted Codex turns and verify base recovery in the v3 receipt.
 
-This is a new browser window, not a renewal of the expired November 25 approval.
+Shared continuation, busy/stale behavior and reply rendering with real turns
+remain in Task 4. The report summarizes the reviewed observations. It links the
+evidence record for the window while the operator receipts stay in private storage.
 
 ## Task 4: Separately reviewed live window and acceptance
 
@@ -386,11 +389,10 @@ node scripts/smoke-codex-conversation.mjs --live --allow-live \
 
 ## Follow-on product decision
 
-The Pi worker and self-hosted model spike are scoped as a follow-on development
-track. Start the standalone spike after Task 3 verifies browser readiness and
-base recovery. Schedule shared room integration after Task 4 closes Codex
-acceptance. Keep evidence for each worker under its own acceptance scope.
-[Pi spike design](pi-self-hosted-model-spike.md)
+The Pi worker is a parallel development track with its own acceptance plan.
+The standalone live EnMaaS spike and two-human mock browser fixture passed.
+The packaged Pi profile still needs live validation with Keycloak fixture
+identities. [Pi implementation plan](pi-room-integration-plan.md)
 
 After technical acceptance, observe two humans completing a real collaboration
 workflow. Evaluate their ability to reconstruct an active decision and find

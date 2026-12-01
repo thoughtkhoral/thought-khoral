@@ -1,49 +1,52 @@
 # Current ThoughtKhoral workspace
 
-Latest execution — 2026-11-30: the fresh window reached admitted browser
-controls, then failed on operator-supervisor readiness/recovery defects. Manual
-exact-ID recovery restored the healthy original seven-service base and protected
-state. No turn was submitted. Independent review found further lifecycle gaps;
-the next work is provider-free supervisor hardening before another activation.
-See the [execution and audit](task9-browser-r2-execution-2026-11-30.md) and [hardening plan](../.ai/specs/how/task9-browser-supervisor-hardening-2026-11-30.md).
+**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
+with two fixture humans and verified base recovery. The live-turn matrix,
+registry-image release and production acceptance remain open.
+[Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-Latest readiness — 2026-11-30: Safari's private fixture window is unlocked.
-Bob login/callback and explicit room entry pass; Alice and Bob are both online.
-A fresh packet with the verified kernel route inspector, unchanged reviewed
-images and a new internal-only provider network passes preparation checks.
-No admission clock or service activation began. The
-[fresh-attempt review](task9-browser-retry-readiness-2026-11-30.md) is the current next step; prior failure evidence
-retains its scope.
+**Pi.** The standalone SDK worker passed one live EnMaaS turn. The shared-room
+composer, broker, mediator and SDK worker passed the two-human browser fixture
+with synthetic identities and a loopback mock. Full Compose browser acceptance
+with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](../.ai/specs/how/pi-room-integration-plan.md)
 
-Latest activation attempt — 2026-11-30: startup stopped at actual route
+[Current workspace source and evidence map](../.ai/specs/how/workspace-state.md)
+
+The following dated notes record earlier attempts.
+
+The November 30 readiness check verified both fixture humans' browser access.
+The prepared packet retained the reviewed images and used a verified kernel
+route inspector and a fresh internal-only provider network.
+[Earlier readiness review](task9-browser-retry-readiness-2026-11-30.md)
+
+Earlier activation attempt — 2026-11-30: startup stopped at actual route
 inspection because the operator used `ip`, absent from the frozen image. The
 supervisor restored seven healthy base services with original images and
 protected state unchanged. Proxy/worker/mediator and corrected UI were not
 started; no provider call or turn occurred. A replacement read-only kernel
-inspector passes checks in the exact image. Safari's private fixture window is
-currently locked and needs operator authentication before a fresh browser
-attempt. See the [execution report](task9-browser-activation-2026-11-30.md) for actual scope and remaining gates.
+inspector passed checks in the exact image. The earlier stalled browser
+prerequisite was resolved in the later retry.
+[Earlier execution report](task9-browser-activation-2026-11-30.md)
 
-Updated 2026-11-30 from the [workspace-state specification](../.ai/specs/how/workspace-state.md),
+Updated 2026-12-01 UTC from the [workspace-state specification](../.ai/specs/how/workspace-state.md),
 [acceptance resumption plan](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
 and [coordinated acceptance record](../.ai/specs/how/codex-room-conversations-implementation-plan.md).
 This is the starting point for resuming work in this checkout. It separates
 published artifacts, canonical runtime sources and verified local branches.
 
-Latest local correction — 2026-11-30: the approved conversation HTTP proxy
+Earlier routing correction — 2026-11-30: the approved conversation HTTP proxy
 is implemented on an isolated platform branch. The rebuilt UI image passes seven
 actual nginx scenarios; four interruption-cleanup cases, 54 offline guards and
 five Compose tests also pass. The
 [correction report](task9-browser-routing-correction-2026-11-30.md) records exact
-source/image identities and the validated updated packet. The running stack is
-unchanged. Review changed-image activation next; prior prerequisite results
-retain their scope.
+source and image identities for the updated packet. The later v3 receipt
+records the successful provider-isolated browser retry.
 
 The approved [compatibility source integration](task9-compatibility-integration-2026-11-25.md)
 is published: worker main `423d4e8`, platform main `60ec83c` and the companion
 workspace records. All three paths were fast-forwards, merged-tree checks pass
 and immutable profile/image bytes are unchanged. Worker CI is passed (four native runtime jobs, both package/capture jobs and documentation) at the
-recorded snapshot. Browser/provider/live and Task 9 acceptance remain open.
+recorded snapshot. Live provider and aggregate Task 9 acceptance remain open.
 
 The accepted [provider-isolated readiness run](task9-readiness-renewal-2026-11-25.md)
 retains its original executing source: 662.743 seconds, 22 samples and no model
@@ -51,7 +54,20 @@ calls. It ended with Codex/mediator off and seven base services healthy; source
 publication did not reactivate them. Older local/unmerged checkpoint text in
 this workspace and dated child documents is superseded by the source record.
 
-## What is complete
+## Implementation status
+
+| Path | Implemented and verified | Next verification |
+| --- | --- | --- |
+| Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | Run retained regressions with the next reviewed model fixture. |
+| Codex shared conversations | Released defaults and platform profile are integrated. The provider-isolated v3 retry passed four browser checks and restored the base with zero Codex turns. | Run the live conversation matrix, then review aggregate Task 9 evidence. |
+| Pi shared-room turns | Five local candidates provide fixture admission, broker-owned transcript freezing, SDK worker mediation and one persisted reply per accepted turn. The two-human browser mock, packaged same-origin route and proxy isolation checks passed. | Run the opt-in Compose profile with Keycloak identities and live EnMaaS. |
+| Room-scoped memory | The incubating POC proves private ingestion and in-memory provenance. | Durable memory, Cognee and a memory-derived proposer remain deferred. |
+
+[Architecture and ownership](architecture.md) · [Codex execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01) · [Pi source, tests and image pins](../.ai/specs/how/pi-room-integration-plan.md)
+
+<a id="what-is-complete"></a>
+
+## Recorded release and source evidence
 
 - Conversation **v1.1.0 is published** at `f1c8621`. Recorded 2026-11-20 TAR,
   release lock, sidecar and all 156 payload files match the reviewed hashes.
@@ -98,7 +114,8 @@ the proposed compatibility correction; it supersedes the earlier startup gate.
 | Canonical broker main | Released imports integrated at `ad4d025`; acceptance source remains `673294e` |
 | Canonical UI main | Released imports integrated at `3dc3ec7`; acceptance source remains `29a9400` |
 | Canonical worker main | Compatibility adapter integrated/pushed at `423d4e8`; immutable worker image/source remain paired |
-| Canonical platform main | Compatibility networking/schema/profile/firewall integrated/pushed at `60ec83c`; packet measures the actual clean executing commit |
+| Canonical platform main | Published compatibility baseline `60ec83c` plus local service-token lifespan commit `22bb139`. Acceptance packets retain their exact executing source |
+| `.worktrees/pi-room-*` | Local candidate sources for Pi contracts, broker, mediator, workspace UI and platform/SDK worker. The Pi plan records verified implementation commits and image IDs |
 | `.worktrees/task9-worker-runtime-compat` | Preserved exact worker acceptance source `423d4e8` |
 | `.worktrees/task9-platform-runtime-compat` | Preserved published candidate `60ec83c`; actual timed-readiness runner was `f51ec3e` |
 | `.worktrees/task9-broker-release` | Retained integrated branch; Markdown reconciliation preserves runtime bytes |
@@ -154,9 +171,10 @@ is prepared but inactive. Safari 27.2 normal/private contexts authenticate two
 fixture humans and show both connected. The cleanup window restarted the same
 gateway; an nginx reload of unchanged configuration refreshed its new address.
 All seven base container IDs remain and protected volumes/state are preserved.
-The [current procedure](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md#routing-corrected-browser-packet)
-contains the exact next provider-isolated no-turn browser proposal. Activation,
-provider calls and aggregate Task 9 acceptance retain their separate gates.
+The routing-corrected packet was an input to the provider-isolated browser
+work. The later v3 retry completed the no-turn browser checks and verified
+recovery. The live procedure retains separate execution and acceptance gates.
+[Task 9 procedure](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
 
 Compatibility, firewall and existing-database prerequisites now have component
 and provider-isolated timed readiness evidence. The [latest report](task9-readiness-renewal-2026-11-25.md)
@@ -167,9 +185,8 @@ remain historical evidence and were not relabeled as successes.
 Worker/platform corrections and their root companion are integrated and pushed.
 Worker CI is passed (four native runtime jobs, both package/capture jobs and documentation) at the recorded snapshot; consult the
 [publication record](task9-compatibility-integration-2026-11-25.md) for actual run
-links and results. Rendered-browser and separately approved provider/live
-verification are the remaining acceptance work. No new API key is needed, and
-source publication does not authorize reactivation. The UI's last verified base
+links and results. The live-turn matrix and aggregate review are the remaining
+Codex acceptance work. The UI's last verified base
 address remains [localhost:8082](http://localhost:8082).
 
 Memory remains an incubating in-memory/provenance proof, separate from Codex;

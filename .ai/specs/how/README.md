@@ -1,28 +1,32 @@
 # How specifications
 
-Latest execution — 2026-11-30: the fresh window reached admitted browser
-controls, then failed on operator-supervisor readiness/recovery defects. Manual
-exact-ID recovery restored the healthy original seven-service base and protected
-state. No turn was submitted. Independent review found further lifecycle gaps;
-the next work is provider-free supervisor hardening before another activation.
-See the [execution and audit](../../../docs/task9-browser-r2-execution-2026-11-30.md) and [hardening plan](task9-browser-supervisor-hardening-2026-11-30.md).
+**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
+with two fixture humans and verified base recovery. The live-turn matrix,
+registry-image release and production acceptance remain open.
+[Browser execution record](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-Latest readiness — 2026-11-30: Safari's private fixture window is unlocked.
-Bob login/callback and explicit room entry pass; Alice and Bob are both online.
-A fresh packet with the verified kernel route inspector, unchanged reviewed
-images and a new internal-only provider network passes preparation checks.
-No admission clock or service activation began. The
-[fresh-attempt review](../../../docs/task9-browser-retry-readiness-2026-11-30.md) is the current next step; prior failure evidence
-retains its scope.
+**Pi.** The standalone SDK worker passed one live EnMaaS turn. The shared-room
+composer, broker, mediator and SDK worker passed the two-human browser fixture
+with synthetic identities and a loopback mock. Full Compose browser acceptance
+with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](pi-room-integration-plan.md)
 
-Latest activation attempt — 2026-11-30: startup stopped at actual route
+[Current workspace source and evidence map](workspace-state.md)
+
+The following dated notes record earlier attempts.
+
+The November 30 readiness check verified both fixture humans' browser access.
+The prepared packet retained the reviewed images and used a verified kernel
+route inspector and a fresh internal-only provider network.
+[Earlier readiness review](../../../docs/task9-browser-retry-readiness-2026-11-30.md)
+
+Earlier activation attempt — 2026-11-30: startup stopped at actual route
 inspection because the operator used `ip`, absent from the frozen image. The
 supervisor restored seven healthy base services with original images and
 protected state unchanged. Proxy/worker/mediator and corrected UI were not
 started; no provider call or turn occurred. A replacement read-only kernel
-inspector passes checks in the exact image. Safari's private fixture window is
-currently locked and needs operator authentication before a fresh browser
-attempt. See the [execution report](../../../docs/task9-browser-activation-2026-11-30.md) for actual scope and remaining gates.
+inspector passed checks in the exact image. The earlier stalled browser
+prerequisite was resolved in the later retry.
+[Earlier execution report](../../../docs/task9-browser-activation-2026-11-30.md)
 
 This directory holds root-level technical designs, implementation constraints,
 and verification requirements. The [root specification index](../README.md)
@@ -34,10 +38,10 @@ records the exact rebuilt image and validated updated packet. The
 [approved scope](task9-browser-api-routing-proposal-2026-11-30.md) leaves
 changed-image activation, provider calls and publication separately gated.
 
-For the current work sequence, use the
-[2026-11-30 Task 9 acceptance resumption plan](task9-acceptance-resumption-2026-11-30.md).
-It records restored inputs, completed cleanup/recipient/browser prerequisites and
-the exact next bounded browser activation proposal without changing runtime scope.
+The Codex acceptance plan records restored inputs, the successful no-turn
+browser retry and the remaining live matrix. The Pi plan tracks its own
+packaged browser and live EnMaaS gate.
+[Codex acceptance plan](task9-acceptance-resumption-2026-11-30.md) · [Pi implementation plan](pi-room-integration-plan.md)
 
 The [current workspace state](workspace-state.md) and
 [2026-11-20 documentation reconciliation](documentation-reconciliation-2026-11-20.md)

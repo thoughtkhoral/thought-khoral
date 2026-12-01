@@ -1,28 +1,32 @@
 # ThoughtKhoral specification index
 
-Latest execution — 2026-11-30: the fresh window reached admitted browser
-controls, then failed on operator-supervisor readiness/recovery defects. Manual
-exact-ID recovery restored the healthy original seven-service base and protected
-state. No turn was submitted. Independent review found further lifecycle gaps;
-the next work is provider-free supervisor hardening before another activation.
-See the [execution and audit](../../docs/task9-browser-r2-execution-2026-11-30.md) and [hardening plan](how/task9-browser-supervisor-hardening-2026-11-30.md).
+**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
+with two fixture humans and verified base recovery. The live-turn matrix,
+registry-image release and production acceptance remain open.
+[Browser execution record](../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-Latest readiness — 2026-11-30: Safari's private fixture window is unlocked.
-Bob login/callback and explicit room entry pass; Alice and Bob are both online.
-A fresh packet with the verified kernel route inspector, unchanged reviewed
-images and a new internal-only provider network passes preparation checks.
-No admission clock or service activation began. The
-[fresh-attempt review](../../docs/task9-browser-retry-readiness-2026-11-30.md) is the current next step; prior failure evidence
-retains its scope.
+**Pi.** The standalone SDK worker passed one live EnMaaS turn. The shared-room
+composer, broker, mediator and SDK worker passed the two-human browser fixture
+with synthetic identities and a loopback mock. Full Compose browser acceptance
+with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](how/pi-room-integration-plan.md)
 
-Latest activation attempt — 2026-11-30: startup stopped at actual route
+[Current workspace source and evidence map](how/workspace-state.md)
+
+The following dated notes record earlier attempts.
+
+The November 30 readiness check verified both fixture humans' browser access.
+The prepared packet retained the reviewed images and used a verified kernel
+route inspector and a fresh internal-only provider network.
+[Earlier readiness review](../../docs/task9-browser-retry-readiness-2026-11-30.md)
+
+Earlier activation attempt — 2026-11-30: startup stopped at actual route
 inspection because the operator used `ip`, absent from the frozen image. The
 supervisor restored seven healthy base services with original images and
 protected state unchanged. Proxy/worker/mediator and corrected UI were not
 started; no provider call or turn occurred. A replacement read-only kernel
-inspector passes checks in the exact image. Safari's private fixture window is
-currently locked and needs operator authentication before a fresh browser
-attempt. See the [execution report](../../docs/task9-browser-activation-2026-11-30.md) for actual scope and remaining gates.
+inspector passed checks in the exact image. The earlier stalled browser
+prerequisite was resolved in the later retry.
+[Earlier execution report](../../docs/task9-browser-activation-2026-11-30.md)
 
 Latest local correction — 2026-11-30: the maintainer-approved conversation
 HTTP proxy is implemented on the isolated platform branch and the rebuilt UI
@@ -206,6 +210,10 @@ linked feature worktree, scan its source root explicitly, for example:
 
 ## Current root specifications
 
+- [Pi room integration design](how/pi-room-integration.md)
+- [Pi implementation and acceptance plan](how/pi-room-integration-plan.md)
+- [Pi and self-hosted model feasibility scope](how/pi-self-hosted-model-spike.md)
+- [Codex Task 9 acceptance procedure](how/task9-acceptance-resumption-2026-11-30.md)
 - [Approved Task 9 runtime compatibility correction — 2026-11-23](how/task9-runtime-compatibility-proposal-2026-11-23.md) — bounded local implementation and verification; activation remains gated.
 - [Authorized Task 9 integration and preflight — 2026-11-23](how/task9-integration-2026-11-23.md)
 - [Approved local runtime compatibility execution — 2026-11-23](how/task9-runtime-compatibility-execution-2026-11-23.md)

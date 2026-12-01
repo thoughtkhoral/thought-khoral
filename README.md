@@ -11,11 +11,13 @@ versioned repositories.
 ## Start here
 
 - [Current workspace status and exact source checkouts](docs/workspace-status.md)
+- [Pi room integration and live acceptance plan](.ai/specs/how/pi-room-integration-plan.md)
+- [Verified Codex browser retry and remaining live gates](docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 - [Current acceptance resumption and remaining prerequisites](docs/task9-acceptance-resumption-2026-11-30.md)
 - [Completed prerequisite execution and next browser window](docs/task9-prerequisites-2026-11-30.md)
-- [Latest browser execution, recovery and supervision audit](docs/task9-browser-r2-execution-2026-11-30.md)
+- [Earlier browser execution, recovery and supervision audit](docs/task9-browser-r2-execution-2026-11-30.md)
 - [Fresh browser-attempt readiness and activation review](docs/task9-browser-retry-readiness-2026-11-30.md)
-- [Latest activation attempt and safe recovery](docs/task9-browser-activation-2026-11-30.md)
+- [Earlier activation attempt and safe recovery](docs/task9-browser-activation-2026-11-30.md)
 - [Verified local routing correction and next activation packet](docs/task9-browser-routing-correction-2026-11-30.md)
 - [Original browser-window preflight](docs/task9-browser-window-2026-11-30.md)
 - [Completed database maintenance](docs/task9-database-upgrade-2026-11-25.md)
@@ -54,9 +56,14 @@ integration are also in development.
 A separate, experimental Codex conversation POC spans the contracts, room
 gateway, agent gateway, worker, UI, and opt-in platform packaging. Its
 provider-free worker, synthetic integration and native AMD64/ARM64 worker
-runtime/package-policy evidence are recorded. Full Codex packaged room-stack,
-rendered-browser and separately authorized live-provider verification remain
-open. See the [cross-project status guide](docs/codex-conversation-status.md).
+runtime and package evidence are recorded. The provider-isolated browser retry
+passed with two fixture humans. The live-turn matrix and aggregate Task 9
+acceptance remain open. [Codex cross-project status](docs/codex-conversation-status.md)
+
+Pi is a second experimental harness on local candidate branches. The
+standalone worker passed a live EnMaaS turn, and two fixture humans passed
+shared-room browser testing with a mock provider. Full Compose browser
+acceptance with Keycloak and live EnMaaS is next. [Pi room design](.ai/specs/how/pi-room-integration.md)
 
 Conversation v1.1.0 is published. Its release tooling, released-defaults broker/UI
 consumers and exact packaged acceptance profile are integrated and pushed to

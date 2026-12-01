@@ -15,6 +15,12 @@ rootless Podman, and the existing browser client.
 
 **Spec:** [Pi shared-room integration](pi-room-integration.md).
 
+**Current implementation:** Tasks 1–3 are implemented and verified on the
+five local candidate branches. The standalone worker passed a live EnMaaS
+turn. The room browser fixture used a loopback provider and synthetic signed
+tokens. Task 4 tracks the full Compose path with Keycloak and live EnMaaS.
+[Workspace source map](workspace-state.md)
+
 ## Task 1 — Contract and broker persistence
 
 Files are owned by the contracts worktree `pi-room-contract` and the broker
@@ -76,9 +82,8 @@ worker bearer credential. The mediator persists dispatch intent before POST
 and polls receipts after uncertain delivery. A terminal result is stored
 before broker submission so a lost acknowledgement can be retried.
 
-The broker HTTP and WebSocket fixture and the mediator mock worker fixture
-are separate. Packaging the real SDK worker and exercising the full path
-together remain Task 3.
+This checkpoint verified the broker and mediator separately. Task 3 exercised
+the broker, mediator and real SDK worker together with a mock provider.
 
 ## Task 3 — Worker, platform, and browser
 

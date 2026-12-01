@@ -23,9 +23,10 @@ An additional, independent Codex conversation POC lets a human explicitly
 address Codex using authorized room-wide history, with shared continuation and
 fresh-session controls. The worker and composed provider-free checks are
 implemented. Native worker tests passed on AMD64/ARM64 with Rust 1.85.0/1.93.1;
-both package-policy captures passed using the pinned Rust 1.93.1 builder. Full
-Codex room-stack, rendered-browser and live-provider
-verification remain open. V1.1 is published, and released consumers plus an
+both package-policy captures passed using the pinned Rust 1.93.1 builder. The
+provider-isolated v3 browser retry passed with two fixture humans and zero
+Codex turns. The live matrix and aggregate Task 9 remain open. V1.1 is
+published, and released consumers plus an
 exact packaged profile are integrated and pushed to canonical mains. Nine
 production images are built; operator configuration reuses existing cached shell
 Codex authentication and passes preflight. Authorized startup then exposed
@@ -40,6 +41,12 @@ contains each runtime and preserves the exact acceptance sources.
 Codex does not connect to room storage or use the memory-engine proof. See the
 [cross-project Codex status guide](codex-conversation-status.md) for its current
 evidence and remaining gates.
+
+The Pi candidate uses a separate text-turn profile. Two fixture humans
+verified shared replies and transcript continuation through a mock provider.
+The standalone SDK worker passed a live EnMaaS turn. The packaged room flow
+with Keycloak and live EnMaaS remains the next Pi gate.
+[Pi integration plan](../.ai/specs/how/pi-room-integration-plan.md)
 
 ## How the project is organized
 

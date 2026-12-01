@@ -53,6 +53,12 @@ issue-template, pull-request-template, and community-health defaults.
 10. Change documentation requirements first, then derive workspace and project
     pages. Preserve frozen runtime/profile/artifact inputs and historical anchors;
     use the exact preserved source snapshots after documentation HEADs advance.
+11. For each active integration, link the owning specification, verified
+    component revisions and next acceptance gate from the workspace index. Each
+    affected component must state which behavior ships in its canonical checkout
+    and which behavior belongs to a prepared candidate. Attribute synthetic
+    browser, packaged runtime and live provider results to the environments
+    that produced them.
 
 
 ## Current verification status

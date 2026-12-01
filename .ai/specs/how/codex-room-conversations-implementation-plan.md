@@ -4,15 +4,11 @@
 
 **Goal:** Let humans explicitly address a shared Codex room participant that uses authorized room conversation history and survives ordinary restart.
 
-**Current next actions — 2026-11-30:** Complete the
-[provider-free supervisor hardening gate](task9-browser-supervisor-hardening-2026-11-30.md)
-and independent review before preparing another activation. The approved fresh
-window reached the real model/default controls but exposed supervisor readiness
-and dependency-recovery defects. Manual exact-ID recovery restored seven healthy
-original-image base services with protected IDs/mounts preserved and zero
-conversation/task/recovery work. The
-[execution/audit](../../../docs/task9-browser-r2-execution-2026-11-30.md) retains
-partial evidence; P1/B1–B4, provider/live and aggregate acceptance remain open.
+**Current next actions — 2026-12-01 UTC:** The provider-isolated v3 browser
+retry completed four rendered checks for two fixture humans with zero Codex
+turns and verified base recovery. Proceed from the live-turn matrix and retain
+its regression, cleanup and acceptance review. The r2 execution and supervisor
+changes remain part of the historical record. [Browser retry evidence](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01) · [Live procedure](task9-acceptance-resumption-2026-11-30.md)
 
 **Architecture:** Keep the retained room socket and deterministic Reference Agent unchanged. A separately versioned HTTP conversation API creates atomic public prompts/tasks, mediates revision-bound room context through the agent gateway, and records accepted Codex replies as ordinary room messages. An independent Rust A2A worker owns pinned Codex app-server processes, native history, and SQLite execution receipts.
 

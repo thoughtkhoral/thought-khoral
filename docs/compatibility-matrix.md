@@ -1,10 +1,20 @@
 # ThoughtKhoral compatibility matrix
 
-This matrix records the local interface boundaries as of 2026-11-23. The
+This matrix records the released interface boundaries and local Pi candidate. The
 [contracts repository](https://github.com/thoughtkhoral/thought-khoral-contracts)
 owns the normative room schemas and the separate Codex conversation profile.
 Component releases and their contract locks remain the authority for a
 particular build.
+
+The Pi candidate uses `thought-khoral.room-text-turn.v1` and the separate
+`/api/room-text-turns/v1` browser and `/internal/room-text-turns/v1` workload
+namespaces. The contracts candidate defines the payloads. The broker owns
+room admission, transcript scope, task authority and persisted replies. The
+mediator calls the dedicated SDK worker, the UI consumes ordinary room reply
+events, and the platform owns opt-in packaging and provider isolation. The
+two-human browser fixture used synthetic identities and a loopback mock.
+Full Compose acceptance with Keycloak and live EnMaaS remains open.
+[Pi implementation and image pins](../.ai/specs/how/pi-room-integration-plan.md)
 
 Local released-v1.1 consumer branches were verified on 2026-11-20 and are
 recorded in the [packaged-profile preparation report](task9-packaged-profile-preparation-2026-11-20.md).

@@ -1,47 +1,42 @@
 # Codex room conversations: cross-project status
 
-Latest execution — 2026-11-30: the fresh window reached admitted browser
-controls, then failed on operator-supervisor readiness/recovery defects. Manual
-exact-ID recovery restored the healthy original seven-service base and protected
-state. No turn was submitted. Independent review found further lifecycle gaps;
-the next work is provider-free supervisor hardening before another activation.
-See the [execution and audit](task9-browser-r2-execution-2026-11-30.md) and [hardening plan](../.ai/specs/how/task9-browser-supervisor-hardening-2026-11-30.md).
+**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
+with two fixture humans and verified base recovery. The live-turn matrix,
+registry-image release and production acceptance remain open.
+[Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-Latest readiness — 2026-11-30: Safari's private fixture window is unlocked.
-Bob login/callback and explicit room entry pass; Alice and Bob are both online.
-A fresh packet with the verified kernel route inspector, unchanged reviewed
-images and a new internal-only provider network passes preparation checks.
-No admission clock or service activation began. The
-[fresh-attempt review](task9-browser-retry-readiness-2026-11-30.md) is the current next step; prior failure evidence
-retains its scope.
+The following dated notes record earlier attempts.
 
-Latest activation attempt — 2026-11-30: startup stopped at actual route
+The November 30 readiness check verified both fixture humans' browser access.
+The prepared packet retained the reviewed images and used a verified kernel
+route inspector and a fresh internal-only provider network.
+[Earlier readiness review](task9-browser-retry-readiness-2026-11-30.md)
+
+Earlier activation attempt — 2026-11-30: startup stopped at actual route
 inspection because the operator used `ip`, absent from the frozen image. The
 supervisor restored seven healthy base services with original images and
 protected state unchanged. Proxy/worker/mediator and corrected UI were not
 started; no provider call or turn occurred. A replacement read-only kernel
-inspector passes checks in the exact image. Safari's private fixture window is
-currently locked and needs operator authentication before a fresh browser
-attempt. See the [execution report](task9-browser-activation-2026-11-30.md) for actual scope and remaining gates.
+inspector passed checks in the exact image. The earlier stalled browser
+prerequisite was resolved in the later retry.
+[Earlier execution report](task9-browser-activation-2026-11-30.md)
 
-Latest local correction — 2026-11-30: the approved conversation HTTP proxy
+Earlier routing correction — 2026-11-30: the approved conversation HTTP proxy
 is implemented and the rebuilt UI image passes seven actual nginx scenarios.
 Four interruption-cleanup cases, 54 offline guards and five Compose tests pass;
 independent re-review has no actionable findings. The
 [correction report](task9-browser-routing-correction-2026-11-30.md) records the
-exact local source/image and validated updated packet. Changed-image activation
-awaits review; canonical sources and the running stack are unchanged.
+exact local source and image for the updated packet. The v3 retry provides the
+later browser and recovery evidence.
 
-Current prerequisite execution — 2026-11-30: the
+Prerequisite execution — 2026-11-30: the
 [acceptance procedure](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
 now records completed prerequisites: 54 offline guards, three composed cleanup
 scenarios, five Compose tests, exact images/recipient checks and two independent
 Safari fixture-human contexts pass. Private inputs are preserved outside Git.
 The [execution report](task9-prerequisites-2026-11-30.md) records gateway restart,
-nginx upstream refresh and the inactive invocation replacement. Seven base
-containers are healthy and Codex/mediator remain off. The next gate is review of
-the proposed bounded provider-isolated browser packet. No runtime source or
-profile/image changed; browser/provider/live and aggregate Task 9 acceptance remain open.
+nginx upstream refresh and the inactive invocation replacement. This evidence
+belongs to preparation for the later browser window.
 
 **Status as of 2026-11-25: experimental POC.** The provider-free worker and
 reviewed room-integration changes are pushed to the owning repositories'
@@ -146,7 +141,8 @@ consumers and an exact packaged acceptance profile. The
 worker package/capture/preflight evidence. These branches were subsequently
 integrated and pushed on 2026-11-23; historical fixture pins and frozen acceptance
 inputs remain unchanged.
-The assembled packaged stack, real browser and live-provider gates remain open.
+The v3 retry later verified the provider-isolated browser scope. Live turns
+and aggregate packaged-stack acceptance remain open.
 
 The [2026-11-20 approved acceptance procedure](../.ai/specs/how/task9-packaged-acceptance-2026-11-20.md)
 turns the remaining gates into an ordered review/run checklist. It identifies
