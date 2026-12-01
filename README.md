@@ -60,8 +60,9 @@ runtime and package evidence are recorded. The provider-isolated browser retry
 passed with two fixture humans. The live-turn matrix and aggregate Task 9
 acceptance remain open. [Codex cross-project status](docs/codex-conversation-status.md)
 
-Pi is a second experimental harness on local candidate branches. The
-standalone worker passed a live EnMaaS turn, and two fixture humans passed
+Pi is a second experimental harness. Its independent repository owns the
+SDK worker and image, and the platform composes that image. The standalone
+worker passed a live EnMaaS turn, and two fixture humans passed
 shared-room browser testing with a mock provider. Full Compose browser
 acceptance with Keycloak and live EnMaaS is next. [Pi room design](.ai/specs/how/pi-room-integration.md)
 

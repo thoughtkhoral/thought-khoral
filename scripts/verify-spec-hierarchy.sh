@@ -13,6 +13,7 @@ projects=(
   thought-khoral-agent-gateway
   thought-khoral-platform
   thought-khoral-codex-agent
+  thought-khoral-pi-agent
 )
 legacy_projects=(
   n2n-contracts

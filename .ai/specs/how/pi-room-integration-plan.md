@@ -15,8 +15,10 @@ rootless Podman, and the existing browser client.
 
 **Spec:** [Pi shared-room integration](pi-room-integration.md).
 
-**Current implementation:** Tasks 1–3 are implemented and verified on the
-five local candidate branches. The standalone worker passed a live EnMaaS
+**Current implementation:** Tasks 1–3 passed on the initial candidate
+branches. The repository extraction checkpoint below tracks the corrected
+ownership ahead of Task 4. The independent Pi worker and updated platform
+profile passed the extraction checks. The standalone worker passed a live EnMaaS
 turn. The room browser fixture used a loopback provider and synthetic signed
 tokens. Task 4 tracks the full Compose path with Keycloak and live EnMaaS.
 [Workspace source map](workspace-state.md)
@@ -125,8 +127,8 @@ the shared namespace and worker. A separate disposable Keycloak realm issued
 the dedicated Pi audience with a four-minute workload token lifespan.
 
 The local worker, proxy, mediator, Pi broker, and fresh-database image builds
-passed. The platform worktree's `workers/pi/PLATFORM.md` describes the
-opt-in profile and its isolated fixtures. The proxy proof used a mock provider.
+passed. The platform's operator guide is now `docs/pi-local.md`. The proxy
+proof used a mock provider.
 
 In Safari, Alice selected **Pi Agent** and submitted a public turn. Bob used
 `@pi-agent` for a follow-up. Both saw the two broker-published replies, and
@@ -153,6 +155,27 @@ headers on Pi admission GET and turn POST requests to a disposable upstream.
 
 Full Compose browser acceptance with Keycloak identities and live EnMaaS
 remains Task 4.
+
+### Repository extraction before Task 4
+
+- [x] Create the independent `thought-khoral-pi-agent` repository from the
+  verified worker package and Containerfile. Preserve the SDK, protocol and
+  contract schema bytes. Run the standalone worker suite and build its image.
+- [x] Replace the platform build context with a required reviewed image input.
+  Make both the Compose render and disposable runtime smoke exercise this
+  boundary. Run the integrated HTTP fixture against the independent checkout.
+- [x] Add Pi to the repository catalog and specification hierarchy. Record
+  exact source and image identities, and distinguish earlier fixture evidence
+  from verification of the extracted package.
+
+The standalone worker revision is `ccd86b9` and the updated platform profile
+is `16a5f80`. The ARM64 worker image is
+`sha256:bc2e65101c1041dac626af5c281c33591a87c2013a3f60253e3cec64ab609ad6`.
+The four standalone worker tests, Compose image selection, two-human HTTP
+mock and disposable IPv4/IPv6 proxy isolation and shutdown all passed. The
+copied worker code, tests, package lock and schema match the original bytes.
+Task 4 will combine the reviewed standalone image, Keycloak fixture identities
+and live EnMaaS in the packaged browser path.
 
 ## Task 4 — Live fixture acceptance
 

@@ -27,6 +27,7 @@ reviewed with the relevant specification update.
 | [`thought-khoral-memory-engine`](https://github.com/thoughtkhoral/thought-khoral-memory-engine) | Room-scoped POC collective memory, provenance, and temporal lineage. | `active-development` | incubating |
 | [`thought-khoral-agent-gateway`](https://github.com/thoughtkhoral/thought-khoral-agent-gateway) | Mediated local A2A reference-agent foundation; remote admission and MCP deferred. | `active-development` | incubating |
 | [`thought-khoral-codex-agent`](https://github.com/thoughtkhoral/thought-khoral-codex-agent) | Independent experimental Codex worker with native package evidence and integrated released consumers/profile; packaged-stack, browser, live-provider and production gates remain open. | `active-development` | incubating |
+| [`thought-khoral-pi-agent`](https://github.com/thoughtkhoral/thought-khoral-pi-agent) | Independent Pi SDK worker, standalone tests, and container build for the opt-in Pi room profile. | `active-development` | incubating |
 
 ## Dependency direction
 
@@ -63,10 +64,10 @@ full Codex room-stack/browser/live gates.
 See the [coordinated implementation plan](../.ai/specs/how/codex-room-conversations-implementation-plan.md)
 for exact pushed integration commits and evidence.
 
-The local Pi candidate spans the contracts, room gateway, agent gateway,
-workspace UI, and platform repositories. The platform repository owns the
-Pi SDK worker and provider proxy. The workspace state records the exact
-candidate branches and the separate live acceptance gate.
+The Pi SDK worker has its own repository and image build. The platform
+consumes the reviewed image and owns the provider proxy and composed
+verification. The workspace state records exact component sources and the
+separate live acceptance gate.
 [Current workspace state](../.ai/specs/how/workspace-state.md)
 
 ## Where to contribute

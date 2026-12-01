@@ -115,7 +115,8 @@ the proposed compatibility correction; it supersedes the earlier startup gate.
 | Canonical UI main | Released imports integrated at `3dc3ec7`; acceptance source remains `29a9400` |
 | Canonical worker main | Compatibility adapter integrated/pushed at `423d4e8`; immutable worker image/source remain paired |
 | Canonical platform main | Published compatibility baseline `60ec83c` plus local service-token lifespan commit `22bb139`. Acceptance packets retain their exact executing source |
-| `.worktrees/pi-room-*` | Local candidate sources for Pi contracts, broker, mediator, workspace UI and platform/SDK worker. The Pi plan records verified implementation commits and image IDs |
+| `.worktrees/pi-room-*` | Candidate contracts, broker, mediator, workspace UI and platform integration. The Pi plan records verified revisions and image IDs |
+| `thought-khoral-pi-agent` | Independent Pi SDK source, lockfile, worker tests and Containerfile |
 | `.worktrees/task9-worker-runtime-compat` | Preserved exact worker acceptance source `423d4e8` |
 | `.worktrees/task9-platform-runtime-compat` | Preserved published candidate `60ec83c`; actual timed-readiness runner was `f51ec3e` |
 | `.worktrees/task9-broker-release` | Retained integrated branch; Markdown reconciliation preserves runtime bytes |
@@ -207,6 +208,7 @@ branches have the same local paths with their own checkout applicability.
 | Workspace UI | [Documentation contract](https://github.com/thoughtkhoral/thought-khoral-workspace-ui/blob/main/.ai/specs/what/public-documentation.md) | [Project index](https://github.com/thoughtkhoral/thought-khoral-workspace-ui/blob/main/docs/README.md) |
 | Platform | [Documentation contract](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/.ai/specs/what/public-documentation.md) | [Project index](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/docs/README.md) |
 | Codex worker | [Documentation contract](https://github.com/thoughtkhoral/thought-khoral-codex-agent/blob/main/.ai/specs/what/public-documentation.md) | [Project index](https://github.com/thoughtkhoral/thought-khoral-codex-agent/blob/main/docs/README.md) |
+| Pi worker | [Documentation contract](https://github.com/thoughtkhoral/thought-khoral-pi-agent/blob/main/.ai/specs/what/public-documentation.md) | [Project index](https://github.com/thoughtkhoral/thought-khoral-pi-agent/blob/main/docs/README.md) |
 | Agent gateway | [Documentation contract](https://github.com/thoughtkhoral/thought-khoral-agent-gateway/blob/main/.ai/specs/what/public-documentation.md) | [Project index](https://github.com/thoughtkhoral/thought-khoral-agent-gateway/blob/main/docs/README.md) |
 | Memory engine | [Documentation contract](https://github.com/thoughtkhoral/thought-khoral-memory-engine/blob/main/.ai/specs/what/public-documentation.md) | [Project index](https://github.com/thoughtkhoral/thought-khoral-memory-engine/blob/main/docs/README.md) |
 

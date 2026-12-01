@@ -16,10 +16,12 @@ with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](pi-room-i
 | Room gateway | `pi-room-broker` | `bbcd411` |
 | Agent gateway | `pi-room-mediator` | `b7e1377` |
 | Workspace UI | `pi-room-browser` | `ef7b1b1` |
-| Platform and Pi SDK worker | `pi-room-worker` | `783a5a3` |
+| Platform | `pi-room-worker` | `16a5f80` |
+| Independent Pi SDK worker | `thought-khoral-pi-agent` `main` | `ccd86b9` |
 
-Pi is being developed on these five local candidates. The plan pins the images
-used for verification. Use the implementation commits for reproducible builds
+The Pi profile uses the independent SDK worker and five integration
+candidates. The plan pins the images used for verification. Use the
+implementation commits for reproducible builds
 and preserve the published Codex artifacts for their own acceptance procedure.
 The canonical platform checkout also carries local commit `22bb139`, which
 sets a four-minute gateway service-token lifespan for new local realms. It is

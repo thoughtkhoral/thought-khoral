@@ -21,6 +21,17 @@ is the shared history. The first slice uses the operator-pinned `enmaas` model
 `rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4`. Model controls, thread reset,
 context telemetry, tools, and remote enrollment are deferred.
 
+## Repository ownership
+
+`thought-khoral-pi-agent` owns the SDK implementation, dependency lock,
+contract vendor, standalone fixtures and Containerfile. It can be built and
+tested independently. `thought-khoral-platform` consumes its reviewed image
+through `THOUGHT_KHORAL_PI_WORKER_IMAGE` and owns Compose orchestration,
+recipient credential mounts, provider proxy, network isolation and composed
+verification. The composed source fixture uses an explicit worker checkout.
+The original platform-bundled candidate remains in Git history as the source
+of the earlier mock evidence.
+
 ## Contract choice
 
 Use an additive, versioned profile for a broker-supplied transcript and a

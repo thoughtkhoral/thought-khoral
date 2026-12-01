@@ -33,7 +33,7 @@ issue-template, pull-request-template, and community-health defaults.
 2. The product home identifies every organization repository, its purpose,
    lifecycle status, entrypoint, and dependency direction.
 3. Status values use the controlled vocabulary defined by the project catalog.
-4. All seven component repositories provide a public
+4. All eight component repositories provide a public
    README with prerequisites, verification commands, compatibility boundaries,
    and links to local specifications.
 5. Incubating repositories identify which local proof is implemented and which

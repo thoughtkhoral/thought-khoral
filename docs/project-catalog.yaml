@@ -44,3 +44,8 @@ repositories:
     status: active-development
     maturity: incubating
     entrypoint: https://github.com/thoughtkhoral/thought-khoral-codex-agent
+  - name: thought-khoral-pi-agent
+    purpose: Independent Pi SDK worker, standalone tests, and container build for the opt-in Pi room profile.
+    status: active-development
+    maturity: incubating
+    entrypoint: https://github.com/thoughtkhoral/thought-khoral-pi-agent

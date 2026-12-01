@@ -54,7 +54,8 @@ for project in \
   thought-khoral-platform \
   thought-khoral-memory-engine \
   thought-khoral-agent-gateway \
-  thought-khoral-codex-agent; do
+  thought-khoral-codex-agent \
+  thought-khoral-pi-agent; do
   [[ -d "$scan_root/$project" ]] || continue
   check_relative_root_links "$project"
 done

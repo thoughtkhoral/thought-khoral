@@ -11,7 +11,8 @@ The Pi candidate uses `thought-khoral.room-text-turn.v1` and the separate
 namespaces. The contracts candidate defines the payloads. The broker owns
 room admission, transcript scope, task authority and persisted replies. The
 mediator calls the dedicated SDK worker, the UI consumes ordinary room reply
-events, and the platform owns opt-in packaging and provider isolation. The
+events, and the platform composes the reviewed image with provider isolation.
+The independent Pi agent repository owns the SDK, image build and worker tests. The
 two-human browser fixture used synthetic identities and a loopback mock.
 Full Compose acceptance with Keycloak and live EnMaaS remains open.
 [Pi implementation and image pins](../.ai/specs/how/pi-room-integration-plan.md)

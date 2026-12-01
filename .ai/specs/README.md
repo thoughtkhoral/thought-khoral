@@ -131,7 +131,14 @@ Before any code is created or modified, the applicable specification must be upd
 
 Every direct-child project is independently versioned and must contain its own `.ai/specs/what`, `.ai/specs/how`, and `.ai/specs/decisions` directories. Child specifications inherit root requirements unless an approved local decision explicitly records an override.
 
-The seven independent direct-child repositories are `thought-khoral-contracts`, `thought-khoral-room-gateway`, `thought-khoral-workspace-ui`, `thought-khoral-memory-engine`, `thought-khoral-agent-gateway`, `thought-khoral-platform`, and `thought-khoral-codex-agent`. The memory engine has an approved, task-gated room-scoped POC implementation plan and an incubating ingestion proof; Cognee integration remains deferred. The agent gateway has a local deterministic A2A reference implementation under Decision 007 and its implementation plan; remote admission and production deployment remain deferred. Neither project is specification-only.
+The eight independent direct-child repositories are `thought-khoral-contracts`,
+`thought-khoral-room-gateway`, `thought-khoral-workspace-ui`,
+`thought-khoral-memory-engine`, `thought-khoral-agent-gateway`,
+`thought-khoral-platform`, `thought-khoral-codex-agent`, and
+`thought-khoral-pi-agent`. The memory engine has an incubating room ingestion
+proof. The agent gateway has a local deterministic A2A reference implementation
+under Decision 007. Cognee integration, remote admission and production
+deployment remain deferred.
 
 For the current Codex conversation goal, project ownership, evidence limits, remaining milestone-one gates, and later guidance/memory scope, see the [cross-project status guide](../../docs/codex-conversation-status.md). It is derived context; root and child specifications remain authoritative.
 
