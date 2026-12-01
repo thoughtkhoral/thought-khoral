@@ -63,8 +63,9 @@ acceptance remain open. [Codex cross-project status](docs/codex-conversation-sta
 
 Pi is a second experimental harness. Its independent repository owns the
 SDK worker and image, and the platform composes that image. Two Keycloak
-fixture users completed live EnMaaS turns in the packaged workspace and
-replayed both persisted replies. [Pi room design](.ai/specs/how/pi-room-integration.md)
+fixture users completed live turns against a self-hosted model in the packaged
+workspace and replayed both persisted replies.
+[Pi room design](.ai/specs/how/pi-room-integration.md)
 
 Conversation v1.1.0 is published. Its release tooling, released-defaults broker/UI
 consumers and exact packaged acceptance profile are integrated and pushed to

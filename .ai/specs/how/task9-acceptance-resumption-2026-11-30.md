@@ -391,7 +391,7 @@ node scripts/smoke-codex-conversation.mjs --live --allow-live \
 
 The Pi worker is a parallel development track with its own acceptance plan.
 The packaged Pi profile passed local live validation with two Keycloak
-fixture users, two shared EnMaaS replies and replay after reload.
+fixture users, two shared replies from a self-hosted model and replay after reload.
 [Pi implementation plan](pi-room-integration-plan.md)
 
 After technical acceptance, observe two humans completing a real collaboration

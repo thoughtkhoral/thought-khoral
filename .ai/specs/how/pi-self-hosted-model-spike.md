@@ -10,7 +10,7 @@ live acceptance alongside Codex Task 9.
 
 The Task 9 provider-isolated browser retry completed, including base recovery.
 The standalone Pi SDK worker then passed eight loopback checks and one live
-EnMaaS turn. [Spike evidence](../../../docs/pi-enmaas-spike-2026-12-01.md)
+turn against a self-hosted model. [Spike evidence](../../../docs/pi-self-hosted-model-spike-2026-12-01.md)
 
 ## Question and proposed boundary
 
@@ -36,16 +36,13 @@ resource discovery. [Pi SDK configuration](https://docs.pi.dev/latest/sdk#config
 
 ## First test target
 
-Use the `enmaas` provider and model
-`rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4` for the first real test. The
-operator confirmed that this connection is already configured and usable from
-the local Pi installation. A read-only check of the provider and model metadata
-confirmed `openai-completions` transport and an explicit base URL. At spike
-execution, confirm its authentication mechanism and bind only the required
-provider configuration and credential to the dedicated worker. Review any required provider extension
-as an explicit dependency. Restrict worker egress to the intended provider
-destinations and use a synthetic prompt. Local Pi access is a prerequisite
-observation. The dedicated worker's connectivity and inference still need proof.
+The first real test used a self-hosted model available to the operator's
+local Pi installation. The connection used `openai-completions` transport and
+a private base URL. A reproduction needs access to its own compatible model
+endpoint and the matching worker and proxy configuration. Review any required
+provider extension as an explicit dependency, use scoped credentials, and
+restrict egress to the configured destination. The public loopback fixture
+provides a verification path without access to the private endpoint.
 
 Use a scripted OpenAI Chat Completions mock before the real run. Keep the
 model adapter and text projection the same in both modes
@@ -65,7 +62,7 @@ target is tested. [Ollama OpenAI compatibility](https://docs.ollama.com/api/open
 | Unsupported settings and provider errors | Invalid model selection and unauthorized destinations are rejected before a request. A provider error or a returned tool call produces an explicit failure without execution or fallback. |
 | Cancellation and timeout | A stalled or incomplete stream is canceled. The parent verifies request closure and process exit within the configured deadline and shutdown grace. Partial text is never reported as a completed reply. |
 | Session isolation | A second fresh run's captured request excludes a unique canary from the first run. Keep scoped authentication in private configuration and omit credentials and personal session data from evidence. |
-| Real inference through `enmaas` | The same worker completes one synthetic text exchange with the exact configured model. Record the provider, requested model and any reported model identifier, outcome, and cleanup. Keep real inference evidence distinct from mock results. |
+| Real inference with a self-hosted model | The same worker completes one synthetic text exchange with the configured model. Retain the endpoint and model identifiers in private evidence. Record the outcome and cleanup separately from mock results. |
 
 Classify each case as passed, failed, or unavailable. If the isolated worker
 cannot use the configured provider, record the specific blocker. Use the result

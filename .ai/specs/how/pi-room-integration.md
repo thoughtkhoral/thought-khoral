@@ -3,9 +3,9 @@
 **Status:** The workspace, broker, mediator and Pi SDK worker passed the
 two-human browser fixture using synthetic identities and a loopback mock. The
 opt-in proxy passed isolated IPv4 and IPv6 runtime checks against a TLS mock.
-The packaged profile passed two live EnMaaS turns with two Keycloak fixture
+The packaged profile passed two live turns against a self-hosted model with two Keycloak fixture
 identities, shared replies and replay after reload.
-[Implementation plan](pi-room-integration-plan.md) · [Pi spike results](../../../docs/pi-enmaas-spike-2026-12-01.md)
+[Implementation plan](pi-room-integration-plan.md) · [Pi spike results](../../../docs/pi-self-hosted-model-spike-2026-12-01.md)
 
 ## First slice
 
@@ -17,8 +17,8 @@ continue from the authorized room transcript, including the first Pi reply,
 after reload or ordinary worker restart.
 
 Pi uses a fresh in-memory SDK session for each turn. The broker's transcript
-is the shared history. The first slice uses the operator-pinned `enmaas` model
-`rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4`. Model controls, thread reset,
+is the shared history. The first slice uses one operator-pinned self-hosted
+model. Model controls, thread reset,
 context telemetry, tools, and remote enrollment are deferred.
 
 ## Repository ownership
@@ -86,7 +86,7 @@ task ends as interrupted and a human can submit an explicit new turn.
    proxy reachability and denial of direct or alternate provider destinations.
    Run the existing Codex and Reference Agent regression suites.
 4. **Live fixture turn.** In a separately approved isolated window, send only
-   scripted fixture-room content to the pinned EnMaaS endpoint. Verify one Pi
+   scripted fixture-room content to the pinned self-hosted model endpoint. Verify one Pi
    reply per accepted turn, record provider and reply provenance, and verify
    opt-in shutdown and base recovery. Product-room content and runtime release
    require their own review.

@@ -6,7 +6,7 @@ registry-image release and production acceptance remain open.
 [Browser execution record](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
 **Pi.** Task 4 passed on the local packaged profile. Two Keycloak fixture
-users completed live EnMaaS turns using the standalone Pi worker. Both
+users completed live turns against a self-hosted model using the standalone Pi worker. Both
 browsers displayed the two persisted replies before and after reload. The
 independent Pi repository owns the SDK worker and image build. The plan
 records the exact local image pins, earlier failures and diagnostic evidence.

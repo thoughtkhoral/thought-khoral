@@ -17,8 +17,8 @@ rootless Podman, and the existing browser client.
 
 **Current implementation:** Tasks 1–3 passed on the initial candidate
 branches. After repository extraction, Task 4 passed on the local packaged
-profile with the standalone Pi worker, two Keycloak identities, two live
-EnMaaS turns and replay in both browsers.
+profile with the standalone Pi worker and two Keycloak identities. Both browsers
+verified two live turns against a self-hosted model and replayed the replies.
 [Workspace source map](workspace-state.md)
 
 ## Task 1 — Contract and broker persistence
@@ -152,7 +152,7 @@ headers on Pi admission GET and turn POST requests to a disposable upstream.
 | `localhost/thought-khoral-room-gateway:pi-room-browser` | `sha256:bd71ed221f2fba37871f84472893062835c1cd5a4b5ef8609aa396350868c504` |
 
 Task 4 records full Compose browser acceptance with Keycloak identities and
-live EnMaaS.
+a live self-hosted model.
 
 ### Repository extraction before Task 4
 
@@ -173,12 +173,12 @@ The four standalone worker tests, Compose image selection, two-human HTTP
 mock and disposable IPv4/IPv6 proxy isolation and shutdown all passed. The
 copied worker code, tests, package lock and schema match the original bytes.
 Task 4 combined the reviewed standalone image, Keycloak fixture identities
-and live EnMaaS in the packaged browser path.
+and a self-hosted model in the packaged browser path.
 
 ## Task 4 — Live fixture acceptance
 
 - [x] Assemble the runtime packet with the exact fixture room, pinned images,
-  isolated Compose resources, and the pinned EnMaaS endpoint.
+  isolated Compose resources, and the pinned self-hosted model endpoint.
 - [x] Rehearse Compose startup with the provider network internal and a synthetic
   provider credential. Verify the packaged workspace route, disposable Keycloak
   PKCE for both humans, Pi admission, the dedicated workload audience, and an
@@ -225,7 +225,7 @@ identities. All seven base services were healthy after cleanup.
 The updated live packet is at
 `/private/tmp/tk-pi-demo-52f849ee-s2qloppi/lean-review.json`. It pins the
 eight images, the bounded Compose configuration and the two scripted browser
-turns for the live EnMaaS acceptance run.
+turns for the live acceptance run against a self-hosted model.
 
 The headless browser acceptance initially stopped before submitting a prompt.
 The packaged UI requires explicit room entry, and the Keycloak callback
@@ -239,8 +239,8 @@ re-entry, the turn ledger stayed empty, and fixture cleanup passed.
 
 The sequential live retry admitted Alice and Bob in separate Chrome sessions.
 Alice used the Pi selector. The mediator claimed her turn, and the broker
-persisted exactly one reply from the pinned EnMaaS model. The reply summarized
-Alice's instruction as data and omitted `PI-ONE`. Both synthetic privacy
+persisted exactly one reply from the pinned self-hosted model. The reply
+summarized Alice's instruction as data and omitted `PI-ONE`. Both synthetic privacy
 canaries were absent from the broker's frozen input. The browser acceptance
 stopped at the first marker, before Bob's scripted submission. Live replay
 and second-human continuation remain open. Cleanup removed the disposable
@@ -324,8 +324,8 @@ reply events. Both frozen inputs excluded the targeted and other-room
 canaries. Cleanup removed the fixture and preserved seven healthy base
 services with their original container IDs.
 
-The packet pinned EnMaaS model `rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4`
-and retained the worker, mediator and instrumented egress image IDs above.
+The private packet pinned the self-hosted model and endpoint. It retained
+the worker, mediator and instrumented egress image IDs above.
 The accepted local source changes are recorded in Pi worker commit
 `f8773fb234bc194c2b38a41b14e3d5f5aed03e47` and platform commit
 `fd0dea676c28558f0c4950436a6d00e0bcfe312f`.

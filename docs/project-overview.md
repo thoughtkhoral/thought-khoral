@@ -43,8 +43,8 @@ Codex does not connect to room storage or use the memory-engine proof. See the
 evidence and remaining gates.
 
 The Pi candidate uses a separate text-turn profile. Two Keycloak fixture
-users completed live EnMaaS turns in the packaged workspace and verified
-shared replies, transcript continuation and replay after reload.
+users completed live turns against a self-hosted model in the packaged workspace
+and verified shared replies, continuation and replay after reload.
 [Pi integration plan](../.ai/specs/how/pi-room-integration-plan.md)
 
 ## How the project is organized

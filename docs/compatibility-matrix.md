@@ -13,8 +13,8 @@ room admission, transcript scope, task authority and persisted replies. The
 mediator calls the dedicated SDK worker, the UI consumes ordinary room reply
 events, and the platform composes the reviewed image with provider isolation.
 The independent Pi agent repository owns the SDK, image build and worker tests.
-The local packaged Compose fixture passed with two Keycloak users and two live
-EnMaaS turns. Both browsers replayed the persisted replies after reload.
+The local packaged Compose fixture passed two live turns against a self-hosted
+model with two Keycloak users. Both browsers replayed the replies after reload.
 [Pi implementation and image pins](../.ai/specs/how/pi-room-integration-plan.md)
 
 The Pi and Codex browser builds have been verified separately. A combined
