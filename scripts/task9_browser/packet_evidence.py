@@ -1,4 +1,5 @@
 """Read-only operator packet callbacks for the Codex browser supervisor."""
+from datetime import timedelta
 import json
 import os
 from pathlib import Path
@@ -9,11 +10,15 @@ import sys
 import time
 
 from .catalog import CatalogProbe, FIXTURE_ACTORS
-from .execution import write_private
-from .gates import require
+from .execution import publish_private
+from .gates import ObservationGate, observation_gate, require
 from .window import FIXTURE_ROOM, MEDIATOR, WORKER
 
 MAX_PRIVATE_JSON = 1024 * 1024
+BROWSER_CHECKS = ('pkce-callback-entry-reload', 'ordinary-and-targeted-noninvocation',
+                  'codex-targeted-delivery-refusal', 'initial-defaults-and-disclosure')
+READY_MARKER = 'ready-for-browser.marker'
+RECOVERY_REQUEST = 'browser-recovery-request.json'
 ZERO_SQL = """BEGIN READ ONLY;
 SELECT json_build_object('conversations',(SELECT count(*) FROM agent_conversations),
                          'tasks',(SELECT count(*) FROM conversation_tasks));
@@ -68,9 +73,26 @@ def read_private_json(path, maximum=MAX_PRIVATE_JSON):
     return json.loads(read_private_bytes(path, maximum))
 
 
+def validate_browser_report(report, run_id):
+    actors = report.get('fixtureHumans')
+    turns = report.get('turnsSubmitted')
+    require(report.get('attempt') == run_id and report.get('room') == FIXTURE_ROOM and
+            isinstance(actors, list) and len(actors) == len(FIXTURE_ACTORS) and
+            all(isinstance(actor, str) for actor in actors) and set(actors) == FIXTURE_ACTORS and
+            type(turns) is int and turns == 0 and
+            report.get('checks') == dict.fromkeys(BROWSER_CHECKS, 'passed'),
+            'incomplete or mismatched browser observations')
+    return {key: report[key] for key in ('attempt', 'room', 'fixtureHumans', 'turnsSubmitted', 'checks')}
+
+
 class BrowserEvidence:
     def __init__(self, directory):
         self.directory = Path(directory)
+
+    def mark_ready(self, run_id, deadline):
+        marker = {'attempt': run_id, 'expiresAt': deadline.expires_utc.isoformat(),
+                  'workEndsAt': deadline.work_ends_utc.isoformat()}
+        publish_private(self.directory / READY_MARKER, json.dumps(marker).encode())
 
     def browser_observations(self, run_id):
         failure = self.directory / 'browser-failed.json'
@@ -78,7 +100,7 @@ class BrowserEvidence:
         path = self.directory / 'browser-complete.json'
         if not path.exists():
             return None
-        ready = self.directory / 'ready-for-browser.marker'
+        ready = self.directory / READY_MARKER
         require(ready.exists() and read_private_json(ready).get('attempt') == run_id,
                 'observation does not have a matching ready marker')
         require(path.stat().st_mtime_ns >= ready.stat().st_mtime_ns, 'browser observation preceded readiness')
@@ -86,10 +108,10 @@ class BrowserEvidence:
         require(report.get('attempt') == run_id, 'browser observation belongs to another attempt')
         return report
 
-    def request_recovery(self, run_id):
-        request = {'attempt': run_id, 'challenge': secrets.token_urlsafe(24), 'room': FIXTURE_ROOM}
-        path = self.directory / 'browser-recovery-request.json'
-        write_private(path, json.dumps(request).encode())
+    def request_recovery(self, run_id, expires_utc):
+        request = {'attempt': run_id, 'challenge': secrets.token_urlsafe(24), 'room': FIXTURE_ROOM,
+                   'expiresAt': expires_utc.isoformat()}
+        publish_private(self.directory / RECOVERY_REQUEST, json.dumps(request).encode())
         return request
 
     def check_recovery(self, request):
@@ -103,11 +125,19 @@ class BrowserEvidence:
                 'browser recovery evidence is incomplete or stale')
         return True
 
-    def verify_restored_browser(self, run_id, deadline):
-        request = self.request_recovery(run_id)
-        while not self.check_recovery(request):
-            time.sleep(deadline.timeout(.5, shutdown=True))
-        return True
+    def verify_restored_browser(self, run_id, deadline, *, shutdown_reserve=0):
+        def remaining(maximum):
+            return deadline.timeout(maximum, shutdown=True, reserve=shutdown_reserve)
+
+        remaining(1)
+        cutoff = deadline.expires_utc - timedelta(seconds=shutdown_reserve)
+        request = self.request_recovery(run_id, cutoff)
+        while True:
+            remaining(1)
+            if self.check_recovery(request):
+                remaining(1)
+                return True
+            time.sleep(remaining(.5))
 
 
 class PacketEvidence(BrowserEvidence):
@@ -162,9 +192,13 @@ class PacketEvidence(BrowserEvidence):
 
     def check_database_zero(self, commands, *, shutdown=False):
         psql = 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -Atq -v ON_ERROR_STOP=1 -c "$1"'
-        result = commands.run(['podman', 'exec', self.pg_id, '/bin/sh', '-ec', psql,
-                               'task9-database-probe', ZERO_SQL], shutdown=shutdown)
-        require(json.loads(result.stdout) == {'conversations':0, 'tasks':0}, 'unexpected conversation allocation')
+        with observation_gate(ObservationGate.DATABASE_COMMAND):
+            result = commands.run(['podman', 'exec', self.pg_id, '/bin/sh', '-ec', psql,
+                                   'task9-database-probe', ZERO_SQL], shutdown=shutdown)
+        with observation_gate(ObservationGate.DATABASE_RESPONSE):
+            counts = json.loads(result.stdout)
+        with observation_gate(ObservationGate.DATABASE_ZERO):
+            require(counts == {'conversations': 0, 'tasks': 0}, 'unexpected conversation allocation')
 
     def _isolated_probe(self, commands, args, *, shutdown=False):
         argv = ['podman', 'run', '--rm', '--pull=never', '--network=none', '--cap-drop=ALL', '--read-only',

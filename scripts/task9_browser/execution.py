@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import signal
 import subprocess
+import tempfile
 
 from .gates import FrozenInputs, require
 from .lease import LEASE_ENV, verify_entrypoint
@@ -54,6 +55,16 @@ def write_private(path, value):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, 'wb') as stream:
         stream.write(value)
+
+
+def publish_private(path, value, *, before_publish=None):
+    """Make complete contents visible to a polling reader without replacing a receipt."""
+    with tempfile.TemporaryDirectory(prefix='.handoff-', dir=path.parent) as temporary:
+        staged = Path(temporary) / path.name
+        write_private(staged, value)
+        if before_publish is not None:
+            before_publish()
+        os.link(staged, path)
 
 
 class ComposeSnapshot:

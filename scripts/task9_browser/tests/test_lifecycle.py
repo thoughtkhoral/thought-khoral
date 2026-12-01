@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.task9_browser.gates import GateError, ObservationGate, observation_gate
 from scripts.task9_browser.lifecycle import Deadline, Phase, Watchdog, supervise
 
 
@@ -92,6 +93,19 @@ class LifecycleTests(unittest.TestCase):
         self.assertNotEqual(report.exit_code, 0)
         self.assertEqual(set(report.recovery_errors), {'shutdown', 'base'})
         self.assertNotIn('disarm', fixture.events)
+
+    def test_recovery_gate_keeps_its_code_and_underlying_error_type(self):
+        fixture = Fixture()
+
+        def verify_base(deadline):
+            with observation_gate(ObservationGate.DATABASE_ZERO):
+                raise GateError('private fixture detail')
+
+        fixture.verify_base = verify_base
+        report = self.run_case(fixture)
+        self.assertEqual(report.recovery_errors, {'base': 'GateError'})
+        self.assertEqual(report.recovery_gates, {'base': 'database-zero-work'})
+        self.assertNotIn('private fixture detail', repr(report))
 
     def test_deadline_or_missing_browser_observation_cannot_pass(self):
         for invalid in ('late','empty'):

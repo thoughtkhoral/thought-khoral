@@ -13,10 +13,13 @@ import time
 
 from .engine import PodmanSession, container_name
 from .execution import EXPIRY, write_private
-from .gates import GateError, check_services, require
+from .gates import GateError, ObservationGate, check_services, observation_gate, require
 from .lifecycle import Watchdog
+from .packet_evidence import READY_MARKER, validate_browser_report
 from .runtime import validate_render
-from .window import AGENT_NS, BASE, BROKER, FIXTURE_ROOM, OPT_IN, OWNER, POSTGRES, REFERENCE, UI, WORKER
+from .window import AGENT_NS, BASE, BROKER, OPT_IN, OWNER, POSTGRES, REFERENCE, UI, WORKER
+
+WATCHDOG_SHUTDOWN_RESERVE = 45
 
 
 class LocalAdapter(PodmanSession):
@@ -183,19 +186,18 @@ class LocalAdapter(PodmanSession):
                                  environment=self.commands.environment)
         # Allow ordinary recovery to start at the work cutoff. If it stalls,
         # the independent stop process still gets a separate deadline budget.
-        delay = deadline.timeout(deadline.seconds, shutdown=True) - 45
+        delay = deadline.timeout(deadline.seconds, shutdown=True, reserve=WATCHDOG_SHUTDOWN_RESERVE)
         self.watchdog.start(delay=delay, timeout=25)
 
     def disarm_watchdog(self):
         self.watchdog.disarm()
 
     def set_ready(self, ready):
-        path = self.directory / 'ready-for-browser.marker'
         if ready:
             require(self.watchdog.process.poll() is None, 'shutdown watchdog already inactive')
-            write_private(path, json.dumps({'attempt': self.run_id, 'expiresAt': self.deadline.expires_utc.isoformat()}).encode())
+            self.evidence.mark_ready(self.run_id, self.deadline)
         else:
-            path.unlink(missing_ok=True)
+            (self.directory / READY_MARKER).unlink(missing_ok=True)
 
     def observe(self, sample, deadline):
         next_sample = deadline.clock() + 15
@@ -204,18 +206,13 @@ class LocalAdapter(PodmanSession):
             if deadline.clock() >= next_sample:
                 sample()
                 next_sample = deadline.clock() + 15
-            observations = self.evidence.browser_observations(self.run_id)
+            with observation_gate(ObservationGate.BROWSER_REPORT_READ):
+                observations = self.evidence.browser_observations(self.run_id)
             if observations is not None:
                 break
             time.sleep(deadline.timeout(0.5))
-        require(observations.get('attempt') == self.run_id and observations.get('room') == FIXTURE_ROOM and
-                set(observations.get('fixtureHumans', [])) == {'alice', 'bob'} and
-                observations.get('turnsSubmitted') == 0 and
-                observations.get('checks') == {name: 'passed' for name in
-                    ('pkce-callback-entry-reload', 'ordinary-and-targeted-noninvocation',
-                     'codex-targeted-delivery-refusal', 'initial-defaults-and-disclosure')},
-                'incomplete or mismatched browser observations')
-        return {key: observations[key] for key in ('attempt', 'room', 'fixtureHumans', 'turnsSubmitted', 'checks')}
+        with observation_gate(ObservationGate.BROWSER_REPORT_VALIDATION):
+            return validate_browser_report(observations, self.run_id)
 
     def begin_shutdown(self, deadline):
         self.shutdown = True
@@ -238,5 +235,6 @@ class LocalAdapter(PodmanSession):
         return items
 
     def verify_restored_browser(self):
-        require(self.evidence.verify_restored_browser(self.run_id, self.deadline) is True,
+        require(self.evidence.verify_restored_browser(
+            self.run_id, self.deadline, shutdown_reserve=WATCHDOG_SHUTDOWN_RESERVE) is True,
                 'browser/WebSocket recovery has not been verified')

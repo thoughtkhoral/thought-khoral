@@ -60,3 +60,11 @@ class AdapterTests(unittest.TestCase):
             binding.observations['turnsSubmitted']=1
             with self.assertRaises(GateError):
                 adapter.observe(None,Deadline(60,15))
+            for changes in (
+                {'turnsSubmitted': False},
+                {'fixtureHumans': {'alice': 'private nested detail', 'bob': 'fixture'}, 'turnsSubmitted': 0},
+            ):
+                with self.subTest(changes=changes):
+                    binding.observations.update(changes)
+                    with self.assertRaises(GateError):
+                        adapter.observe(None, Deadline(60, 15))

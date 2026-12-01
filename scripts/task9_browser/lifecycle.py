@@ -10,6 +10,8 @@ import subprocess
 import sys
 import time
 
+from .gates import ObservationFailure
+
 
 class Phase(str, Enum):
     COMPLETE = 'complete'
@@ -31,13 +33,17 @@ class Deadline:
         object.__setattr__(self, 'end', self.clock() + self.seconds)
         object.__setattr__(self, 'expires_utc', datetime.now(timezone.utc) + timedelta(seconds=self.seconds))
 
-    def timeout(self, maximum, *, shutdown=False):
-        remaining = self.end - self.clock()
+    def timeout(self, maximum, *, shutdown=False, reserve=0):
+        remaining = self.end - self.clock() - reserve
         if not shutdown:
             remaining -= self.recovery_seconds
         if remaining <= 0 or maximum <= 0:
             raise TimeoutError('window command budget exhausted')
         return min(maximum, remaining)
+
+    @property
+    def work_ends_utc(self):
+        return self.expires_utc - timedelta(seconds=self.recovery_seconds)
 
 
 @dataclass(frozen=True)
@@ -46,6 +52,8 @@ class Result:
     failure: str | None = None
     recovery_errors: dict = field(default_factory=dict)
     browser_observations: dict | None = None
+    failure_gate: str | None = None
+    recovery_gates: dict = field(default_factory=dict)
 
     @property
     def exit_code(self):
@@ -70,7 +78,9 @@ def termination_signals():
 
 def supervise(operator, deadline_factory):
     failure = None
+    failure_gate = None
     recovery = {}
+    recovery_gates = {}
     observations = None
     started = False
     phase = 'preflight'
@@ -98,7 +108,11 @@ def supervise(operator, deadline_factory):
         deadline.timeout(1)
         observations = observed
     except BaseException as error:
-        failure = f'{phase}: {type(error).__name__}'
+        error_type = type(error).__name__
+        if isinstance(error, ObservationFailure):
+            error_type = error.error_type
+            failure_gate = error.gate.value
+        failure = f'{phase}: {error_type}'
     finally:
         if started:
             for name, action in (
@@ -111,16 +125,21 @@ def supervise(operator, deadline_factory):
                     if name == 'base':
                         deadline.timeout(1, shutdown=True)
                 except BaseException as error:
-                    recovery[name] = type(error).__name__
+                    if isinstance(error, ObservationFailure):
+                        recovery[name] = error.error_type
+                        recovery_gates[name] = error.gate.value
+                    else:
+                        recovery[name] = type(error).__name__
             if not recovery:
                 try:
                     operator.disarm_watchdog()
                 except BaseException as error:
                     recovery['watchdog'] = type(error).__name__
     if recovery:
-        return Result(Phase.RECOVERY_FAILED, failure, recovery)
+        return Result(Phase.RECOVERY_FAILED, failure, recovery, failure_gate=failure_gate,
+                      recovery_gates=recovery_gates)
     if failure:
-        return Result(Phase.FAILED, failure)
+        return Result(Phase.FAILED, failure, failure_gate=failure_gate)
     return Result(Phase.COMPLETE, browser_observations=observations)
 
 

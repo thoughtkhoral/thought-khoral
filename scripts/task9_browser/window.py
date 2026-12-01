@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from .execution import engine_runtime_limit
-from .gates import GateError, catalog_ready, remove_owned, require, validate_firewall
+from .gates import GateError, ObservationGate, catalog_ready, observation_gate, remove_owned, require, validate_firewall
 from .runtime import verify_inventory, verify_namespace
 
 PROJECT = 'thought-khoral-'
@@ -104,19 +104,27 @@ class BrowserWindow:
         return self.adapter.isolation_identity(snapshot, attachments)
 
     def sample(self, deadline):
-        inventory = self.adapter.inventory()
-        protected = {name: self.original[name] for name in PROTECTED}
-        expected = self.adapter.resolve_runtime(self.inputs.active, self.started)
-        baseline = verify_inventory(inventory, expected, baseline=self.runtime_baseline, protected=protected)
-        for name, identifier in self.started.items():
-            require(inventory[name]['Id'] == identifier, 'started container was replaced')
-        for name, seconds in self.engine_limits.items():
-            require(inventory[name]['Config']['Timeout'] == seconds, 'engine timeout changed')
-        require(self._isolation(self.started[OWNER]) == self.isolation_baseline, 'namespace or isolation drift')
-        for actor in ('alice', 'bob'):
-            models, defaults = self.adapter.read_catalog_and_defaults(actor)
-            catalog_ready(models, defaults, 'gpt-6.1-sol', EFFORTS, 'effort-medium',
-                          room=FIXTURE_ROOM, agent=CODEX_AGENT)
+        with observation_gate(ObservationGate.INVENTORY):
+            inventory = self.adapter.inventory()
+        with observation_gate(ObservationGate.BINDINGS):
+            protected = {name: self.original[name] for name in PROTECTED}
+            expected = self.adapter.resolve_runtime(self.inputs.active, self.started)
+            baseline = verify_inventory(inventory, expected, baseline=self.runtime_baseline, protected=protected)
+            for name, identifier in self.started.items():
+                require(inventory[name]['Id'] == identifier, 'started container was replaced')
+            for name, seconds in self.engine_limits.items():
+                require(inventory[name]['Config']['Timeout'] == seconds, 'engine timeout changed')
+        with observation_gate(ObservationGate.ISOLATION):
+            require(self._isolation(self.started[OWNER]) == self.isolation_baseline, 'namespace or isolation drift')
+        for actor, read_gate, validation_gate in (
+            ('alice', ObservationGate.ALICE_CATALOG_READ, ObservationGate.ALICE_CATALOG_VALIDATION),
+            ('bob', ObservationGate.BOB_CATALOG_READ, ObservationGate.BOB_CATALOG_VALIDATION),
+        ):
+            with observation_gate(read_gate):
+                models, defaults = self.adapter.read_catalog_and_defaults(actor)
+            with observation_gate(validation_gate):
+                catalog_ready(models, defaults, 'gpt-6.1-sol', EFFORTS, 'effort-medium',
+                              room=FIXTURE_ROOM, agent=CODEX_AGENT)
         self.adapter.check_database_zero()
         self.runtime_baseline = baseline
 

@@ -175,6 +175,7 @@ class FullWindowTests(unittest.TestCase):
         report = supervise(operator, lambda:Deadline(3600,600))
         self.assertEqual(report.phase,Phase.FAILED)
         self.assertIn('final-sample',report.failure)
+        self.assertEqual(report.failure_gate, 'catalog-alice-validation')
         self.assertIsNone(report.browser_observations)
         self.assertTrue(operator.recovery_verified)
         self.assertTrue(all(engine.items[name]['Id']=='restored-'+name for name in set(BASE)-PROTECTED))

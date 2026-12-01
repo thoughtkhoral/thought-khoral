@@ -38,6 +38,58 @@ fingerprints. The packet checker is read-only with respect to the base stack.
 The actual admitted browser window still needs execution and recovery evidence.
 [Current procedure](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
 
+## Browser evidence handoff after the v3 window
+
+The v3 supervisor stopped on an observation failure after recording 113
+identical isolation samples. It restored the base services and waited for a
+browser reconnect acknowledgment until expiry. A later Safari reload and room
+entry verified the restored connection. The original receipt retained only the
+exception type, so the precise observation check that failed remains unknown.
+
+The execution receipt now carries a fixed `failure_gate` value for sampled
+runtime, isolation, catalog, database, and browser-report failures. The terminal
+result exposes the same value as `failureGate`. Recovery failures can carry
+their own gate identifiers. Exception text and subprocess output stay out of
+both results.
+
+Use the owner-only execution directory and attempt ID from the reviewed packet.
+Rehearse before activation from the root checkout with the same permission
+profile that the operator will use during the window. The rehearsal publishes
+synthetic files in a disposable subdirectory, validates them through the
+supervisor's readers, and removes the subdirectory.
+
+```sh
+python3 -B -m scripts.task9_browser.handoff rehearse "$run_dir"
+```
+
+Once the readiness marker appears, complete the four rendered checks. Confirm
+the room entry and reload for Alice and Bob, the public and human-targeted
+messages, the targeted Codex refusal, and the initial defaults and disclosure.
+Submit completion only after all four checks pass with zero Codex turns and
+before the marker's `workEndsAt` cutoff.
+
+```sh
+python3 -B -m scripts.task9_browser.handoff complete "$run_dir" \
+  --attempt "$attempt" --checks-passed
+```
+
+Once `browser-recovery-request.json` appears, reload and explicitly re-enter
+the restored room. Acknowledge the fresh connection before the request's
+`expiresAt` cutoff, 45 seconds before admission expiry, using the fixture human
+that reconnected. The command reads the request without printing the challenge.
+
+```sh
+python3 -B -m scripts.task9_browser.handoff recovered "$run_dir" \
+  --attempt "$attempt" --actor alice --connected
+```
+
+Both commands publish each acknowledgment at most once. A `published` result
+confirms the file write. The supervisor's execution receipt records acceptance
+and the result of shutdown and recovery.
+
+All 52 supervisor tests passed. A rehearsal in the private Task 9 state root
+verified both file handoffs with the saved command permission.
+
 ## Earlier offline checkpoint
 
 The revised supervisor and Podman adapter are available as an offline candidate

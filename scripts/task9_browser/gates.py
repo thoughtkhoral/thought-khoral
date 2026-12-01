@@ -1,5 +1,7 @@
 """Independent validation of supervisor evidence and exact-ID cleanup."""
+from contextlib import contextmanager
 from dataclasses import dataclass
+from enum import Enum
 import hashlib
 import hmac
 from pathlib import Path
@@ -7,6 +9,36 @@ from pathlib import Path
 
 class GateError(RuntimeError):
     pass
+
+
+class ObservationGate(str, Enum):
+    INVENTORY = 'runtime-inventory'
+    BINDINGS = 'runtime-bindings'
+    ISOLATION = 'namespace-isolation'
+    ALICE_CATALOG_READ = 'catalog-alice-read'
+    ALICE_CATALOG_VALIDATION = 'catalog-alice-validation'
+    BOB_CATALOG_READ = 'catalog-bob-read'
+    BOB_CATALOG_VALIDATION = 'catalog-bob-validation'
+    DATABASE_COMMAND = 'database-probe-command'
+    DATABASE_RESPONSE = 'database-probe-response'
+    DATABASE_ZERO = 'database-zero-work'
+    BROWSER_REPORT_READ = 'browser-report-read'
+    BROWSER_REPORT_VALIDATION = 'browser-report-validation'
+
+
+class ObservationFailure(GateError):
+    def __init__(self, gate, error_type):
+        super().__init__(gate.value)
+        self.gate = gate
+        self.error_type = error_type
+
+
+@contextmanager
+def observation_gate(gate):
+    try:
+        yield
+    except Exception as error:
+        raise ObservationFailure(gate, type(error).__name__) from error
 
 
 def require(condition, message):

@@ -111,9 +111,11 @@ def main(argv=None):
                 result = supervise(window, lambda: Deadline(3600, 600))
             receipt = {**asdict(result), 'packetSha256': args.sha256, 'attempt':packet['runId'],
                        'providerCallsApproved':False, 'toolProbesApproved':False,
-                       'baseRecoveryVerified':window.recovery_verified, 'exitCode':result.exit_code}
+                       'baseRecoveryVerified':window.recovery_verified and 'base' not in result.recovery_errors,
+                       'exitCode':result.exit_code}
             write_private(Path(packet['runDirectory'])/'execution-receipt.private.json', json.dumps(receipt).encode())
-            print(json.dumps({'status':result.phase, 'failure':result.failure, 'exitCode':result.exit_code}))
+            print(json.dumps({'status':result.phase, 'failure':result.failure, 'failureGate':result.failure_gate,
+                              'recoveryGates':result.recovery_gates, 'exitCode':result.exit_code}))
             return result.exit_code
     except (Exception, KeyboardInterrupt) as error:
         print(json.dumps({'status':'failed', 'stage':stage, 'errorType':type(error).__name__}), file=sys.stderr)

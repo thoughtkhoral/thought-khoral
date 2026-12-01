@@ -1,10 +1,13 @@
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 from scripts.task9_browser.gates import GateError
-from scripts.task9_browser.packet_evidence import BrowserEvidence, read_private_json
+from scripts.task9_browser.lifecycle import Deadline, supervise
+from scripts.task9_browser.packet_evidence import BrowserEvidence, PacketEvidence, read_private_json
 
 
 def write(path, data):
@@ -44,7 +47,7 @@ class PacketEvidenceTests(unittest.TestCase):
     def test_recovery_receipt_must_show_connected_room_for_active_challenge(self):
         with tempfile.TemporaryDirectory() as tmp:
             evidence = BrowserEvidence(Path(tmp))
-            request = evidence.request_recovery('r1')
+            request = evidence.request_recovery('r1', datetime.now(timezone.utc) + timedelta(minutes=1))
             report = dict(request, connected=True, actor='bob')
             write(Path(tmp)/'browser-recovered.json', report)
             self.assertTrue(evidence.check_recovery(request))
@@ -52,3 +55,31 @@ class PacketEvidenceTests(unittest.TestCase):
             write(Path(tmp)/'browser-recovered.json', report)
             with self.assertRaises(GateError):
                 evidence.check_recovery(request)
+
+    def test_database_observation_reports_safe_gate_for_failed_command_or_nonzero_counts(self):
+        binding = object.__new__(PacketEvidence)
+        binding.pg_id = 'fixture'
+
+        def fail_command(*args, **kwargs):
+            raise GateError('private output that must never enter a receipt')
+
+        for run, gate in (
+            (fail_command, 'database-probe-command'),
+            (lambda *a, **kw: SimpleNamespace(stdout=b'private output'), 'database-probe-response'),
+            (lambda *a, **kw: SimpleNamespace(stdout=b'{"conversations":1,"tasks":0}'), 'database-zero-work'),
+        ):
+            with self.subTest(gate=gate):
+                commands = SimpleNamespace(run=run)
+                operator = SimpleNamespace(
+                    preflight=lambda: None,
+                    arm_watchdog=lambda deadline: None,
+                    start=lambda deadline: None,
+                    sample=lambda deadline: binding.check_database_zero(commands),
+                    set_ready=lambda ready: None,
+                    shutdown=lambda *args: None,
+                    verify_base=lambda deadline: None,
+                    disarm_watchdog=lambda: None,
+                )
+                result = supervise(operator, lambda: Deadline(10, 2))
+                self.assertEqual(result.failure_gate, gate)
+                self.assertNotIn('private output', repr(result))
