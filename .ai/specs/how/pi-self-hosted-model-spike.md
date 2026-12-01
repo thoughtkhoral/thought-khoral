@@ -3,14 +3,14 @@
 ## Status and timing
 
 The roadmap scopes Pi as a second agent harness for ThoughtKhoral. This is the
-standalone feasibility work. Start the spike after Task 3 verifies Codex browser
-readiness and base recovery without model turns. It can run alongside Codex
-live acceptance. Schedule shared room integration after Codex Task 9 acceptance.
+standalone feasibility work. The Codex browser readiness and base recovery
+checks preceded the spike. The Pi shared-room plan tracks its own mock and
+live acceptance alongside Codex Task 9.
 [Roadmap](../../../docs/roadmap.md#pi-and-self-hosted-models) · [Current Codex procedure](task9-acceptance-resumption-2026-11-30.md)
 
-The immediate Codex work is to assemble and preflight the exact v3 browser
-packet and execute the reviewed window. The supervisor and delayed-start guard
-passed offline verification. [Supervisor verification](../../../docs/task9-browser-supervisor-offline-2026-11-30.md)
+The Task 9 provider-isolated browser retry completed, including base recovery.
+The standalone Pi SDK worker then passed eight loopback checks and one live
+EnMaaS turn. [Spike evidence](../../../docs/pi-enmaas-spike-2026-12-01.md)
 
 ## Question and proposed boundary
 
