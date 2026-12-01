@@ -7,9 +7,9 @@ registry-image release and production acceptance remain open.
 
 **Pi.** The independent `thought-khoral-pi-agent` repository owns the SDK and
 image build. Its CI passed at `ccd86b9`, and platform `pi-room-worker` at
-`16a5f80` consumes its image. A standalone EnMaaS turn and two-human mock room
-checks passed. Full Compose browser acceptance with Keycloak and live EnMaaS
-remains Task 4. [Pi implementation plan](../.ai/specs/how/pi-room-integration-plan.md)
+`16a5f80` consumes its image. The local Task 4 fixture passed two packaged
+EnMaaS browser turns with Keycloak identities, shared replies and reload.
+[Pi implementation plan](../.ai/specs/how/pi-room-integration-plan.md)
 
 [Current workspace source and evidence map](../.ai/specs/how/workspace-state.md)
 
@@ -61,7 +61,7 @@ this workspace and dated child documents is superseded by the source record.
 | --- | --- | --- |
 | Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | Restore the base dispatcher and rehearse both deterministic paths with two humans. |
 | Codex shared conversations | Released defaults and platform profile are integrated. The provider-isolated v3 retry passed four browser checks and restored the base with zero Codex turns. | Run the live conversation matrix, then review aggregate Task 9 evidence. |
-| Pi shared-room turns | The independent worker and five published integration branches provide fixture admission, broker-owned transcript freezing and one persisted reply per accepted turn. The browser mock passed before extraction. Standalone CI, the two-human HTTP mock and proxy isolation passed after extraction. | Run the opt-in Compose profile with Keycloak identities and live EnMaaS. |
+| Pi shared-room turns | Two Keycloak fixture users completed two live EnMaaS turns. Both browsers replayed each persisted Pi reply exactly once. | Rehearse Pi and Action Items together in one room with two humans. |
 | Pi and Codex in the same room | The candidate composer supports either agent. Their tested platform builds route separate agent APIs. | Build the combined profile and run alternating live turns with two fixture humans. |
 | Room-scoped memory | The incubating POC proves private ingestion and in-memory provenance. | Durable memory, Cognee and a memory-derived proposer remain deferred. |
 
@@ -69,8 +69,8 @@ this workspace and dated child documents is superseded by the source record.
 
 The December 1 UTC inventory showed seven healthy local services. It included
 the Reference Agent, while its shared dispatcher was stopped. Codex and Pi
-were inactive. For a first live model demo, pair Pi with the in-process Action
-Items Agent after Pi Task 4. [Demo walkthrough](usage-examples.md#multi-human-demo-paths)
+were inactive. For a first live model demo, rehearse Pi with the in-process
+Action Items Agent. [Demo walkthrough](usage-examples.md#multi-human-demo-paths)
 
 <a id="what-is-complete"></a>
 

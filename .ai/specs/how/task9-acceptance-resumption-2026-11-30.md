@@ -390,9 +390,9 @@ node scripts/smoke-codex-conversation.mjs --live --allow-live \
 ## Follow-on product decision
 
 The Pi worker is a parallel development track with its own acceptance plan.
-The standalone live EnMaaS spike and two-human mock browser fixture passed.
-The packaged Pi profile still needs live validation with Keycloak fixture
-identities. [Pi implementation plan](pi-room-integration-plan.md)
+The packaged Pi profile passed local live validation with two Keycloak
+fixture users, two shared EnMaaS replies and replay after reload.
+[Pi implementation plan](pi-room-integration-plan.md)
 
 After technical acceptance, observe two humans completing a real collaboration
 workflow. Evaluate their ability to reconstruct an active decision and find

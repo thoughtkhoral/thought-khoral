@@ -3,8 +3,8 @@
 **Status:** The workspace, broker, mediator and Pi SDK worker passed the
 two-human browser fixture using synthetic identities and a loopback mock. The
 opt-in proxy passed isolated IPv4 and IPv6 runtime checks against a TLS mock.
-The standalone Pi SDK worker completed the EnMaaS smoke test. Full Compose
-browser acceptance with Keycloak identities and live EnMaaS remains open.
+The packaged profile passed two live EnMaaS turns with two Keycloak fixture
+identities, shared replies and replay after reload.
 [Implementation plan](pi-room-integration-plan.md) · [Pi spike results](../../../docs/pi-enmaas-spike-2026-12-01.md)
 
 ## First slice

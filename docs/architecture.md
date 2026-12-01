@@ -55,9 +55,9 @@ transcript and persists one accepted reply. A dedicated mediator invokes the
 Pi SDK worker with the frozen context. The Pi repo owns the worker image and
 standalone test suite. The platform composes that image and its provider proxy
 controls EnMaaS access. The worker opens a fresh SDK session for each turn. The workspace
-renders the reply from the room event stream. Two fixture humans verified this
-flow with a mock provider. Full Compose browser acceptance with Keycloak and
-live EnMaaS remains open. [Pi design](../.ai/specs/how/pi-room-integration.md)
+renders the reply from the room event stream. Two Keycloak fixture users
+verified this flow with live EnMaaS in the packaged workspace, including
+shared replies and replay after reload. [Pi design](../.ai/specs/how/pi-room-integration.md)
 
 ## Possible future boundaries
 

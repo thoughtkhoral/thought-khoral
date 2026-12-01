@@ -5,10 +5,9 @@ with two fixture humans and verified base recovery. The live-turn matrix,
 registry-image release and production acceptance remain open.
 [Browser execution record](../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-**Pi.** The standalone SDK worker passed one live EnMaaS turn. The shared-room
-composer, broker, mediator and SDK worker passed the two-human browser fixture
-with synthetic identities and a loopback mock. Full Compose browser acceptance
-with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](how/pi-room-integration-plan.md)
+**Pi.** The local packaged profile passed two live EnMaaS turns with separate
+Keycloak fixture users. Both users saw each persisted reply after reload.
+[Pi implementation plan](how/pi-room-integration-plan.md)
 
 For the current local runtime and the steps remaining for deterministic,
 Pi, and dual-model demos, see the [workspace demo checkpoint](how/workspace-state.md#demo-readiness).

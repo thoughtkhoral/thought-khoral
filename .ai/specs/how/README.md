@@ -5,10 +5,9 @@ with two fixture humans and verified base recovery. The live-turn matrix,
 registry-image release and production acceptance remain open.
 [Browser execution record](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-**Pi.** The standalone SDK worker passed one live EnMaaS turn. The shared-room
-composer, broker, mediator and SDK worker passed the two-human browser fixture
-with synthetic identities and a loopback mock. Full Compose browser acceptance
-with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](pi-room-integration-plan.md)
+**Pi.** The local packaged profile passed two live EnMaaS turns with separate
+Keycloak fixture users. Both users saw each persisted reply after reload.
+[Pi implementation plan](pi-room-integration-plan.md)
 
 [Current workspace source and evidence map](workspace-state.md)
 
@@ -39,8 +38,8 @@ records the exact rebuilt image and validated updated packet. The
 changed-image activation, provider calls and publication separately gated.
 
 The Codex acceptance plan records restored inputs, the successful no-turn
-browser retry and the remaining live matrix. The Pi plan tracks its own
-packaged browser and live EnMaaS gate.
+browser retry and the remaining live matrix. The Pi plan records its
+completed local packaged EnMaaS acceptance.
 [Codex acceptance plan](task9-acceptance-resumption-2026-11-30.md) · [Pi implementation plan](pi-room-integration-plan.md)
 
 The [current workspace state](workspace-state.md) and

@@ -62,10 +62,9 @@ passed with two fixture humans. The live-turn matrix and aggregate Task 9
 acceptance remain open. [Codex cross-project status](docs/codex-conversation-status.md)
 
 Pi is a second experimental harness. Its independent repository owns the
-SDK worker and image, and the platform composes that image. The standalone
-worker passed a live EnMaaS turn, and two fixture humans passed
-shared-room browser testing with a mock provider. Full Compose browser
-acceptance with Keycloak and live EnMaaS is next. [Pi room design](.ai/specs/how/pi-room-integration.md)
+SDK worker and image, and the platform composes that image. Two Keycloak
+fixture users completed live EnMaaS turns in the packaged workspace and
+replayed both persisted replies. [Pi room design](.ai/specs/how/pi-room-integration.md)
 
 Conversation v1.1.0 is published. Its release tooling, released-defaults broker/UI
 consumers and exact packaged acceptance profile are integrated and pushed to

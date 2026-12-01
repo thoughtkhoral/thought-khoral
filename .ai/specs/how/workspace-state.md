@@ -5,12 +5,12 @@ with two fixture humans and verified base recovery. The live-turn matrix,
 registry-image release and production acceptance remain open.
 [Browser execution record](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-**Pi.** The standalone SDK worker passed one live EnMaaS turn. The shared-room
-browser fixture passed with two synthetic identities and a loopback mock. The
-independent Pi agent repository now owns the worker and image build. Its CI,
-the extracted worker's two-human HTTP smoke and packaged proxy isolation checks
-passed. Full Compose browser acceptance with Keycloak and live EnMaaS remains
-Task 4. [Pi implementation plan](pi-room-integration-plan.md)
+**Pi.** Task 4 passed on the local packaged profile. Two Keycloak fixture
+users completed live EnMaaS turns using the standalone Pi worker. Both
+browsers displayed the two persisted replies before and after reload. The
+independent Pi repository owns the SDK worker and image build. The plan
+records the exact local image pins, earlier failures and diagnostic evidence.
+[Pi implementation plan](pi-room-integration-plan.md)
 
 | Component | Published branch | Branch tip | Verified implementation |
 | --- | --- | --- | --- |
@@ -21,9 +21,8 @@ Task 4. [Pi implementation plan](pi-room-integration-plan.md)
 | Platform | `pi-room-worker` | `16a5f80` | `16a5f80` |
 | Independent Pi SDK worker | `thought-khoral-pi-agent` `main` | `ccd86b9` | `ccd86b9` |
 
-The Pi profile uses the independent SDK worker and five integration
-candidates. The plan pins the images used for verification. Use the
-implementation commits for reproducible builds. The platform review branch at
+The local Task 4 source is recorded at worker `f8773fb` and platform
+`fd0dea6`. The plan pins the images used for verification. The Codex platform review branch at
 `0e536dd` contains `22bb139`, which sets a four-minute gateway service-token
 lifespan for new local realms. Platform `origin/main` and the published Codex
 acceptance baseline remain at `60ec83c`.
@@ -40,9 +39,8 @@ services were stopped. The Pi profile was inactive.
   addressed through `@action-items`. The Reference Agent uses the workspace
   task controls and needs the base dispatcher. Rehearse the two deterministic
   paths together with two fixture humans after restoring that dispatcher.
-- The first live model demo pairs Pi with Action Items. Complete Pi Task 4
-  with the standalone image, Keycloak and live EnMaaS, then rehearse both
-  agent paths in the same fixture room.
+- The first live model demo pairs Pi with Action Items. Rehearse both agent
+  paths together in the same fixture room with two humans.
 - A dual-model demo with Pi and Codex needs a combined profile and a workspace
   image that serves both same-origin agent APIs. Verify both admissions and
   alternate explicit human-directed turns in one room. Codex live turns and

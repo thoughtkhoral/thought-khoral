@@ -16,11 +16,9 @@ rootless Podman, and the existing browser client.
 **Spec:** [Pi shared-room integration](pi-room-integration.md).
 
 **Current implementation:** Tasks 1–3 passed on the initial candidate
-branches. The repository extraction checkpoint below tracks the corrected
-ownership ahead of Task 4. The independent Pi worker and updated platform
-profile passed the extraction checks. The standalone worker passed a live EnMaaS
-turn. The room browser fixture used a loopback provider and synthetic signed
-tokens. Task 4 tracks the full Compose path with Keycloak and live EnMaaS.
+branches. After repository extraction, Task 4 passed on the local packaged
+profile with the standalone Pi worker, two Keycloak identities, two live
+EnMaaS turns and replay in both browsers.
 [Workspace source map](workspace-state.md)
 
 ## Task 1 — Contract and broker persistence
@@ -153,8 +151,8 @@ headers on Pi admission GET and turn POST requests to a disposable upstream.
 | `localhost/thought-khoral-workspace-ui:pi-room-browser` | `sha256:d734f9e15c730746050a05ba9431d16ffbd3c0bc18b10e4898ad28ed87c955a5` |
 | `localhost/thought-khoral-room-gateway:pi-room-browser` | `sha256:bd71ed221f2fba37871f84472893062835c1cd5a4b5ef8609aa396350868c504` |
 
-Full Compose browser acceptance with Keycloak identities and live EnMaaS
-remains Task 4.
+Task 4 records full Compose browser acceptance with Keycloak identities and
+live EnMaaS.
 
 ### Repository extraction before Task 4
 
@@ -174,13 +172,169 @@ is `16a5f80`. The ARM64 worker image is
 The four standalone worker tests, Compose image selection, two-human HTTP
 mock and disposable IPv4/IPv6 proxy isolation and shutdown all passed. The
 copied worker code, tests, package lock and schema match the original bytes.
-Task 4 will combine the reviewed standalone image, Keycloak fixture identities
+Task 4 combined the reviewed standalone image, Keycloak fixture identities
 and live EnMaaS in the packaged browser path.
 
 ## Task 4 — Live fixture acceptance
 
-- [ ] Assemble a reviewed runtime packet with the exact fixture room and pinned
-  EnMaaS endpoint. In the approved window, submit synthetic room turns through
-  the browser and record the model identity, reply event, and runtime cleanup.
-  Run existing Codex and Reference Agent regression checks and verify base
-  recovery.
+- [x] Assemble the runtime packet with the exact fixture room, pinned images,
+  isolated Compose resources, and the pinned EnMaaS endpoint.
+- [x] Rehearse Compose startup with the provider network internal and a synthetic
+  provider credential. Verify the packaged workspace route, disposable Keycloak
+  PKCE for both humans, Pi admission, the dedicated workload audience, and an
+  empty room-turn ledger.
+- [x] Review the concrete live packet and run its two synthetic browser turns.
+  Record the model identity, the shared persisted replies and reload. Run the
+  retained Codex and Reference Agent regression checks, then verify cleanup
+  and base health.
+
+The December 1 preparation pins twelve local ARM64 images in the owner-only
+runtime packet at `/private/tmp/tk-pi-demo-52f849ee-s2qloppi/review.json`. The
+disposable stack owns its database, identities, volumes and networks. It
+publishes only loopback browser and Keycloak ports. The packaged workspace uses
+a fixture bootstrap with its Keycloak origin changed to the disposable port.
+The rehearsal used synthetic credentials and allocated zero model turns.
+
+The approved live attempt reached both Keycloak browser sessions. Alice's
+scripted message reserved a turn. The mediator exited during startup because
+its runtime image lacked a CA trust bundle. The turn was never claimed, and
+Bob's scripted turn was held. The Pi namespace owner also exited with its
+generic isolation failure. Base Keycloak stopped with an out-of-memory exit
+and was restarted using the original container. The live acceptance remains
+open. Cleanup removed the disposable resources and the original seven base
+services were healthy after recovery.
+
+The local platform change installs the Debian CA bundle in the mediator
+runtime image. The old image reproduced the missing-bundle check. The rebuilt
+ARM64 image at `sha256:4b5f386bb012fc4141fa7d95a74c6f6c36ae3f4ac07ee970bb026712a9837290`
+passed the bundle check and stayed initialized until the network-disabled
+startup probe timed out. All 38 selected room UI tests and eight deterministic
+Reference Agent tests passed. The next live packet needs the rebuilt mediator
+image, a rehearsal with bounded memory use, and evidence that the Pi namespace
+stays healthy for the full browser window.
+
+The December 1 follow-up used eight disposable services with memory limits
+totaling 1,040 MiB. Both fixture users passed Keycloak PKCE and Pi admission
+after the cold-login timeout was raised from five to 25 seconds. All eight
+containers, including the Pi namespace owner and rebuilt mediator, stayed
+running through 25 samples over the full 360-second browser window. The
+provider network stayed internal, and the room-turn ledger remained empty.
+Cleanup removed the disposable stack and preserved all seven base container
+identities. All seven base services were healthy after cleanup.
+
+The updated live packet is at
+`/private/tmp/tk-pi-demo-52f849ee-s2qloppi/lean-review.json`. It pins the
+eight images, the bounded Compose configuration and the two scripted browser
+turns for the live EnMaaS acceptance run.
+
+The headless browser acceptance initially stopped before submitting a prompt.
+The packaged UI requires explicit room entry, and the Keycloak callback
+reloads the workspace and resets room selection. During parallel browser
+sign-in the disposable Keycloak also exited with code 137. The fixture
+watchdog stopped the run and preserved all seven base container identities.
+The provider-blocked retry initiated the hosted PKCE flow once per session,
+signed Alice and Bob in sequentially, and explicitly entered the room after
+each callback and reload. Both Chrome sessions passed Pi admission and
+re-entry, the turn ledger stayed empty, and fixture cleanup passed.
+
+The sequential live retry admitted Alice and Bob in separate Chrome sessions.
+Alice used the Pi selector. The mediator claimed her turn, and the broker
+persisted exactly one reply from the pinned EnMaaS model. The reply summarized
+Alice's instruction as data and omitted `PI-ONE`. Both synthetic privacy
+canaries were absent from the broker's frozen input. The browser acceptance
+stopped at the first marker, before Bob's scripted submission. Live replay
+and second-human continuation remain open. Cleanup removed the disposable
+containers, volumes, secrets and networks. All seven base services retained
+their original container identities and were healthy afterward.
+
+The worker serializes the validated trigger with the rest of the transcript
+under a single untrusted-data instruction. The next implementation step is
+to give the broker-validated trigger a distinct place in the model request
+while keeping prior transcript text and decisions as data. Verify the
+role boundary, unchanged authorization projection, and disabled tools with
+a deterministic provider fixture before repeating the live browser check.
+
+The standalone Pi worker now sends a distinct `request` and `context` in the
+existing JSON user message. The five worker tests passed, including rejection
+of a mismatched trigger ID and inspection of the actual SDK request. The
+two-human loopback room test persisted two replies, included Pi's first reply
+in the second turn's context, and excluded both privacy canaries. The local
+ARM64 image is `sha256:45f12f136d68bb3d86ffed6fa98863290c601c8cf3cc33eab9938e17d577b113`.
+Both fixture users passed the packaged browser preflight with that image,
+including room re-entry after reload. The provider network was blocked, the
+turn ledger remained empty, and cleanup preserved all seven base services.
+The review packet for the candidate is at
+`/private/tmp/tk-pi-demo-52f849ee-trigger-context/lean-review.json`.
+
+The approved live run with the rebuilt worker passed both browser sign-ins
+and Pi admission. Alice submitted the first scripted prompt and the turn
+reached `running`; the last ledger sample showed no reply and excluded both
+privacy canaries. The Pi egress namespace owner then exited with code 1.
+Podman reported `OOMKilled=false` for the owner and logged both the proxy and
+worker exiting in the same second. The retained owner log reported generic
+isolation failure. The browser run ended before Bob's submission, and the
+outcome of the first provider request remains unverified. Cleanup removed the
+fixture containers, volumes, secrets and networks. All seven base containers
+retained their identities and were healthy.
+
+An internal TLS diagnostic completed two delayed mock turns through the same
+proxy and worker image pins at the live memory limits. The egress owner,
+proxy and worker recorded zero cgroup OOM events. Stopping the mock fixture's
+proxy stopped the namespace and worker as designed. The unexpected live exit
+still has no specific shutdown reason. Capture a bounded reason code and
+service state before teardown in the next isolated diagnostic.
+
+The Pi egress owner now records fixed reasons for startup, forwarding,
+firewall checks and proxy health. The disposable runner saves the reason,
+service states, memory counters and aggregate ledger counts before teardown.
+The ARM64 egress and proxy image is
+`sha256:fd82cbf8551aa22a6a13aef012fe93563641ca9604a8f12097da74376e851e7f`.
+With provider access blocked, stopping the disposable proxy produced
+`proxy_health_unreachable`. The snapshot showed the namespace owner and
+worker had exited and the turn ledger was empty. The reason for the previous
+live exit remains unknown.
+
+Both Chrome sessions passed Keycloak login, Pi admission and room re-entry
+after reload with provider access blocked. The fixture allocated zero turns
+and cleanup preserved the seven healthy base services. The next live review
+packet is `/private/tmp/tk-pi-demo-52f849ee-egress-diagnostics/lean-review.json`.
+
+The instrumented live run completed Alice's first Pi turn. The broker
+persisted exactly `PI-ONE`, and both Chrome sessions rendered the same reply
+event. The frozen input excluded both privacy canaries. The browser runner
+counted the rendered reply and PatternFly's hidden screen-reader announcement
+as two matching elements. Its exact-count check held Bob's submission. The
+pre-teardown capture showed one completed turn, one reply, and all eight
+fixture services running. Cleanup preserved all seven base container IDs.
+
+The corrected browser runner counts exact text in rendered PatternFly message
+rows. With provider access blocked, both browsers showed one rendered row for
+each of two seeded fixture replies before and after reload. The turn ledger
+stayed empty. The corresponding review packet is at
+`/private/tmp/tk-pi-demo-52f849ee-rendered-replies/lean-review.json`.
+
+### Accepted live fixture on December 1, 2026
+
+The corrected runner completed two approved browser turns with separate
+Keycloak identities. Alice used the Pi selector and received `PI-ONE`. Bob
+used `@pi-agent` and received `PINE-27`, the codeword from Alice's earlier
+message. Both browsers showed each reply exactly once before and after
+reload and room re-entry. The broker stored two completed turns and two Pi
+reply events. Both frozen inputs excluded the targeted and other-room
+canaries. Cleanup removed the fixture and preserved seven healthy base
+services with their original container IDs.
+
+The packet pinned EnMaaS model `rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4`
+and retained the worker, mediator and instrumented egress image IDs above.
+The accepted local source changes are recorded in Pi worker commit
+`f8773fb234bc194c2b38a41b14e3d5f5aed03e47` and platform commit
+`fd0dea676c28558f0c4950436a6d00e0bcfe312f`.
+The broker reply events were `a05ad943-922a-4942-b6ca-1b9db72c4ba1` and
+`d9801480-4f2e-43d6-8293-9f06ec32a92c`. The packet directory holds the
+browser evidence and database report. The next demo rehearsal pairs Pi with
+the in-process Action Items Agent in one fixture room.
+
+The retained regressions passed 32 gateway and Reference Agent tests,
+37 Codex UI tests with one skipped, and 15 platform profile and schema tests.
+Three additional composed Codex cleanup tests could not bind port 8080
+because the running base gateway owns it.
