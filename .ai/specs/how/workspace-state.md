@@ -6,26 +6,49 @@ registry-image release and production acceptance remain open.
 [Browser execution record](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
 **Pi.** The standalone SDK worker passed one live EnMaaS turn. The shared-room
-composer, broker, mediator and SDK worker passed the two-human browser fixture
-with synthetic identities and a loopback mock. Full Compose browser acceptance
-with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](pi-room-integration-plan.md)
+browser fixture passed with two synthetic identities and a loopback mock. The
+independent Pi agent repository now owns the worker and image build. Its CI,
+the extracted worker's two-human HTTP smoke and packaged proxy isolation checks
+passed. Full Compose browser acceptance with Keycloak and live EnMaaS remains
+Task 4. [Pi implementation plan](pi-room-integration-plan.md)
 
-| Component | Local Pi candidate branch | Verified implementation |
-| --- | --- | --- |
-| Contracts | `pi-room-contract` | `a6c7d00` |
-| Room gateway | `pi-room-broker` | `bbcd411` |
-| Agent gateway | `pi-room-mediator` | `b7e1377` |
-| Workspace UI | `pi-room-browser` | `ef7b1b1` |
-| Platform | `pi-room-worker` | `16a5f80` |
-| Independent Pi SDK worker | `thought-khoral-pi-agent` `main` | `ccd86b9` |
+| Component | Published branch | Branch tip | Verified implementation |
+| --- | --- | --- | --- |
+| Contracts | `pi-room-contract` | `b5e56bc` | `a6c7d00` |
+| Room gateway | `pi-room-broker` | `99ae9ef` | `bbcd411` |
+| Agent gateway | `pi-room-mediator` | `8582a6f` | `b7e1377` |
+| Workspace UI | `pi-room-browser` | `0a0176c` | `ef7b1b1` |
+| Platform | `pi-room-worker` | `16a5f80` | `16a5f80` |
+| Independent Pi SDK worker | `thought-khoral-pi-agent` `main` | `ccd86b9` | `ccd86b9` |
 
 The Pi profile uses the independent SDK worker and five integration
 candidates. The plan pins the images used for verification. Use the
-implementation commits for reproducible builds
-and preserve the published Codex artifacts for their own acceptance procedure.
-The canonical platform checkout also carries local commit `22bb139`, which
-sets a four-minute gateway service-token lifespan for new local realms. It is
-separate from the published `60ec83c` acceptance baseline.
+implementation commits for reproducible builds. The platform review branch at
+`0e536dd` contains `22bb139`, which sets a four-minute gateway service-token
+lifespan for new local realms. Platform `origin/main` and the published Codex
+acceptance baseline remain at `60ec83c`.
+[Pi agent CI](https://github.com/thoughtkhoral/thought-khoral-pi-agent/actions/runs/46575056347)
+
+## Demo readiness
+
+The local inventory on December 1, 2026 UTC showed the workspace UI, room
+gateway, Keycloak, PostgreSQL, memory engine, agent egress owner, and Reference
+Agent healthy. The shared agent gateway dispatcher and the opt-in Codex
+services were stopped. The Pi profile was inactive.
+
+- The deterministic Action Items Agent runs in the room gateway and is
+  addressed through `@action-items`. The Reference Agent uses the workspace
+  task controls and needs the base dispatcher. Rehearse the two deterministic
+  paths together with two fixture humans after restoring that dispatcher.
+- The first live model demo pairs Pi with Action Items. Complete Pi Task 4
+  with the standalone image, Keycloak and live EnMaaS, then rehearse both
+  agent paths in the same fixture room.
+- A dual-model demo with Pi and Codex needs a combined profile and a workspace
+  image that serves both same-origin agent APIs. Verify both admissions and
+  alternate explicit human-directed turns in one room. Codex live turns and
+  the cross-agent rehearsal remain open.
+
+[Usage and demo guide](../../../docs/usage-examples.md) · [Codex live matrix](task9-acceptance-resumption-2026-11-30.md#task-4-separately-reviewed-live-window-and-acceptance)
 
 The following dated notes record earlier attempts.
 
@@ -258,10 +281,12 @@ This view records accepted work; it adds no product or runtime scope. The
 [coordinated plan](codex-room-conversations-implementation-plan.md), component
 Hows, immutable artifacts and attributed evidence govern their exact claims.
 
-## Repository and checkout boundaries
+<a id="repository-and-checkout-boundaries"></a>
 
-ThoughtKhoral consists of this governance repository, seven independently
-versioned components and the organization `.github` checkout. Root owns
+## Repository and checkout boundaries at the November 20 checkpoint
+
+At that checkpoint, ThoughtKhoral had this governance repository, seven
+independently versioned components and the organization `.github` checkout. Root owns
 cross-project context; components retain runtime and
 documentation ownership. Catalog lifecycle/maturity values are unchanged.
 
@@ -324,7 +349,8 @@ these paths after documentation HEADs advance. The executing platform commit
 is measured separately, avoiding a self-referential profile pin.
 
 The maintained workspace entrypoint is derived `docs/workspace-status.md`.
-Current CI validates authored documentation; it does not generate prose or
-rewrite specifications. The refresh includes root, all seven components,
-organization profile and four Task 9 worktrees. Old evidence stays dated and
-historical, with anchors preserved. Runtime scratch/token state is excluded.
+CI validates authored documentation. The November 20 refresh covered the
+seven components then present, the organization profile, and four Task 9
+worktrees. The current documentation checks cover eight components. Dated
+evidence retains its historical anchors. Keep runtime scratch and tokens outside
+the documentation.

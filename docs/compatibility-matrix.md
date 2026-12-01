@@ -12,10 +12,14 @@ namespaces. The contracts candidate defines the payloads. The broker owns
 room admission, transcript scope, task authority and persisted replies. The
 mediator calls the dedicated SDK worker, the UI consumes ordinary room reply
 events, and the platform composes the reviewed image with provider isolation.
-The independent Pi agent repository owns the SDK, image build and worker tests. The
-two-human browser fixture used synthetic identities and a loopback mock.
+The independent Pi agent repository owns the SDK, image build and worker tests.
+The two-human browser fixture used synthetic identities and a loopback mock.
 Full Compose acceptance with Keycloak and live EnMaaS remains open.
 [Pi implementation and image pins](../.ai/specs/how/pi-room-integration-plan.md)
+
+The Pi and Codex browser builds have been verified separately. A combined
+profile needs a workspace origin that can forward both namespaces before a
+same-room dual-model demo. [Workspace demo checkpoint](../.ai/specs/how/workspace-state.md#demo-readiness)
 
 Local released-v1.1 consumer branches were verified on 2026-11-20 and are
 recorded in the [packaged-profile preparation report](task9-packaged-profile-preparation-2026-11-20.md).

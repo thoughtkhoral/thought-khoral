@@ -5,10 +5,11 @@ with two fixture humans and verified base recovery. The live-turn matrix,
 registry-image release and production acceptance remain open.
 [Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-**Pi.** The standalone SDK worker passed one live EnMaaS turn. The shared-room
-composer, broker, mediator and SDK worker passed the two-human browser fixture
-with synthetic identities and a loopback mock. Full Compose browser acceptance
-with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](../.ai/specs/how/pi-room-integration-plan.md)
+**Pi.** The independent `thought-khoral-pi-agent` repository owns the SDK and
+image build. Its CI passed at `ccd86b9`, and platform `pi-room-worker` at
+`16a5f80` consumes its image. A standalone EnMaaS turn and two-human mock room
+checks passed. Full Compose browser acceptance with Keycloak and live EnMaaS
+remains Task 4. [Pi implementation plan](../.ai/specs/how/pi-room-integration-plan.md)
 
 [Current workspace source and evidence map](../.ai/specs/how/workspace-state.md)
 
@@ -58,12 +59,18 @@ this workspace and dated child documents is superseded by the source record.
 
 | Path | Implemented and verified | Next verification |
 | --- | --- | --- |
-| Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | Run retained regressions with the next reviewed model fixture. |
+| Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | Restore the base dispatcher and rehearse both deterministic paths with two humans. |
 | Codex shared conversations | Released defaults and platform profile are integrated. The provider-isolated v3 retry passed four browser checks and restored the base with zero Codex turns. | Run the live conversation matrix, then review aggregate Task 9 evidence. |
-| Pi shared-room turns | Five local candidates provide fixture admission, broker-owned transcript freezing, SDK worker mediation and one persisted reply per accepted turn. The two-human browser mock, packaged same-origin route and proxy isolation checks passed. | Run the opt-in Compose profile with Keycloak identities and live EnMaaS. |
+| Pi shared-room turns | The independent worker and five published integration branches provide fixture admission, broker-owned transcript freezing and one persisted reply per accepted turn. The browser mock passed before extraction. Standalone CI, the two-human HTTP mock and proxy isolation passed after extraction. | Run the opt-in Compose profile with Keycloak identities and live EnMaaS. |
+| Pi and Codex in the same room | The candidate composer supports either agent. Their tested platform builds route separate agent APIs. | Build the combined profile and run alternating live turns with two fixture humans. |
 | Room-scoped memory | The incubating POC proves private ingestion and in-memory provenance. | Durable memory, Cognee and a memory-derived proposer remain deferred. |
 
 [Architecture and ownership](architecture.md) · [Codex execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01) · [Pi source, tests and image pins](../.ai/specs/how/pi-room-integration-plan.md)
+
+The December 1 UTC inventory showed seven healthy local services. It included
+the Reference Agent, while its shared dispatcher was stopped. Codex and Pi
+were inactive. For a first live model demo, pair Pi with the in-process Action
+Items Agent after Pi Task 4. [Demo walkthrough](usage-examples.md#multi-human-demo-paths)
 
 <a id="what-is-complete"></a>
 
@@ -109,14 +116,16 @@ the proposed compatibility correction; it supersedes the earlier startup gate.
 
 | Location | Runtime content |
 | --- | --- |
-| Root | Governance, current specs/docs and cross-project evidence; no embedded runtime |
-| Canonical contracts main | Release tooling/evidence integrated at `7e1555f`; published tag remains frozen at `f1c8621` |
-| Canonical broker main | Released imports integrated at `ad4d025`; acceptance source remains `673294e` |
-| Canonical UI main | Released imports integrated at `3dc3ec7`; acceptance source remains `29a9400` |
-| Canonical worker main | Compatibility adapter integrated/pushed at `423d4e8`; immutable worker image/source remain paired |
-| Canonical platform main | Published compatibility baseline `60ec83c` plus local service-token lifespan commit `22bb139`. Acceptance packets retain their exact executing source |
+| Workspace root and organization | Workspace review branch `2b60e34` and organization `main` at `65ceffb` at the December 1 UTC fetch |
+| Contracts `main` | Tip `87c6254`. Released tooling integrated at `7e1555f` and v1.1 source frozen at `f1c8621` |
+| Room gateway `main` | Tip `7cfb6b7`. Released consumer acceptance source `673294e` |
+| Workspace UI `main` | Tip `c2adf6c`. Released consumer acceptance source `29a9400` |
+| Agent gateway `main` | Tip `3defea2`. Owns deterministic Reference Agent mediation and the Codex mediator |
+| Codex agent `main` | Tip `758b241`. Published runtime compatibility source `423d4e8` |
+| Memory engine `main` | Tip `85812ee`. Owns the incubating in-memory ingestion and provenance proof |
+| Platform | `origin/main` at `60ec83c`. The local checkout matches the published review branch at `0e536dd`, which contains the service-token lifespan fix `22bb139` |
 | `.worktrees/pi-room-*` | Candidate contracts, broker, mediator, workspace UI and platform integration. The Pi plan records verified revisions and image IDs |
-| `thought-khoral-pi-agent` | Independent Pi SDK source, lockfile, worker tests and Containerfile |
+| Pi agent `main` | Tip `ccd86b9`. Owns the independently built SDK worker, lockfile and standalone tests |
 | `.worktrees/task9-worker-runtime-compat` | Preserved exact worker acceptance source `423d4e8` |
 | `.worktrees/task9-platform-runtime-compat` | Preserved published candidate `60ec83c`; actual timed-readiness runner was `f51ec3e` |
 | `.worktrees/task9-broker-release` | Retained integrated branch; Markdown reconciliation preserves runtime bytes |

@@ -6,6 +6,20 @@
 
 Start the development stack using the [platform instructions](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/README.md#start-and-verify). Open the workspace, sign in with a local development identity, and explicitly enter a valid room UUID. The platform README lists its local fixture identities and a sample room ID. A suggested room in the URL can prefill the entry control; it does not join the room for you. Have a second human enter the same room to see shared events.
 
+## Multi-human demo paths
+
+Use two development identities in separate browser sessions and enter the
+same fixture room. Each participant should see the other person's room-wide
+message and the agent results.
+
+| Demo | What to rehearse | Readiness |
+| --- | --- | --- |
+| Two humans, Action Items and Reference Agent | Alice sends the formatted `@action-items` message. Bob starts `summarize-context` through the Reference Agent controls. Both inspect the task results and citations. | The two paths are implemented. On December 1 UTC, the Reference Agent was healthy and its dispatcher was stopped. Restore the base dispatcher before rehearsal. |
+| Two humans, Pi and Action Items | Alice selects Pi and requests a summary. Bob adds one fact and asks `@pi-agent` to revise it. Alice then posts a formatted `@action-items` item. Both see the persisted Pi replies and the Action Items result. | The two-user Pi browser mock and a standalone live EnMaaS turn passed. Complete the packaged Pi browser check with Keycloak and live EnMaaS, then rehearse this sequence. |
+| Two humans, Pi and Codex | Alternate explicitly addressed turns to each model agent and confirm that both humans see each reply in the shared transcript. | Open. Verify a combined profile that serves both same-origin APIs, both agents' admissions, and live turns from the same fixture room. |
+
+[Workspace demo checkpoint](../.ai/specs/how/workspace-state.md#demo-readiness) · [Pi Task 4](../.ai/specs/how/pi-room-integration-plan.md#task-4--live-fixture-acceptance) · [Codex live matrix](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md#task-4-separately-reviewed-live-window-and-acceptance)
+
 ## Example 1: Record a decision after discussion
 
 Alice and Bob discuss a release plan in room-wide chat. Alice enters `/decisions`, chooses Create, and drafts a decision such as “Publish the beta to the pilot group first.” The command opens local controls; it is not posted as chat. A human then reviews the draft and selects Confirm, Edit, or Dismiss. A confirmed decision appears in active collective memory, while an unconfirmed draft does not.

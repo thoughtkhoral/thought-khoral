@@ -26,7 +26,7 @@ reviewed with the relevant specification update.
 | --- | --- | --- | --- |
 | [`thought-khoral-memory-engine`](https://github.com/thoughtkhoral/thought-khoral-memory-engine) | Room-scoped POC collective memory, provenance, and temporal lineage. | `active-development` | incubating |
 | [`thought-khoral-agent-gateway`](https://github.com/thoughtkhoral/thought-khoral-agent-gateway) | Mediated local A2A reference-agent foundation; remote admission and MCP deferred. | `active-development` | incubating |
-| [`thought-khoral-codex-agent`](https://github.com/thoughtkhoral/thought-khoral-codex-agent) | Independent experimental Codex worker with native package evidence and integrated released consumers/profile; packaged-stack, browser, live-provider and production gates remain open. | `active-development` | incubating |
+| [`thought-khoral-codex-agent`](https://github.com/thoughtkhoral/thought-khoral-codex-agent) | Independent experimental Codex worker with native package evidence and a verified no-turn browser fixture. Live-turn and production acceptance remain open. | `active-development` | incubating |
 | [`thought-khoral-pi-agent`](https://github.com/thoughtkhoral/thought-khoral-pi-agent) | Independent Pi SDK worker, standalone tests, and container build for the opt-in Pi room profile. | `active-development` | incubating |
 
 ## Dependency direction
@@ -52,22 +52,20 @@ production images are built and actual operator preflight passes using existing
 cached shell Codex authentication. Authorized startup then exposed adapter,
 packaging and database-readiness blockers; Codex is disabled and the mediator
 is stopped. The [correction report](task9-runtime-compatibility-2026-11-23.md)
-records dated local fix evidence. Those corrections are now
-[integrated and published](task9-compatibility-integration-2026-11-25.md); existing
-database and provider-isolated timed readiness checks passed.
-Packaged-stack and separately authorized live verification
-remain open.
+records dated local fix evidence. The corrections were published, and the v3
+retry later verified the provider-isolated browser path. Live turns and
+aggregate Task 9 acceptance remain open.
+[Published compatibility sources](task9-compatibility-integration-2026-11-25.md) · [Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 The 2026-11-19 maintenance changes are published. Native AMD64/ARM64 worker tests
 passed on Rust 1.85.0/1.93.1; both Rust 1.93.1-built package-policy captures passed.
-This evidence leaves lifecycle/maturity values unchanged and does not close the
-full Codex room-stack/browser/live gates.
+These results cover the native worker and its package policy.
 See the [coordinated implementation plan](../.ai/specs/how/codex-room-conversations-implementation-plan.md)
 for exact pushed integration commits and evidence.
 
-The Pi SDK worker has its own repository and image build. The platform
-consumes the reviewed image and owns the provider proxy and composed
-verification. The workspace state records exact component sources and the
-separate live acceptance gate.
+The Pi SDK worker has its own repository and image build. Platform's published
+`pi-room-worker` branch consumes the reviewed image and owns the provider proxy
+and composed verification. The workspace state records the published integration
+tips and the revisions used in each verification.
 [Current workspace state](../.ai/specs/how/workspace-state.md)
 
 ## Where to contribute

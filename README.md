@@ -11,6 +11,7 @@ versioned repositories.
 ## Start here
 
 - [Current workspace status and exact source checkouts](docs/workspace-status.md)
+- [Two-human and multi-agent demos](docs/usage-examples.md#multi-human-demo-paths)
 - [Pi room integration and live acceptance plan](.ai/specs/how/pi-room-integration-plan.md)
 - [Verified Codex browser retry and remaining live gates](docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 - [Current acceptance resumption and remaining prerequisites](docs/task9-acceptance-resumption-2026-11-30.md)

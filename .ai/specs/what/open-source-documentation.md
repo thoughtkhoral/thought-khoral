@@ -20,7 +20,9 @@ The documentation system has three levels:
 2. The `thought-khoral` repository owns the project overview,
    [repository map](../../../docs/repository-map.md),
    [compatibility matrix](../../../docs/compatibility-matrix.md),
-   [roadmap](../../../docs/roadmap.md), and cross-project specifications.
+   [roadmap](../../../docs/roadmap.md), [workspace status](../../../docs/workspace-status.md),
+   [usage and demo guide](../../../docs/usage-examples.md), and cross-project
+   specifications.
 3. Each component repository owns its setup, interfaces, operational behavior,
    tests, status, and component-specific contribution context.
 
@@ -59,18 +61,21 @@ issue-template, pull-request-template, and community-health defaults.
     and which behavior belongs to a prepared candidate. Attribute synthetic
     browser, packaged runtime and live provider results to the environments
     that produced them.
+12. The demo guide identifies the agents and runtime profile used for each
+    scenario. Date observations of the local stack and record what still needs
+    a rehearsal. Keep combined-agent evidence distinct from individual worker
+    acceptance.
 
 
 ## Current verification status
 
 The repository-reference and specification-hierarchy scripts run locally. The
-organization repository supplies a CI workflow for relative Markdown links and
-organization `main` file targets. The published baseline covers all seven components, including Codex. The
-original six-component coverage failure is retained below as historical audit
-evidence; its approved extension is already published. The worker also has
-its own published documentation gate. The organization workflow runs on changes,
-manual dispatch and a weekly
-schedule. The first published push run
+organization's link workflow checks relative links and organization `main`
+file targets for all eight components, including the independent Pi and Codex
+workers. The expanded workflow passed at organization revision `65ceffb`.
+[Eight-component link run](https://github.com/thoughtkhoral/.github/actions/runs/46575157936)
+
+The workflow runs on changes, manual dispatch and a weekly schedule. The first published push run
 [passed on 2026-09-24](https://github.com/thoughtkhoral/.github/actions/runs/36036411140).
 Third-party URLs and historical revision links are outside this check. The
 repository map,
@@ -113,6 +118,5 @@ maps those sources to maintained pages. No generator or runtime change is added.
 The 2026-11-20 maintainer followup explicitly updates the documentation contracts
 themselves. Each component's public-documentation What defines its current
 maintained pages and acceptance criteria; its project documentation index and
-README are derived from that contract. The root workspace guide links the seven
-local contracts and indexes. This adds documentation discoverability only;
-it creates no generator, runtime feature, source publication or activation.
+README are derived from that contract. The root workspace guide links all eight
+current component contracts and indexes, including the independent Pi repo.

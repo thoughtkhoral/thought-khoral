@@ -10,6 +10,9 @@ composer, broker, mediator and SDK worker passed the two-human browser fixture
 with synthetic identities and a loopback mock. Full Compose browser acceptance
 with Keycloak and live EnMaaS remains Task 4. [Pi implementation plan](how/pi-room-integration-plan.md)
 
+For the current local runtime and the steps remaining for deterministic,
+Pi, and dual-model demos, see the [workspace demo checkpoint](how/workspace-state.md#demo-readiness).
+
 [Current workspace source and evidence map](how/workspace-state.md)
 
 The following dated notes record earlier attempts.
