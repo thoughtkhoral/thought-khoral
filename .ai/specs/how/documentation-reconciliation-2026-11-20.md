@@ -86,3 +86,12 @@ These twelve documentation-What copies (root, seven canonical projects and four
 prepared copies) are updated before deriving project `docs/README.md` indexes,
 README navigation and the workspace documentation map. Frozen sources, profile
 and published artifacts remain unchanged; this is a documentation-only followup.
+
+## Pi Task 4 documentation follow-up
+
+The [Pi acceptance record](pi-room-integration-plan.md#accepted-live-fixture-on-december-1-2026)
+governs the compatibility matrix, workspace and platform guides, Pi agent
+documentation index, and organization profile. Those pages distinguish the
+accepted local Compose fixture from published branch tips and identify the next
+combined Pi and Action Items rehearsal. The Pi repository README links its
+documentation requirements and derived index directly.
