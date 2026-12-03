@@ -8,6 +8,55 @@ This repository is the cross-project governance and documentation home for the
 ThoughtKhoral organization. Runtime components are maintained in independently
 versioned repositories.
 
+## What can be demonstrated
+
+- **Two humans in a shared room.** Sign in separately, join the same room,
+  exchange room-wide and targeted messages, and reload to see the history each
+  participant is authorized to view. Use `/decisions` to show how a human
+  confirms a decision and makes it visible in active collective memory.
+  [Room walkthroughs](docs/usage-examples.md)
+- **Two humans continuing a conversation with Pi.** One person starts a turn
+  with the Pi selector. The other addresses `@pi-agent` and asks about an
+  earlier room message. In the packaged browser fixture with a live
+  self-hosted model, both users saw each reply exactly once, including after
+  reload. [Pi live fixture](.ai/specs/how/pi-room-integration-plan.md#accepted-live-fixture-on-december-1-2026)
+- **Shared Codex session controls.** Synthetic UI tests cover two humans
+  continuing a shared agent thread, acknowledging a fresh-thread reset, and
+  restoring the session after reload. The provider-isolated browser run
+  verified room access, delivery rules, and session defaults with two fixture
+  humans. Live Codex turns remain open.
+  [Synthetic UI tests](.ai/specs/how/codex-room-conversations-implementation-plan.md#task-7-execution-evidence--2026-10-06) · [Browser record](docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
+- **Multiple agents in one room.** Rehearse the Action Items Agent with either
+  the Reference Agent or Pi. Two people can take turns asking for a formatted
+  action item and a summary, then compare the results in the shared transcript.
+  The Reference Agent needs the base dispatcher, and both pairings still need
+  a joint rehearsal. Alternating live Pi and Codex turns needs a combined
+  profile and verification in one room.
+  [Multi-agent walkthroughs and readiness](docs/usage-examples.md#multi-human-demo-paths)
+
+## Current implementation status
+
+Generated 2026-12-03
+
+- **Governed room.** The local MVP implements authenticated real-time chat and
+  replay, participant mentions, targeted delivery, and human-controlled
+  decision creation, editing, confirmation, dismissal, and audited deletion.
+  The in-process Action Items Agent and pinned A2A Reference Agent implement
+  deterministic tasks. [Workspace status](docs/workspace-status.md#implementation-status)
+- **Codex.** Conversation v1.1.0 is published, and the released-defaults
+  consumers and opt-in acceptance profile are integrated. The December 1
+  provider-isolated browser retry passed. Live turns, aggregate Task 9
+  acceptance, and production verification remain open.
+  [Codex cross-project status](docs/codex-conversation-status.md)
+- **Pi.** The independent Pi SDK worker ran two live turns in a local packaged
+  fixture on December 1. The room integration uses the recorded candidate
+  branches and image pins.
+  [Pi room design](.ai/specs/how/pi-room-integration.md) · [Source and evidence map](.ai/specs/how/workspace-state.md)
+- **Room-scoped memory.** The incubating proof implements private event
+  ingestion and in-memory provenance. Durable storage, Cognee integration,
+  and memory-derived decision drafts remain deferred.
+  [Memory proof](docs/usage-examples.md#developer-example-inspect-the-memory-proof)
+
 ## Start here
 
 - [Current workspace status and exact source checkouts](docs/workspace-status.md)
@@ -45,49 +94,6 @@ versioned repositories.
 - [Contribution workflow](https://github.com/thoughtkhoral/.github/blob/main/CONTRIBUTING.md)
 - [Contracts and protocol](https://github.com/thoughtkhoral/thought-khoral-contracts)
 - [Local MVP platform](https://github.com/thoughtkhoral/thought-khoral-platform)
-
-The current MVP proves an authenticated governed room, real-time room events,
-known-participant `@` mentions with room-wide or targeted delivery, and a human
-`/decisions` workflow for governed creation, editing, confirmation, dismissal,
-and audited deletion. The facilitator port remains available for later derived
-drafts but no longer parses `Decision:` chat prefixes. An incubating
-memory-engine proof and a locally controlled deterministic A2A reference
-integration are also in development.
-
-A separate, experimental Codex conversation POC spans the contracts, room
-gateway, agent gateway, worker, UI, and opt-in platform packaging. Its
-provider-free worker, synthetic integration and native AMD64/ARM64 worker
-runtime and package evidence are recorded. The provider-isolated browser retry
-passed with two fixture humans. The live-turn matrix and aggregate Task 9
-acceptance remain open. [Codex cross-project status](docs/codex-conversation-status.md)
-
-Pi is a second experimental harness. Its independent repository owns the
-SDK worker and image, and the platform composes that image. Two Keycloak
-fixture users completed live turns against a self-hosted model in the packaged
-workspace and replayed both persisted replies.
-[Pi room design](.ai/specs/how/pi-room-integration.md)
-
-Conversation v1.1.0 is published. Its release tooling, released-defaults broker/UI
-consumers and exact packaged acceptance profile are integrated and pushed to
-their canonical mains. Nine production images are built; private operator
-configuration now reuses existing shell Codex authentication and passes actual
-state/credential/Compose preflight. Authorized startup then exposed adapter,
-packaging and database-readiness blockers. Seven services remain running and the
-UI is reachable; Codex is disabled. No model turn was requested. The
-[activation report](docs/task9-activation-2026-11-23.md) records the failed P1 gate
-and compatibility correction subsequently approved for local implementation.
-The [correction report](docs/task9-runtime-compatibility-2026-11-23.md) tracks
-isolated fixes and package evidence. The separately approved
-[database maintenance](docs/task9-database-upgrade-2026-11-25.md) is now complete,
-with data and permissions preserved. Subsequent corrected startup and
-authenticated catalog/default checks passed with provider access blocked. The
-[latest timed report](docs/task9-readiness-renewal-2026-11-25.md) closes the
-provider-isolated stability gate. Codex and mediator are off after the check, and
-seven base services are healthy. The [compatibility source update](docs/task9-compatibility-integration-2026-11-25.md)
-is now integrated and pushed to canonical mains. Browser/provider/Task 9
-acceptance remain open.
-The [workspace guide](docs/workspace-status.md) distinguishes current
-integration commits from frozen acceptance inputs and remaining gates.
 
 ## Specification-first project
 

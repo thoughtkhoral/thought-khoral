@@ -65,6 +65,18 @@ issue-template, pull-request-template, and community-health defaults.
     scenario. Date observations of the local stack and record what still needs
     a rehearsal. Keep combined-agent evidence distinct from individual worker
     acceptance.
+13. In the root workspace README, place `## What can be demonstrated` directly
+    after the introduction and before `## Current implementation status`.
+    Summarize what people can show with the current implementation, including
+    tested interactions among multiple humans and agents in a shared room and
+    in agent-specific conversations within that room. Describe what participants
+    do and see, cite the relevant evidence, and identify any profile
+    prerequisites or joint rehearsals still needed. Label live, synthetic, and
+    provider-isolated evidence where applicable.
+14. Every version of the root README’s `## Current implementation status`
+    section includes a visible `Generated YYYY-MM-DD` line immediately below
+    its heading. Use the date the section text was written or refreshed. Keep
+    the original dates when citing tests, acceptance runs, or stack observations.
 
 
 ## Current verification status
