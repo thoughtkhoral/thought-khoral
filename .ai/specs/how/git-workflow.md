@@ -34,10 +34,12 @@ preserves ancestry, or preserve the exact commits in a durable reference,
 when a release, downstream repository or acceptance record needs those
 identities. The PR records the merge result and any retained source.
 
-The maintainer closing the PR owns disposition of the remote topic branch.
-Retire it after confirming the change landed on the intended base and checking
-for dependent PRs, CI or release jobs, and links that use the branch name.
-When the branch still serves a dependency, record the retention exception.
+Before merging, the maintainer checks for dependent PRs, CI or release jobs,
+and links that use the remote topic branch. If a dependency remains, record
+the retention exception and protect the source branch from automatic deletion,
+or move the dependency to a durable reference before merging. After merging,
+verify the result on the intended base and retire the remote branch if its
+dependencies have cleared and GitHub has not already deleted it.
 [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow) · [GitHub merge methods](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)
 
 Each checkout owner closes out their own local copy. Before removal, check for
