@@ -62,10 +62,10 @@ These results cover the native worker and its package policy.
 See the [coordinated implementation plan](../.ai/specs/how/codex-room-conversations-implementation-plan.md)
 for exact pushed integration commits and evidence.
 
-The Pi SDK worker has its own repository and image build. Platform's published
-`pi-room-worker` branch consumes the reviewed image and owns the provider proxy
-and composed verification. The workspace state records the published integration
-tips and the revisions used in each verification.
+The Pi SDK worker has its own repository and image build. Platform `main`
+consumes the reviewed image through the opt-in Pi profile and owns the provider
+proxy and composed verification. The workspace state records the integration
+commits and the revisions used in each verification.
 [Current workspace state](../.ai/specs/how/workspace-state.md)
 
 ## Where to contribute

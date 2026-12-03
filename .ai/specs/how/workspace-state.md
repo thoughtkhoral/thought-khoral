@@ -12,20 +12,21 @@ independent Pi repository owns the SDK worker and image build. The plan
 records the exact local image pins, earlier failures and diagnostic evidence.
 [Pi implementation plan](pi-room-integration-plan.md)
 
-| Component | Published branch | Branch tip | Verified implementation |
+| Component | Pi integration on `main` | Earlier review source | Verified implementation |
 | --- | --- | --- | --- |
-| Contracts | `pi-room-contract` | `b5e56bc` | `a6c7d00` |
-| Room gateway | `pi-room-broker` | `99ae9ef` | `bbcd411` |
-| Agent gateway | `pi-room-mediator` | `8582a6f` | `b7e1377` |
-| Workspace UI | `pi-room-browser` | `0a0176c` | `ef7b1b1` |
-| Platform | `pi-room-worker` | `16a5f80` | `16a5f80` |
-| Independent Pi SDK worker | `thought-khoral-pi-agent` `main` | `ccd86b9` | `ccd86b9` |
+| Contracts | `d721154` | `b5e56bc` | `a6c7d00` |
+| Room gateway | `7800d60` | `99ae9ef` | `bbcd411` |
+| Agent gateway | `6af85f0` | `8582a6f` | `b7e1377` |
+| Workspace UI | `bab6797` | `0a0176c` | `ef7b1b1` |
+| Platform | `f89250a` | `16a5f80` | `16a5f80` |
+| Independent Pi SDK worker | `d370a23` | `ccd86b9` | `ccd86b9` |
 
-The local Task 4 source is recorded at worker `f8773fb` and platform
-`fd0dea6`. The plan pins the images used for verification. The Codex platform review branch at
-`0e536dd` contains `22bb139`, which sets a four-minute gateway service-token
-lifespan for new local realms. Platform `origin/main` and the published Codex
-acceptance baseline remain at `60ec83c`.
+The component `main` checkouts are the starting point for Pi integration and
+mock verification. The local Task 4 source is recorded at worker `f8773fb`
+and platform `fd0dea6`. The plan retains the exact verified revisions and
+image pins. The Codex platform review branch at `0e536dd` contains `22bb139`,
+which sets a four-minute gateway service-token lifespan for new local realms.
+The published Codex compatibility baseline remains `60ec83c`.
 [Pi agent CI](https://github.com/thoughtkhoral/thought-khoral-pi-agent/actions/runs/46575056347)
 
 ## Demo readiness
@@ -41,10 +42,10 @@ services were stopped. The Pi profile was inactive.
   paths together with two fixture humans after restoring that dispatcher.
 - The first live model demo pairs Pi with Action Items. Rehearse both agent
   paths together in the same fixture room with two humans.
-- A dual-model demo with Pi and Codex needs a combined profile and a workspace
-  image that serves both same-origin agent APIs. Verify both admissions and
-  alternate explicit human-directed turns in one room. Codex live turns and
-  the cross-agent rehearsal remain open.
+- Platform `main` routes both same-origin agent APIs. A dual-model demo still
+  needs a combined profile and a workspace image built from that configuration.
+  Verify both admissions and alternate explicit human-directed turns in one
+  room. Codex live turns and the cross-agent rehearsal remain open.
 
 [Usage and demo guide](../../../docs/usage-examples.md) · [Codex live matrix](task9-acceptance-resumption-2026-11-30.md#task-4-separately-reviewed-live-window-and-acceptance)
 
@@ -66,9 +67,9 @@ prerequisite was resolved in the later retry.
 
 ## Verified local routing correction — 2026-11-30
 
-The approved narrow platform correction is complete on local branch
-`task9-browser-api-routing-20261130`; clean execution commit is
-`b0bf95de7c706ac188819334af79b970298d0a30`, with production UI build source
+The approved narrow platform correction landed in platform `main` at
+`416e9e1`. The November 30 browser packet retains clean execution commit
+`b0bf95de7c706ac188819334af79b970298d0a30` and production UI build source
 `2106cbe72eebeed025b959e1e37a227c0038028a`. The rebuilt image is
 `sha256:685f3e5ab2af74be76a0855cf94e61e4d139b3fec9f085675d39aef46ce3b634`.
 Seven baked-image proxy scenarios, four interruption-cleanup cases, 54 offline
@@ -78,9 +79,9 @@ identities, exact sources and an internal-only provider network.
 
 The [correction report](../../../docs/task9-browser-routing-correction-2026-11-30.md)
 and [updated packet](task9-acceptance-resumption-2026-11-30.md#routing-corrected-browser-packet)
-are the next starting points. Changed-image activation requires its own review;
-provider/tool flags remain false. No canonical source, running stack or protected
-state changed, and no source/image was published. Codex/mediator remain off.
+retain the original verification details. That checkpoint left the running
+stack and protected state intact, with provider and tool calls disabled.
+Changed-image activation requires its own review.
 
 ## Approved browser window stopped at preflight — 2026-11-30
 

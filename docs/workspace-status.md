@@ -5,10 +5,11 @@ with two fixture humans and verified base recovery. The live-turn matrix,
 registry-image release and production acceptance remain open.
 [Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
-**Pi.** The independent `thought-khoral-pi-agent` repository owns the SDK and
-image build. Its CI passed at `ccd86b9`, and platform `pi-room-worker` at
-`16a5f80` consumes its image. The local Task 4 fixture passed two packaged
-browser turns against a self-hosted model with Keycloak, shared replies and reload.
+**Pi.** The contracts, room gateway, agent gateway, workspace UI and platform
+integrations are on their respective `main` branches. The independent
+`thought-khoral-pi-agent` repository owns the SDK and image build. Its CI passed
+at `ccd86b9`. The local Task 4 fixture passed two packaged browser turns against
+a self-hosted model with Keycloak, shared replies and reload.
 [Pi implementation plan](../.ai/specs/how/pi-room-integration-plan.md)
 
 [Current workspace source and evidence map](../.ai/specs/how/workspace-state.md)
@@ -29,16 +30,16 @@ inspector passed checks in the exact image. The earlier stalled browser
 prerequisite was resolved in the later retry.
 [Earlier execution report](task9-browser-activation-2026-11-30.md)
 
-Updated 2026-12-01 UTC from the [workspace-state specification](../.ai/specs/how/workspace-state.md),
+Updated 2026-12-03 from the [workspace-state specification](../.ai/specs/how/workspace-state.md),
 [acceptance resumption plan](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
 and [coordinated acceptance record](../.ai/specs/how/codex-room-conversations-implementation-plan.md).
 This is the starting point for resuming work in this checkout. It separates
 published artifacts, canonical runtime sources and verified local branches.
 
 Earlier routing correction — 2026-11-30: the approved conversation HTTP proxy
-is implemented on an isolated platform branch. The rebuilt UI image passes seven
-actual nginx scenarios; four interruption-cleanup cases, 54 offline guards and
-five Compose tests also pass. The
+was verified on an isolated platform branch and landed on `main` at `416e9e1`.
+The rebuilt UI image passed seven actual nginx scenarios. Four interruption
+cleanup cases, 54 offline guards and five Compose tests also passed. The
 [correction report](task9-browser-routing-correction-2026-11-30.md) records exact
 source and image identities for the updated packet. The later v3 receipt
 records the successful provider-isolated browser retry.
@@ -62,7 +63,7 @@ this workspace and dated child documents is superseded by the source record.
 | Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | Restore the base dispatcher and rehearse both deterministic paths with two humans. |
 | Codex shared conversations | Released defaults and platform profile are integrated. The provider-isolated v3 retry passed four browser checks and restored the base with zero Codex turns. | Run the live conversation matrix, then review aggregate Task 9 evidence. |
 | Pi shared-room turns | Two Keycloak fixture users completed two live turns against a self-hosted model. Both browsers replayed each persisted Pi reply exactly once. | Rehearse Pi and Action Items together in one room with two humans. |
-| Pi and Codex in the same room | The candidate composer supports either agent. Their tested platform builds route separate agent APIs. | Build the combined profile and run alternating live turns with two fixture humans. |
+| Pi and Codex in the same room | The composer supports either agent. Platform `main` routes both APIs, and isolated nginx checks passed for both. | Build the combined profile and run alternating live turns with two fixture humans. |
 | Room-scoped memory | The incubating POC proves private ingestion and in-memory provenance. | Durable memory, Cognee and a memory-derived proposer remain deferred. |
 
 [Architecture and ownership](architecture.md) · [Codex execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01) · [Pi source, tests and image pins](../.ai/specs/how/pi-room-integration-plan.md)
@@ -116,16 +117,15 @@ the proposed compatibility correction; it supersedes the earlier startup gate.
 
 | Location | Runtime content |
 | --- | --- |
-| Workspace root and organization | Workspace review branch `2b60e34` and organization `main` at `65ceffb` at the December 1 UTC fetch |
-| Contracts `main` | Tip `87c6254`. Released tooling integrated at `7e1555f` and v1.1 source frozen at `f1c8621` |
-| Room gateway `main` | Tip `7cfb6b7`. Released consumer acceptance source `673294e` |
-| Workspace UI `main` | Tip `c2adf6c`. Released consumer acceptance source `29a9400` |
-| Agent gateway `main` | Tip `3defea2`. Owns deterministic Reference Agent mediation and the Codex mediator |
+| Workspace root and organization | Workspace guidance and the organization profile. Organization `main` at `2b9283c` |
+| Contracts `main` | Pi profile at `d721154`. Released tooling integrated at `7e1555f` and v1.1 source frozen at `f1c8621` |
+| Room gateway `main` | Pi broker at `7800d60`. Released Codex consumer acceptance source `673294e` |
+| Workspace UI `main` | Pi composer at `bab6797`. Released Codex consumer acceptance source `29a9400` |
+| Agent gateway `main` | Pi mediator at `6af85f0`, alongside deterministic Reference Agent and Codex mediation |
 | Codex agent `main` | Tip `758b241`. Published runtime compatibility source `423d4e8` |
 | Memory engine `main` | Tip `85812ee`. Owns the incubating in-memory ingestion and provenance proof |
-| Platform | `origin/main` at `60ec83c`. The local checkout matches the published review branch at `0e536dd`, which contains the service-token lifespan fix `22bb139` |
-| `.worktrees/pi-room-*` | Candidate contracts, broker, mediator, workspace UI and platform integration. The Pi plan records verified revisions and image IDs |
-| Pi agent `main` | Tip `ccd86b9`. Owns the independently built SDK worker, lockfile and standalone tests |
+| Platform `main` | Pi overlay and both UI routes at `f89250a`. Published Codex compatibility baseline `60ec83c` |
+| Pi agent `main` | Tip `d370a23`. Owns the independently built SDK worker, lockfile and standalone tests |
 | `.worktrees/task9-worker-runtime-compat` | Preserved exact worker acceptance source `423d4e8` |
 | `.worktrees/task9-platform-runtime-compat` | Preserved published candidate `60ec83c`; actual timed-readiness runner was `f51ec3e` |
 | `.worktrees/task9-broker-release` | Retained integrated branch; Markdown reconciliation preserves runtime bytes |
@@ -133,9 +133,10 @@ the proposed compatibility correction; it supersedes the earlier startup gate.
 | `.worktrees/task9-packaged-profile` | Retained integrated profile/runner branch at `ebc654e` |
 | `.worktrees/task9-contract-release` | Retained integrated release/evidence branch; tag `f1c8621` is unchanged |
 
-All projects remain independently versioned. The earlier four integration commits and later worker/platform compatibility
-candidates are pushed to their owning mains; prepared branches are preserved. Lifecycle/maturity and
-published artifacts are unchanged. Older “unpushed/unmerged” wording is historical.
+All projects remain independently versioned. Use the component `main`
+checkouts for current Pi work and the exact revisions and images in the Pi
+plan for historical fixture reproduction. The retained Task 9 worktrees and
+snapshots support the Codex acceptance procedures below.
 
 ## Preserve exact preflight sources
 
