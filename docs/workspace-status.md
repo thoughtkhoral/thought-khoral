@@ -138,6 +138,21 @@ checkouts for current Pi work and the exact revisions and images in the Pi
 plan for historical fixture reproduction. The retained Task 9 worktrees and
 snapshots support the Codex acceptance procedures below.
 
+## Retained Task 9 release branches
+
+| Repository | Branch | Pinned commit | Worktree |
+| --- | --- | --- | --- |
+| Contracts | `codex/task9-contract-release-20261120` | `7e1555feab8ecb55bf57fa021dc1dc68a7b3f111` | `.worktrees/task9-contract-release` |
+| Room gateway | `codex/task9-broker-release-20261120` | `ad4d02561669ab2237f25be277e467937403cd03` | `.worktrees/task9-broker-release` |
+| Workspace UI | `codex/task9-ui-release-20261120` | `3dc3ec73adf7bdd329fbf60edd317b980c7ed410` | `.worktrees/task9-ui-release` |
+| Platform | `codex/task9-packaged-profile-20261120` | `ebc654e9ab96b72a614a344cee258d428b334dfd` | `.worktrees/task9-packaged-profile` |
+
+Each owning repository maintainer retains its branch and worktree for Task 9
+release and acceptance evidence. Retire the branch after the maintainer confirms
+that the remaining acceptance or release procedures can use durable pinned
+revisions, and that the checkout has no live mounts or other dependencies.
+[Git workflow and repository maintenance](../.ai/specs/how/git-workflow.md#retain-evidence-and-dependencies)
+
 ## Preserve exact preflight sources
 
 The profile requires exact clean component commits. Documentation HEADs can

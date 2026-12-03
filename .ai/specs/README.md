@@ -219,6 +219,7 @@ linked feature worktree, scan its source root explicitly, for example:
 
 ## Current root specifications
 
+- [How: Git workflow and repository maintenance](how/git-workflow.md)
 - [Pi room integration design](how/pi-room-integration.md)
 - [Pi implementation and acceptance plan](how/pi-room-integration-plan.md)
 - [Pi and self-hosted model feasibility scope](how/pi-self-hosted-model-spike.md)

@@ -9,7 +9,7 @@ registry-image release and production acceptance remain open.
 Keycloak fixture users. Both users saw each persisted reply after reload.
 [Pi implementation plan](pi-room-integration-plan.md)
 
-[Current workspace source and evidence map](workspace-state.md)
+[Current workspace source and evidence map](workspace-state.md) · [Git workflow and repository maintenance](git-workflow.md)
 
 The following dated notes record earlier attempts.
 

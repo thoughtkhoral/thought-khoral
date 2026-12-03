@@ -35,6 +35,12 @@ specifications and do not establish independent product intent. Security
 vulnerabilities use the private reporting process in `SECURITY.md`, not public
 issues.
 
+Use the [Git workflow](../how/git-workflow.md) to manage change branches,
+verification, merge closeout, and worktree retention across the workspace and
+its component repositories. The maintainer owns remote branch disposition.
+The checkout owner is responsible for preserving or removing their local
+worktree.
+
 ## Consequences
 
 - Issues provide one public, low-context entry point for project feedback.
