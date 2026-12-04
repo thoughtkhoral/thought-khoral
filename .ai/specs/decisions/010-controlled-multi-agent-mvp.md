@@ -2,7 +2,7 @@
 
 ## Status
 
-MVP scope confirmed by the maintainer on 2026-12-04. The detailed design and versioned contract changes require review before implementation.
+The maintainer confirmed MVP scope and approved the [detailed design and proposed interfaces](../how/controlled-multi-agent-mvp.md) on 2026-12-04. The [implementation plan](../how/controlled-multi-agent-mvp-implementation-plan.md) records the release order and verification gates.
 
 ## Decision
 

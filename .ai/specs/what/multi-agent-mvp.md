@@ -2,7 +2,7 @@
 
 ## Status
 
-MVP requirements under [Decision 010](../decisions/010-controlled-multi-agent-mvp.md). The workspace demonstration and its detailed design remain open.
+MVP requirements under [Decision 010](../decisions/010-controlled-multi-agent-mvp.md). The maintainer approved the [detailed design](../how/controlled-multi-agent-mvp.md) on 2026-12-04. The workspace demonstration remains open.
 
 ## Scope
 

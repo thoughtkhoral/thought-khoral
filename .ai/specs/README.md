@@ -241,6 +241,8 @@ linked feature worktree, scan its source root explicitly, for example:
 - [What: open-source organization documentation](what/open-source-documentation.md)
 - [What: room agent task participation](what/agent-task-participation.md)
 - [What: multi-agent collaboration in one room](what/multi-agent-mvp.md)
+- [How: controlled multi-agent MVP design](how/controlled-multi-agent-mvp.md)
+- [Implementation plan: controlled multi-agent MVP](how/controlled-multi-agent-mvp-implementation-plan.md)
 - [How: agent spec-authoring roadmap](how/spec-authoring-roadmap.md)
 - [Draft How: architecture evolution](how/architecture-evolution.md)
 - [How: ThoughtKhoral MVP foundation implementation plan](how/n2n-mvp-foundation-implementation-plan.md)
