@@ -19,6 +19,8 @@ Let a human start a small, observable unit of agent work from the existing room 
 
 No model provider, tool access, external runtime, A2A/MCP integration, agent-to-agent invocation, task cancellation, retry UI, task history, or automatic decision/context update is included.
 
+These exclusions apply to the original Action Items Agent path. The [multi-agent MVP](multi-agent-mvp.md) adds a separate explicit request path under Decision 010.
+
 ## Acceptance criteria
 
 1. A human can select the Action Items Agent through existing mention UX and send a room-wide invocation.
