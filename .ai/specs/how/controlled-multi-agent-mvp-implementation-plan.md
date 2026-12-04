@@ -111,13 +111,15 @@ repository's controlled multi-agent contract specification.
   The full contracts suite passed from source. All ten focused tests passed
   from the extracted archive, including checks against 32 retained v1
   fixtures.
-- [ ] **1f. Publish the reviewed contract release.** Link the accepted issue
-  and record the exact published source and artifact digests. The released
-  artifact becomes the input for production-facing consumer pins.
+- [x] **1f. Publish the reviewed contract release.** The
+  [`n2n-room-v2.0.0` release](https://github.com/thoughtkhoral/thought-khoral-contracts/releases/tag/n2n-room-v2.0.0)
+  tags the source commit in step 1e. The downloaded archive matched the
+  SHA-256 in step 1e and all ten focused tests passed from that archive.
+  Pin that asset for production-facing consumers.
 
 ## Task 2. Add room gateway support
 
-Start after Task 1 establishes the producer artifact. The design is owned in
+Start with the published artifact from Task 1. The design is owned in
 `thought-khoral-room-gateway/.ai/specs/how/implementation.md`. Extend
 `src/protocol.rs`, `src/ws.rs`, `src/store.rs` and
 `src/agent_service.rs`. Plan an additive `0009` migration after the
