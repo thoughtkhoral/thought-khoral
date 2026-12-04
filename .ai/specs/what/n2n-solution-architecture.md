@@ -88,7 +88,9 @@ arbitrary shell execution, or unmediated side-effecting tools.
 
 The first vertical slice proves ThoughtKhoral governance rather than the entire platform. It includes one local authenticated room, multiple human participants, real-time authorized message delivery, human `/decisions` draft creation, draft-decision cards, human confirmation/edit/dismissal, active-context updates, and an auditable relational event log. The original deterministic `Decision:` facilitator parser was retired by [decision 008](../decisions/008-slash-decisions-and-facilitator-boundary.md); the gateway retains the facilitator port for a later approved memory-derived draft implementation.
 
-Project/topic memory hierarchy, nested conversations, remote third-party A2A/MCP agents, SPIFFE/SPIRE, local model hosting, Wasm isolation, Kafka, service mesh, and production OpenShift topology remain deferred. The approved local A2A foundation uses one deterministic reference agent behind `thought-khoral-agent-gateway`; it is not general bring-your-own-agent admission. The memory engine has an incubating room-scoped ingestion proof; Cognee extraction, durable memory storage, and production deployment remain deferred.
+The [multi-agent MVP](multi-agent-mvp.md) extends that slice to at least two humans and two independently deployed, platform-controlled agents in one room. It demonstrates human-invoked use of another agent's authorized output and explicit platform-mediated agent-to-agent task requests. [Decision 010](../decisions/010-controlled-multi-agent-mvp.md) applies Bring Your Own Agent (BYOA) as an integration principle. General onboarding of user-supplied or externally hosted agents remains deferred.
+
+Project/topic memory hierarchy, nested conversations, remote third-party A2A/MCP agents, SPIFFE/SPIRE, local model hosting, Wasm isolation, Kafka, service mesh, and production OpenShift topology remain deferred. The local A2A foundation supplies the deterministic reference agent. The memory engine has an incubating room-scoped ingestion proof. Cognee extraction, durable memory storage, and production deployment remain deferred.
 
 ## Reliability and security requirements
 

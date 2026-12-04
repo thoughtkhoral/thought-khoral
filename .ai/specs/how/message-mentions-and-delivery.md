@@ -37,6 +37,9 @@ hidden events. A room-wide direct mention of the registered Action Items Agent
 may trigger its governed task under Decision 006; a mentioned-only message,
 alias, or agent-originated message does not.
 
+[Decision 010](../decisions/010-controlled-multi-agent-mvp.md) adds an explicit
+agent-to-agent task request path alongside these delivery rules.
+
 ## Verification
 
 Contract fixtures cover target shape, uniqueness, limit, and delivery values.
