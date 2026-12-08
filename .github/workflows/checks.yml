@@ -1,0 +1,29 @@
+name: Workspace checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Workspace docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install ripgrep
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ripgrep
+      - run: |
+          bash scripts/verify-repository-references.sh
+          bash scripts/verify-thoughtkhoral-identity.sh
+          bash scripts/test-verify-repository-references.sh
+          bash scripts/test-verify-thoughtkhoral-identity.sh
