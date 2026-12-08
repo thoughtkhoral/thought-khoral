@@ -43,7 +43,7 @@ Generated 2026-12-08
   The in-process Action Items Agent and pinned A2A Reference Agent implement
   deterministic tasks. [Workspace status](docs/workspace-status.md#implementation-status)
 - **Controlled room v2.** The room v2 contract is published, and the
-  component review branches passed the two-human local Compose rehearsal.
+  component implementations passed the two-human local Compose rehearsal.
   [Implementation plan](.ai/specs/how/controlled-multi-agent-mvp-implementation-plan.md)
 - **Codex.** Conversation v1.1.0 is published, and the released-defaults
   consumers and opt-in acceptance profile are integrated. The December 1

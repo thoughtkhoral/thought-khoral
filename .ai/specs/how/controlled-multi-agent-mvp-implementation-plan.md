@@ -213,7 +213,17 @@ isolated configuration. Keep the base Compose task checks.
 | Workspace UI | `cb5c703` | Negotiation, admitted skills, ordered transcript, and delegation attribution. |
 | Platform | `595fd84` | [Packaged browser rehearsal](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md) with exact image IDs and observations. |
 
-The UI drawer correction at `9c36a33` followed the rehearsal image and
-passed a separate production build and four-width Chrome verification.
-The browser rehearsal verifies the disposable configuration. Integration
-to component defaults and production deployment are separate steps.
+The December 8 merge smoke test used a rebuilt UI image with the drawer
+correction at `9c36a33` and the recorded broker, database, gateway, and
+worker images. Their build inputs matched the component PRs. Two Keycloak
+users verified ordered replay, brief citation, delegation, targeted-message
+privacy, retry deduplication, and v1 fallback. The conversation and composer
+were reachable with the drawer open or closed at 1280, 768, 390, and 320 px.
+The test used the disposable configuration.
+
+| Component | Merge to `main` |
+| --- | --- |
+| Room gateway | [`1f1ab35`](https://github.com/thoughtkhoral/thought-khoral-room-gateway/pull/3) |
+| Agent gateway | [`96cad56`](https://github.com/thoughtkhoral/thought-khoral-agent-gateway/pull/3) |
+| Workspace UI | [`e31688f`](https://github.com/thoughtkhoral/thought-khoral-workspace-ui/pull/3) |
+| Platform | [`3170b90`](https://github.com/thoughtkhoral/thought-khoral-platform/pull/4) |

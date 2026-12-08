@@ -8,7 +8,7 @@ particular build.
 
 The published [room v2 release](https://github.com/thoughtkhoral/thought-khoral-contracts/releases/tag/n2n-room-v2.0.0)
 adds `n2n.room.v2` and `agent-delegation.v1`. The room gateway and agent
-gateway pin that artifact on the room v2 review branches. The workspace
+gateway pin that artifact for room v2. The workspace
 negotiates v2 with v1 fallback. An unversioned client retained v1 replay,
 mentions, decisions, and agent tasks during the December 8 packaged
 rehearsal. [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)

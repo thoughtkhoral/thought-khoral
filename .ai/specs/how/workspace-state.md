@@ -2,10 +2,10 @@
 
 **Controlled room v2.** The published `n2n-room-v2.0.0` contract is on
 contracts `main`. The room gateway, agent gateway, UI, and platform
-implementations are on their `specs/controlled-multi-agent-mvp` review
-branches. Two Keycloak users passed the December 8 packaged browser rehearsal,
-and the disposable stack was stopped. The UI drawer fix at `9c36a33` was
-verified separately at four widths and postdates the rehearsal image.
+implementations are on their respective `main` branches. The December 8
+packaged merge smoke test used two Keycloak users and included the UI drawer
+fix at `9c36a33`. The conversation and composer stayed accessible with the
+drawer open or closed at 1280, 768, 390, and 320 px.
 [Coordinated plan](controlled-multi-agent-mvp-implementation-plan.md) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
 **Codex Task 9.** The provider-isolated v3 browser retry passed four checks

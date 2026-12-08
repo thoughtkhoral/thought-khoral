@@ -1,9 +1,10 @@
 # Current ThoughtKhoral workspace
 
 **Controlled room v2.** The released contract and the gateway, worker, UI
-and platform review branches passed the December 8 two-human local browser
-rehearsal. The evidence records the fixture image IDs. The later participant
-drawer fix was verified separately in Chrome at four widths.
+and platform implementations are on their respective `main` branches. The
+December 8 packaged merge smoke test passed with two users and confirmed the
+conversation and composer remained accessible at four viewport widths with
+the participant drawer open or closed.
 [Implementation plan](../.ai/specs/how/controlled-multi-agent-mvp-implementation-plan.md) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
 **Codex Task 9.** The provider-isolated v3 browser retry passed four checks

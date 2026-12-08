@@ -40,7 +40,7 @@ the reference agent for local integration. The memory engine remains
 separately task-gated and Compose-only; neither incubating integration grants
 remote-agent or production authority.
 
-The controlled room v2 review branches add a released room v2 consumer
+The controlled multi-agent components add a released room v2 consumer
 path alongside v1. The room gateway owns admissions and task persistence,
 the agent gateway owns Brief and Reference mediation, the workspace UI
 projects the versioned transcript, and the platform packages the isolated
