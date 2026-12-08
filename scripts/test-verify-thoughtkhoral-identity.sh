@@ -481,6 +481,18 @@ if ! declared_output=$(bash "$validator" "$fixture_root" 2>&1); then
   review_failures=$((review_failures + 1))
 fi
 
+room_v2_fixture="thought-khoral-room-gateway/contracts/$legacy_id.room.v2/fixtures/room-v2/valid/invocation.json"
+mkdir -p "$(dirname "$fixture_root/$room_v2_fixture")"
+printf '  "contractVersion": "%s.room.v2",\n' "$legacy_id" >"$fixture_root/$room_v2_fixture"
+if ! room_v2_output=$(bash "$validator" "$fixture_root" 2>&1); then
+  printf 'FAIL: the released room v2 wire field was rejected\n%s\n' "$room_v2_output" >&2
+  review_failures=$((review_failures + 1))
+fi
+assert_rejected_content 'a legacy product beside the room v2 wire field' \
+  "$room_v2_fixture" "  \"product\": \"$legacy_id\", \"contractVersion\": \"$legacy_id.room.v2\","
+assert_rejected_content 'a room v2 wire field outside contract fixtures' \
+  'thought-khoral-room-gateway/config/invocation.json' "  \"contractVersion\": \"$legacy_id.room.v2\","
+
 if (( review_failures > 0 )); then
   exit 1
 fi

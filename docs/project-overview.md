@@ -17,6 +17,12 @@ Two deterministic agent paths demonstrate bounded participation:
 - Mentioning `@action-items` in a room-wide message starts the in-process Action Items Agent. It extracts only explicitly formatted items.
 - A human can explicitly invoke either `summarize-context` or `extract-action-items` on one pinned local A2A reference agent. The room shows persisted progress and a source-cited result. The agent receives only context authorized for both the requester and agent.
 
+The opt-in room v2 profile adds a separately deployed Brief Agent and
+allows the Reference Agent to cite its earlier room-wide brief. A human can
+request that summary directly or ask the Brief Agent for a governed one-hop
+delegation. Two Keycloak users verified both paths and replay in a packaged
+local fixture. [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
+
 These agents do not run a model, use arbitrary tools, or gain authority to change decisions. The incubating memory engine separately proves private ingestion and room-scoped, in-memory provenance. It does not yet create memory-derived drafts or provide durable collective-memory storage. See the [usage examples](usage-examples.md), [architecture guide](architecture.md), and [roadmap](roadmap.md) for the boundaries of each capability.
 
 An additional, independent Codex conversation POC lets a human explicitly

@@ -1,10 +1,17 @@
 # ThoughtKhoral compatibility matrix
 
-This matrix records the released interface boundaries and local Pi candidate. The
+This matrix records the released interface boundaries and local integration evidence. The
 [contracts repository](https://github.com/thoughtkhoral/thought-khoral-contracts)
 owns the normative room schemas and the separate Codex conversation profile.
 Component releases and their contract locks remain the authority for a
 particular build.
+
+The published [room v2 release](https://github.com/thoughtkhoral/thought-khoral-contracts/releases/tag/n2n-room-v2.0.0)
+adds `n2n.room.v2` and `agent-delegation.v1`. The room gateway and agent
+gateway pin that artifact for room v2. The workspace
+negotiates v2 with v1 fallback. An unversioned client retained v1 replay,
+mentions, decisions, and agent tasks during the December 8 packaged
+rehearsal. [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
 The Pi candidate uses `thought-khoral.room-text-turn.v1` and the separate
 `/api/room-text-turns/v1` browser and `/internal/room-text-turns/v1` workload
@@ -24,7 +31,7 @@ same-room dual-model demo. [Workspace demo checkpoint](../.ai/specs/how/workspac
 Local released-v1.1 consumer branches were verified on 2026-11-20 and are
 recorded in the [packaged-profile preparation report](task9-packaged-profile-preparation-2026-11-20.md).
 They were integrated and pushed to canonical mains on 2026-11-23. The table
-describes source compatibility; assembled-stack interoperability remains open.
+describes Codex source compatibility. Live Codex interoperability remains open.
 
 | Component | Contract relationship | Local integration boundary |
 | --- | --- | --- |

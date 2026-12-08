@@ -26,23 +26,25 @@ versioned repositories.
   verified room access, delivery rules, and session defaults with two fixture
   humans. Live Codex turns remain open.
   [Synthetic UI tests](.ai/specs/how/codex-room-conversations-implementation-plan.md#task-7-execution-evidence--2026-10-06) · [Browser record](docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
-- **Multiple agents in one room.** Rehearse the Action Items Agent with either
-  the Reference Agent or Pi. Two people can take turns asking for a formatted
-  action item and a summary, then compare the results in the shared transcript.
-  The Reference Agent needs the base dispatcher, and both pairings still need
-  a joint rehearsal. Alternating live Pi and Codex turns needs a combined
-  profile and verification in one room.
-  [Multi-agent walkthroughs and readiness](docs/usage-examples.md#multi-human-demo-paths)
+- **Two humans working with the Brief and Reference Agents.** Alice publishes
+  a brief. Bob requests a summary by event ID and follows the citation back to
+  the brief. Alice then asks the Brief Agent to delegate a second summary to
+  the Reference Agent. The December 8 packaged rehearsal verified attribution,
+  privacy, retry deduplication, and ordered replay in both browsers.
+  [Room v2 walkthrough](docs/usage-examples.md#room-v2-briefs-and-delegation) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
 ## Current implementation status
 
-Generated 2026-12-03
+Generated 2026-12-08
 
 - **Governed room.** The local MVP implements authenticated real-time chat and
   replay, participant mentions, targeted delivery, and human-controlled
   decision creation, editing, confirmation, dismissal, and audited deletion.
   The in-process Action Items Agent and pinned A2A Reference Agent implement
   deterministic tasks. [Workspace status](docs/workspace-status.md#implementation-status)
+- **Controlled room v2.** The room v2 contract is published, and the
+  component implementations passed the two-human local Compose rehearsal.
+  [Implementation plan](.ai/specs/how/controlled-multi-agent-mvp-implementation-plan.md)
 - **Codex.** Conversation v1.1.0 is published, and the released-defaults
   consumers and opt-in acceptance profile are integrated. The December 1
   provider-isolated browser retry passed. Live turns, aggregate Task 9
