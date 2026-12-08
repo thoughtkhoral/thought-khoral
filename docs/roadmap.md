@@ -1,6 +1,6 @@
 # ThoughtKhoral capability roadmap
 
-This status view reflects the December 1, 2026 UTC verification. The
+This status view includes the December 8, 2026 room v2 rehearsal and earlier capability checkpoints. The
 [root specifications](../.ai/specs/README.md) and accepted decisions govern
 scope; the [repository map](repository-map.md) identifies each component owner.
 
@@ -10,6 +10,7 @@ scope; the [repository map](repository-map.md) identifies each component owner.
 | Local agent tasks | In-process Action Items Agent and one deterministic A2A reference agent with two skills are implemented. | Keep task context, citations, credentials, and egress within the approved local boundary. |
 | Codex room conversations | Conversation v1.1, released consumers and compatibility sources `423d4e8`/`60ec83c` are published. The provider-isolated v3 retry passed four browser checks with two fixture humans, zero Codex turns and verified base recovery. | Execute the live-turn matrix in a reviewed window. Aggregate Task 9, registry-image release and production acceptance remain open. [Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01) |
 | Pi agent and self-hosted model testing | Two Keycloak users completed two live turns against a self-hosted model in a disposable packaged workspace and replayed both shared replies. | Rehearse Pi together with Action Items. [Implementation plan](../.ai/specs/how/pi-room-integration-plan.md) |
+| Controlled room v2 | Two users verified direct citation, one-hop delegation, denial of a targeted source, and ordered replay in the isolated Compose profile. | Review the component branches in dependency order. [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md) |
 | Multi-human and multi-agent demo | Pi passed the two-human live browser fixture. The Action Items and Reference Agent paths are implemented. | Rehearse Pi and Action Items together. The deterministic pair needs the base dispatcher restored. Pi and Codex together need a combined profile and joint rehearsal. [Demo walkthrough](usage-examples.md#multi-human-demo-paths) |
 | Room-scoped memory | Incubating in-memory graph/provenance and private mediated-ingestion proof are implemented; Codex does not use this proof. | Keep durable storage, Cognee, and any facilitator activation separately designed and approved. |
 | External agents and MCP | Remote admission and MCP transport are deferred. | Approve admission, isolation, trust, and contract specifications before implementation. |

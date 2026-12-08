@@ -2,7 +2,7 @@
 
 ## Status
 
-MVP requirements under [Decision 010](../decisions/010-controlled-multi-agent-mvp.md). The maintainer approved the [detailed design](../how/controlled-multi-agent-mvp.md) on 2026-12-04. The workspace demonstration remains open.
+MVP requirements under [Decision 010](../decisions/010-controlled-multi-agent-mvp.md). The maintainer approved the [detailed design](../how/controlled-multi-agent-mvp.md) on 2026-12-04. The packaged two-human rehearsal passed on 2026-12-08 on the component review branches. It covered direct brief citation, one-hop delegation, retry deduplication, a denied targeted source, and retained room v1 operations. [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
 ## Scope
 

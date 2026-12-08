@@ -14,11 +14,27 @@ message and the agent results.
 
 | Demo | What to rehearse | Readiness |
 | --- | --- | --- |
+| Two humans, Brief and Reference Agents | Publish a room-wide brief, request a cited summary, then delegate a second summary through the Brief Agent. | The December 8 opt-in room v2 rehearsal passed with two Keycloak users. [Results](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md) |
 | Two humans, Action Items and Reference Agent | Alice sends the formatted `@action-items` message. Bob starts `summarize-context` through the Reference Agent controls. Both inspect the task results and citations. | The two paths are implemented. On December 1 UTC, the Reference Agent was healthy and its dispatcher was stopped. Restore the base dispatcher before rehearsal. |
 | Two humans, Pi and Action Items | Alice selects Pi and requests a summary. Bob adds one fact and asks `@pi-agent` to revise it. Alice then posts a formatted `@action-items` item. Both see the persisted Pi replies and the Action Items result. | The packaged Pi browser check passed with Keycloak and a live self-hosted model. Rehearse this combined sequence. |
 | Two humans, Pi and Codex | Alternate explicitly addressed turns to each model agent and confirm that both humans see each reply in the shared transcript. | Open. Verify a combined profile that serves both same-origin APIs, both agents' admissions, and live turns from the same fixture room. |
 
 [Workspace demo checkpoint](../.ai/specs/how/workspace-state.md#demo-readiness) · [Pi Task 4](../.ai/specs/how/pi-room-integration-plan.md#task-4--live-fixture-acceptance) · [Codex live matrix](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md#task-4-separately-reviewed-live-window-and-acceptance)
+
+## Room v2 briefs and delegation
+
+Start the [opt-in Compose profile](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/README.md#room-v2-rehearsal) and enter the printed fixture room
+in two Keycloak browser sessions.
+
+1. Alice selects the Brief Agent and `publish-brief`. Both humans can read
+   the published brief. Its result card shows the brief event ID.
+2. Bob selects the Reference Agent and `summarize-context`. He enters only
+   the brief event ID. The result cites the brief and the citation focuses it.
+3. Alice selects the Brief Agent and `request-summary` with the same ID.
+   Both people see the linked Reference Agent child and its attributed result
+   before and after reloading.
+
+[Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
 ## Example 1: Record a decision after discussion
 

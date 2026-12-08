@@ -1,5 +1,13 @@
 # Current workspace state
 
+**Controlled room v2.** The published `n2n-room-v2.0.0` contract is on
+contracts `main`. The room gateway, agent gateway, UI, and platform
+implementations are on their `specs/controlled-multi-agent-mvp` review
+branches. Two Keycloak users passed the December 8 packaged browser rehearsal,
+and the disposable stack was stopped. The UI drawer fix at `9c36a33` was
+verified separately at four widths and postdates the rehearsal image.
+[Coordinated plan](controlled-multi-agent-mvp-implementation-plan.md) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
+
 **Codex Task 9.** The provider-isolated v3 browser retry passed four checks
 with two fixture humans and verified base recovery. The live-turn matrix,
 registry-image release and production acceptance remain open.
@@ -31,6 +39,10 @@ The published Codex compatibility baseline remains `60ec83c`.
 
 ## Demo readiness
 
+The [room v2 profile](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/README.md#room-v2-rehearsal) can reproduce the verified Brief Agent and
+Reference Agent demo. The shared live Pi and Codex scenario still needs its
+own combined profile and verification.
+
 The local inventory on December 1, 2026 UTC showed the workspace UI, room
 gateway, Keycloak, PostgreSQL, memory engine, agent egress owner, and Reference
 Agent healthy. The shared agent gateway dispatcher and the opt-in Codex
@@ -45,7 +57,7 @@ services were stopped. The Pi profile was inactive.
 - Platform `main` routes both same-origin agent APIs. A dual-model demo still
   needs a combined profile and a workspace image built from that configuration.
   Verify both admissions and alternate explicit human-directed turns in one
-  room. Codex live turns and the cross-agent rehearsal remain open.
+  room. Codex live turns and the combined Pi/Codex rehearsal remain open.
 
 [Usage and demo guide](../../../docs/usage-examples.md) · [Codex live matrix](task9-acceptance-resumption-2026-11-30.md#task-4-separately-reviewed-live-window-and-acceptance)
 

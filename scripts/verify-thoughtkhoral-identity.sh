@@ -736,6 +736,89 @@ is_contract_test_line() {
   return 1
 }
 
+is_room_v2_compatibility_line() {
+  local path=$1 content=$2
+  case "$path" in
+    .ai/specs/how/controlled-multi-agent-mvp*.md | .ai/specs/how/workspace-state.md | \
+      docs/compatibility-matrix.md | thought-khoral-platform/docs/room-v2-rehearsal-2026-12-08.md | \
+      thought-khoral-contracts/.ai/specs/how/controlled-multi-agent.md | thought-khoral-contracts/protocol.md | \
+      thought-khoral-room-gateway/.ai/specs/how/implementation.md | \
+      thought-khoral-agent-gateway/.ai/specs/how/a2a-agent-gateway-foundation.md | \
+      thought-khoral-agent-gateway/contracts/README.md | thought-khoral-workspace-ui/.ai/specs/how/implementation.md)
+      allows_context "$content" \
+        '*`__legacy__.room.v[12]`*' \
+        '*contractVersion: "__legacy__.room.v2"*' '*contractVersion: __legacy__.room.v2`*' \
+        '*`contracts/__legacy__.room.v2/`*' '*`__legacy__.room.v2/`*' \
+        '*`__legacy__-room-v2.0.0`*' \
+        '*https://github.com/thoughtkhoral/thought-khoral-contracts/releases/tag/__legacy__-room-v2.0.0)*'
+      return
+      ;;
+    thought-khoral-contracts/schemas/room-v2/*.schema.json | \
+      thought-khoral-contracts/schemas/agent-delegation-v1/delegation.schema.json | \
+      thought-khoral-room-gateway/contracts/"$legacy_id".room.v2/schemas/room-v2/*.schema.json | \
+      thought-khoral-agent-gateway/contracts/"$legacy_id".room.v2/schemas/room-v2/*.schema.json | \
+      thought-khoral-room-gateway/contracts/"$legacy_id".room.v2/schemas/agent-delegation-v1/delegation.schema.json | \
+      thought-khoral-agent-gateway/contracts/"$legacy_id".room.v2/schemas/agent-delegation-v1/delegation.schema.json | \
+      thought-khoral-contracts/test/multi-agent-mvp.test.mjs)
+      allows_context "$content" \
+        '*https://__legacy__.redhat.com/schemas/__legacy__.room.v[12]/*.schema.json"*' \
+        '*https://__legacy__.redhat.com/schemas/__legacy__.room.v[12]/*.schema.json#*"*' \
+        '*https://__legacy__.redhat.com/schemas/agent-delegation.v1/delegation.schema.json"*' \
+        '*"const": "__legacy__.room.v2"*' '*contractVersion: "__legacy__.room.v1"*'
+      return
+      ;;
+    thought-khoral-contracts/fixtures/room-v2/*/*.json | \
+      thought-khoral-room-gateway/contracts/"$legacy_id".room.v2/fixtures/room-v2/*/*.json)
+      allows_context "$content" '*"contractVersion": "__legacy__.room.v[12]",'
+      return
+      ;;
+    thought-khoral-room-gateway/contracts/"$legacy_id".room.v2/lock.json | \
+      thought-khoral-agent-gateway/contracts/"$legacy_id".room.v2/lock.json)
+      allows_context "$content" \
+        '*"tag": "__legacy__-room-v2.0.0"*' \
+        '*"contract": "__legacy__.room.v2"*' \
+        '*https://github.com/thoughtkhoral/thought-khoral-contracts/releases/download/__legacy__-room-v2.0.0/*'
+      return
+      ;;
+    thought-khoral-room-gateway/src/protocol.rs | thought-khoral-room-gateway/src/room_skill_completion.rs | \
+      thought-khoral-room-gateway/tests/agent_service_test.rs | \
+      thought-khoral-room-gateway/tests/replay_test.rs | \
+      thought-khoral-room-gateway/tests/room_skill_dispatch_test.rs | \
+      thought-khoral-room-gateway/tests/room_skill_invocation_test.rs | \
+      thought-khoral-room-gateway/tests/room_v2_pin_test.rs | \
+      thought-khoral-agent-gateway/src/room_client/room_skills.rs | \
+      thought-khoral-agent-gateway/src/room_client/room_skills_tests.rs)
+      allows_context "$content" \
+        '*"__legacy__.room.v[12]"*' '*"__legacy__-room-v2.0.0"*' \
+        '*"contracts/__legacy__.room.v2"*' '*"../*contracts/__legacy__.room.v[12]/*"*' \
+        '*expect("the pinned __legacy__.room.v2 * schema must compile")'
+      return
+      ;;
+    thought-khoral-workspace-ui/src/api.tsx | \
+      thought-khoral-workspace-ui/src/features/room/AgentTaskComposer.test.tsx | \
+      thought-khoral-workspace-ui/src/features/room/ChatStream.test.tsx | \
+      thought-khoral-workspace-ui/src/features/room/RoomPagePi.test.tsx | \
+      thought-khoral-workspace-ui/src/features/room/useRoomSocket.test.tsx | \
+      thought-khoral-platform/scripts/test-bootstrap.mjs)
+      allows_context "$content" "*'__legacy__.room.v[12]'*"
+      return
+      ;;
+    thought-khoral-platform/compose.yaml)
+      allows_context "$content" '    name: ${THOUGHT_KHORAL_POSTGRES_VOLUME:-__legacy___postgres-data}'
+      return
+      ;;
+    thought-khoral-platform/scripts/pi-fixture-diagnostics.py)
+      allows_context "$content" '*"-U", "__legacy__",' '*"-d", "__legacy__", "-v", "ON_ERROR_STOP=1", "-c", LEDGER_SQL)'
+      return
+      ;;
+    thought-khoral-platform/scripts/smoke-pi-room.py)
+      allows_context "$content" '*jwt(key, BROWSER_AUDIENCE, actor, lifespan=600, __legacy___role="human",'
+      return
+      ;;
+  esac
+  return 1
+}
+
 is_allowed_match() {
   local path=$1
   local content=$2
@@ -753,7 +836,8 @@ is_allowed_match() {
     is_contract_test_line 'thought-khoral-contracts/test/validate-fixtures.mjs' "$content" && return 0
   fi
 
-  is_historical_map_line "$path" "$content" || \
+  is_room_v2_compatibility_line "$path" "$content" || \
+    is_historical_map_line "$path" "$content" || \
     is_documented_compatibility_line "$path" "$content" || \
     is_contract_artifact_line "$path" "$content" || \
     is_contract_test_line "$path" "$content" || \

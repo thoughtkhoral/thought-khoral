@@ -40,6 +40,12 @@ the reference agent for local integration. The memory engine remains
 separately task-gated and Compose-only; neither incubating integration grants
 remote-agent or production authority.
 
+The controlled room v2 review branches add a released room v2 consumer
+path alongside v1. The room gateway owns admissions and task persistence,
+the agent gateway owns Brief and Reference mediation, the workspace UI
+projects the versioned transcript, and the platform packages the isolated
+profile. [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
+
 The independently versioned Codex agent establishes an agent implementation
 boundary for future bring-your-own-agent support. Its foundation includes
 specification-driven documentation and Apache 2.0 licensing. The provider-free worker and reviewed contracts, broker, mediator, UI, and

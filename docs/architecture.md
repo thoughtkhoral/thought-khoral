@@ -24,6 +24,13 @@ The **memory engine** currently receives committed events through private mediat
 
 ## How a controlled agent task moves through the system
 
+The following describes the retained deterministic A2A path. The
+[controlled room v2 design](../.ai/specs/how/controlled-multi-agent-mvp.md)
+adds the Brief Agent and an opt-in Reference Agent summary path. The room
+gateway decides admission, constructs the task packet and allocates any
+one-hop child. The agent gateway uses task-bound receipts to recover
+interrupted work. [Packaged rehearsal](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
+
 1. A human enters a room and requests one of the reference agent's two allowed skills.
 2. The room gateway authenticates the request, creates a durable task, and assembles an expiring context packet from history visible to both the requester and the agent.
 3. The agent gateway invokes the pinned A2A agent and receives status and a result.
