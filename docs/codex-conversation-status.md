@@ -1,11 +1,30 @@
 # Codex room conversations: cross-project status
 
-**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
-with two fixture humans and verified base recovery. The live-turn matrix,
-registry-image release and production acceptance remain open.
-[Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
+## Task 9 live baseline and continuation — 2026-12-09
 
-The following dated notes record earlier attempts.
+The supervised isolated fixture passed the first live Codex turn and the
+worker restart. Worker `521d0aa` returned both exact public fixture codes,
+and the broker committed and acknowledged the reply. The targeted canary
+stayed out of the turn context and reply.
+
+The continuation reused the baseline's native thread and bound a distinct
+turn, then failed with `context_mismatch` before publishing a reply. A
+provider-free restart and resume capture with the packaged Codex CLI showed
+a `thread/tokenUsage/updated` notification for the completed baseline turn
+before the continuation's `turn/start` response. Replaying that notification
+against the unchanged worker reproduced `context_mismatch` after the new
+turn was bound. The control continuation completed. The live run did not
+retain the raw notification stream.
+
+The supervisor verified base service recovery and browser reconnection and
+removed the provider network. The continuation and fresh-conversation
+checks, registry image release, and production acceptance remain open.
+
+## Earlier Task 9 checkpoints
+
+The provider-isolated v3 browser retry passed four checks with two fixture
+humans and verified base recovery.
+[Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
 The November 30 readiness check verified both fixture humans' browser access.
 The prepared packet retained the reviewed images and used a verified kernel
