@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 import http.client
 from http.cookies import SimpleCookie
 import json
+import re
 import secrets
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
@@ -104,10 +105,11 @@ class CatalogProbe:
                 'fixture token missing or malformed')
         return token
 
-    def read(self, actor, timeout):
+    def read(self, actor, timeout, *, room=FIXTURE_ROOM):
         require(actor in FIXTURE_ACTORS, 'unexpected fixture actor')
+        require(re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', room), 'invalid fixture room')
         token = self._token(actor, timeout)
-        prefix = f'/api/agent-conversations/v1/rooms/{FIXTURE_ROOM}/agents/{CODEX_AGENT}'
+        prefix = f'/api/agent-conversations/v1/rooms/{room}/agents/{CODEX_AGENT}'
         results = []
         for endpoint in ('models', 'defaults'):
             status, headers, body = _request(self.ui, f'{prefix}/{endpoint}', timeout,

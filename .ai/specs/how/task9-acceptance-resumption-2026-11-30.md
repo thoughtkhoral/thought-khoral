@@ -359,6 +359,50 @@ reconnect the provider-isolated namespace in place. Recreate the exact owner and
 dependent services using the existing default-deny proxy/kernel policy. Check
 for pending recovery immediately before enabling provider connectivity.
 
+Use the separate `scripts.task9_browser.live` supervisor with an owner-only
+`task9-live-packet-v1` packet and scope `provider-live-fixture`. Retain the
+reviewed images, sources, firewall digests, dependency graph, volume names,
+private environment and recovery render. Bind `runtimeBindings.initial` and
+`baseContainerIds` to the current seven base containers. Set
+`liveRunnerSource` to the clean runner checkout and fingerprint the separate
+`liveOperatorPacket`. That runner packet names the current dedicated room, the
+two reviewed `fixtureActorIds`, the approved worker and database containers,
+and `live-runner.private.json` in the empty run directory. The live provider
+bridge has a fresh exact name, subnet, and gateway. Only the namespace owner
+attaches to it. Its IPv4 default route must use that bridge, while the Codex
+internal bridge remains internal.
+
+Run preflight from the pinned workspace checkout with the packet SHA-256.
+Add `--activate` only for the approved window. The supervisor checks startup,
+publishes `ready-for-browser.marker`, and reserves time for recovery within
+the fixed deadline.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m scripts.task9_browser.live "$LIVE_PACKET" --sha256 "$LIVE_PACKET_SHA"
+```
+
+After readiness, refresh both fixture tokens and start the interactive runner.
+When the runner asks for the worker restart, use the supervisor handoff.
+Wait for `restart-worker.receipt.json` before continuing in the runner.
+Signal `runner-finished` only after the runner exits, then follow the
+`browser-recovery-request.json` handoff and verify a fixture browser can
+authenticate and reconnect after the base stack returns. Both commands use
+the same packet and SHA-256 as the supervisor.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m scripts.task9_browser.live restart-worker "$LIVE_PACKET" --sha256 "$LIVE_PACKET_SHA"
+PYTHONDONTWRITEBYTECODE=1 python3 -m scripts.task9_browser.live runner-finished "$LIVE_PACKET" --sha256 "$LIVE_PACKET_SHA"
+```
+
+The supervisor accepts only the runner's expected ordered fixture submissions.
+At completion it reconciles the runner receipt to the database, stops the
+opt-in services, recreates the reviewed base configuration, and retires the
+owned provider bridge. Completed receipts remain available for review.
+The watchdog can stop owned opt-ins even if the supervisor process is lost.
+Recover the base and verify it separately if the supervisor is killed before
+it can perform recovery. The runner receipt still requires the manual
+browser, native-session and policy evidence listed below.
+
 - [ ] Review the fresh exact operator packet and activation/provider/tool scope.
   Use the configured admitted model and six efforts; a second model requires
   admitted accessible capability or explicitly remains missing coverage.

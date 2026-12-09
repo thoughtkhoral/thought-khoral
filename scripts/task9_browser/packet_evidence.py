@@ -26,7 +26,7 @@ COMMIT;"""
 # Copy the database and its journals together from a read-only mount. The
 # database opens only inside disposable tmpfs. Missing/unclassified state fails.
 WORKER_CHECK = '''
-import json, pathlib, shutil, sqlite3, tempfile
+import json, pathlib, shutil, sqlite3, sys, tempfile
 root = pathlib.Path('/source/receipts')
 files = list(root.iterdir())
 allowed = {'worker.sqlite', 'worker.sqlite-wal', 'worker.sqlite-shm', 'worker.sqlite-journal', 'worker.owner'}
@@ -40,7 +40,16 @@ with tempfile.TemporaryDirectory(dir='/tmp') as tmp:
     for p in files:
         shutil.copyfile(p, dest/p.name)
     conn = sqlite3.connect((dest/'worker.sqlite').as_uri()+'?mode=ro',uri=True)
-    counts = {t: conn.execute('SELECT count(*) FROM '+t).fetchone()[0] for t in ('conversations','receipts')}
+    if len(sys.argv) == 1:
+        counts = {t: conn.execute('SELECT count(*) FROM '+t).fetchone()[0] for t in ('conversations','receipts')}
+    else:
+        room, = sys.argv[1:]
+        counts = {
+            'pendingReceipts': conn.execute("SELECT count(*) FROM receipts WHERE phase IN ('reserved','running')").fetchone()[0],
+            'pendingConversations': conn.execute("SELECT count(*) FROM conversations WHERE state IN ('reserved','running','pending_ack')").fetchone()[0],
+            'foreignReceipts': conn.execute('SELECT count(*) FROM receipts WHERE room_id <> ?', (room,)).fetchone()[0],
+            'foreignConversations': conn.execute('SELECT count(*) FROM conversations WHERE room_id <> ?', (room,)).fetchone()[0],
+        }
     conn.close()
 after = {p.name: (p.stat().st_size,p.stat().st_mtime_ns) for p in root.iterdir()}
 if before != after or any(counts.values()):
@@ -211,30 +220,36 @@ class PacketEvidence(BrowserEvidence):
         after = time.time()
         require(after - before < 2 and after - 2 <= engine <= before + 1, 'engine clock agreement unverified')
 
-    def check_worker_and_mediator_quiescence(self, commands, *, shutdown):
+    def check_worker_and_mediator_quiescence(self, commands, *, shutdown, retained_room=None):
         mount = f'type=volume,source={self.state_volume},destination=/source,readonly'
-        for user, script, expected in (
-            ('10003:10003', WORKER_CHECK, {'conversations':0, 'receipts':0}),
-            ('10001:10001', MEDIATOR_CHECK, {'pendingRecovery':0}),
+        worker_scope = [retained_room] if retained_room is not None else []
+        worker_expected = ({'pendingReceipts':0, 'pendingConversations':0, 'foreignReceipts':0, 'foreignConversations':0}
+                           if worker_scope else {'conversations':0, 'receipts':0})
+        for user, script, arguments, expected in (
+            ('10003:10003', WORKER_CHECK, worker_scope, worker_expected),
+            ('10001:10001', MEDIATOR_CHECK, [], {'pendingRecovery':0}),
         ):
             result = self._isolated_probe(commands, [f'--user={user}', '--mount', mount, '--tmpfs=/tmp:rw',
-                     '--entrypoint=python3', self.probe_image, '-c', script], shutdown=shutdown)
+                     '--entrypoint=python3', self.probe_image, '-c', script, *arguments], shutdown=shutdown)
             require(json.loads(result) == expected, 'worker or mediator recovery state is not quiescent')
 
-    def read_catalog_and_defaults(self, actor, commands):
+    def read_catalog_and_defaults(self, actor, commands, room=None):
         require(actor in FIXTURE_ACTORS, 'invalid fixture actor')
         # Keep credentials out of argv and bound the whole sequence even if a
         # local HTTP peer drip-feeds individual socket reads.
-        results = commands.run([sys.executable, '-m', 'scripts.task9_browser.packet_evidence', actor],
+        args = [sys.executable, '-m', 'scripts.task9_browser.packet_evidence', actor]
+        if room is not None:
+            args.append(room)
+        results = commands.run(args,
                                data=json.dumps(self.fixture_passwords).encode(), timeout=12)
         return json.loads(results.stdout)
 
 
-def _catalog_main(actor):
+def _catalog_main(actor, room=FIXTURE_ROOM):
     passwords = json.loads(sys.stdin.buffer.read(65536))
     probe = CatalogProbe('http://localhost:8081', 'http://localhost:8082', passwords)
-    print(json.dumps(probe.read(actor, lambda: 3)))
+    print(json.dumps(probe.read(actor, lambda: 3, room=room)))
 
 
 if __name__ == '__main__':
-    _catalog_main(sys.argv[1])
+    _catalog_main(*sys.argv[1:])
