@@ -87,6 +87,7 @@ class LiveEvidence(PacketEvidence):
         self.operator_path = operator_path
         self.runner_source = runner_source
         self.room = operator['roomId']
+        self.recovery_room = self.room
         self.policy = json.loads(self.active_snapshot.reviewed['services'][BROKER]['environment']['THOUGHT_KHORAL_CODEX_POLICY_JSON'])
         self.cases = TURN_CASES if operator.get('alternateSettings') is None else (*TURN_CASES[:2], ALTERNATE, TURN_CASES[-1])
         self.expected = [(sha256(('@codex-agent ' + text).encode()).hexdigest(), mode)

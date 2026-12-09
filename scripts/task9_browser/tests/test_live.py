@@ -11,6 +11,7 @@ from scripts.task9_browser.lifecycle import Deadline, Phase, supervise
 from scripts.task9_browser.lease import LEASE_ENV, lease_entrypoint
 from scripts.task9_browser.live import LiveAdapter, LiveWindow, validate_live_authority, validate_live_tasks
 from scripts.task9_browser.packet import validate_authority
+from scripts.task9_browser.packet_evidence import BrowserEvidence
 from scripts.task9_browser.routes import validate_routes
 from scripts.task9_browser.tests.test_window import EngineFixture
 from scripts.task9_browser.window import OPT_IN, OWNER, PROTECTED, PROXY, WORKER
@@ -22,6 +23,13 @@ TASK = '43333333-3333-4333-8333-333333333333'
 
 
 class LiveTests(unittest.TestCase):
+    def test_recovery_handoff_carries_the_live_fixture_room(self):
+        with tempfile.TemporaryDirectory() as folder:
+            evidence = BrowserEvidence(Path(folder))
+            evidence.recovery_room = ROOM
+            request = evidence.request_recovery('fixture', datetime(2030, 1, 1, tzinfo=timezone.utc))
+            self.assertEqual(request['room'], ROOM)
+
     def test_live_authority_is_distinct_and_cannot_approve_tool_probes(self):
         packet = dict(kind='task9-live-packet-v1', scope='provider-live-fixture',
                       activationApproved=True, providerCallsApproved=True, toolProbesApproved=False)

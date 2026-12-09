@@ -95,6 +95,8 @@ def validate_browser_report(report, run_id):
 
 
 class BrowserEvidence:
+    recovery_room = FIXTURE_ROOM
+
     def __init__(self, directory):
         self.directory = Path(directory)
 
@@ -118,7 +120,7 @@ class BrowserEvidence:
         return report
 
     def request_recovery(self, run_id, expires_utc):
-        request = {'attempt': run_id, 'challenge': secrets.token_urlsafe(24), 'room': FIXTURE_ROOM,
+        request = {'attempt': run_id, 'challenge': secrets.token_urlsafe(24), 'room': self.recovery_room,
                    'expiresAt': expires_utc.isoformat()}
         publish_private(self.directory / RECOVERY_REQUEST, json.dumps(request).encode())
         return request
