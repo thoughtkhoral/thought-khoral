@@ -29,9 +29,9 @@ UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 ACTORS = {'maya':'41111111-1111-4111-8111-111111111111', 'leo':'42222222-2222-4222-8222-222222222222'}
 # Matches the pinned operator runner's individual submissions, in transcript order.
 TURN_CASES = (
-    ('baseline', 'new', 'Repeat the exact two public codes stated by Maya and Leo.'),
+    ('baseline', 'new', 'Repeat the exact codes from the first two public human messages in this room.'),
     ('continuation-after-restart', 'continue', 'Repeat the exact intervening public code.'),
-    ('new-session-baseline', 'new', "Repeat Maya's initial public code."),
+    ('new-session-baseline', 'new', 'Repeat the exact code from the first public human message in this room.'),
 )
 ALTERNATE = ('alternate-settings', 'continue', 'Repeat the latest public code.')
 TASK_SQL = """BEGIN READ ONLY;
