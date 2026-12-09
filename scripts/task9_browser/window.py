@@ -5,10 +5,11 @@ sequencing runs with a disposable fixture adapter in the offline lifecycle tests
 """
 from dataclasses import dataclass
 from datetime import timedelta
+import time
 
 from .execution import engine_runtime_limit
 from .gates import GateError, ObservationGate, catalog_ready, observation_gate, remove_owned, require, validate_firewall
-from .runtime import verify_inventory, verify_namespace
+from .runtime import ipv6_addresses_ready, verify_inventory, verify_namespace
 
 PROJECT = 'thought-khoral-'
 POSTGRES, KEYCLOAK, MEMORY, BROKER, UI, REFERENCE, AGENT_NS, MEDIATOR, OWNER, PROXY, WORKER = (
@@ -90,12 +91,23 @@ class BrowserWindow:
             self.started[name] = identifier
             self.adapter.wait_running(name, identifier, self.inputs.active[name]['healthcheck'])
             if name == OWNER:
-                self.isolation_baseline = self._isolation(identifier)
+                self.isolation_baseline = self._wait_for_isolation_baseline(identifier, deadline)
             if name in {PROXY, WORKER, AGENT_NS}:
                 require(self._isolation(self.started[OWNER]) == self.isolation_baseline,
                         'provider namespace changed during startup')
 
-    def _isolation(self, identifier):
+    def _wait_for_isolation_baseline(self, identifier, deadline):
+        cutoff = deadline.clock() + deadline.timeout(10)
+        while deadline.clock() < cutoff:
+            sample = self._isolation(identifier, allow_tentative=True)
+            if sample is not None:
+                return sample
+            remaining = cutoff - deadline.clock()
+            if remaining > 0:
+                time.sleep(min(.1, remaining))
+        raise TimeoutError('IPv6 duplicate address detection did not settle')
+
+    def _isolation(self, identifier, *, allow_tentative=False):
         snapshot, attachments, dns_servers, rules = self.adapter.inspect_isolation(identifier)
         self.verify_network(snapshot, attachments, dns_servers)
         require(rules.keys() == self.inputs.firewall_sha256.keys() == {'ipv4', 'ipv6'}, 'missing firewall family')
@@ -104,6 +116,9 @@ class BrowserWindow:
         # Actual addresses, routes, rules and interfaces are compared, without
         # variable address lifetimes or route counters in the stable identity.
         self.adapter.retain_isolation_sample(snapshot, attachments)
+        if not ipv6_addresses_ready(snapshot):
+            require(allow_tentative, 'IPv6 address became tentative after baseline')
+            return None
         return self.adapter.isolation_identity(snapshot, attachments)
 
     def verify_network(self, snapshot, attachments, dns_servers):

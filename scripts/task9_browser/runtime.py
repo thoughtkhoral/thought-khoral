@@ -1,6 +1,7 @@
 """Checks at the boundary between reviewed inputs and a running local stack."""
 import ipaddress
 import re
+import struct
 
 from .gates import check_services, require
 from .routes import validate_routes
@@ -41,6 +42,21 @@ def validate_render(render, images, internal_networks, external_volumes, *, proj
     for name, actual_name in external_volumes.items():
         volume = render['volumes'][name]
         require(volume.get('external') is True and volume.get('name') == actual_name, 'protected volume binding changed')
+
+
+def ipv6_addresses_ready(snapshot):
+    # Linux IFA_FLAGS is a native-endian uint32 on our local netlink wire.
+    ready = True
+    for address in snapshot['addresses']:
+        if address.get('family') != 10:
+            continue
+        attributes = [item['value'] for item in address['attributes'] if item['type'] == 8]
+        require(len(attributes) == 1 and re.fullmatch(r'[0-9a-f]{8}', attributes[0]),
+                'IPv6 address flags unavailable')
+        flags, = struct.unpack('=I', bytes.fromhex(attributes[0]))
+        require(not flags & 0x08, 'IPv6 duplicate address detection failed')
+        ready = ready and not flags & 0x40
+    return ready
 
 
 def _mounts(items):

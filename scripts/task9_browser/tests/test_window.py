@@ -97,6 +97,16 @@ class EngineFixture:
                   'forwarding':{'ipv4':False,'ipv6':False}}
         if self.fault == 'namespace':
             entries['first']['internal'] = False
+        if self.fault in {'ipv6-dad', 'ipv6-dad-failed'}:
+            if self.fault == 'ipv6-dad-failed':
+                flags = '88000000'
+            else:
+                flags = '80000000' if 'inspect-isolation' in self.events else 'c0000000'
+            sample['addresses'].append({
+                'family': 10, 'index': 2, 'prefix': 64,
+                'attributes': [{'type': 1, 'value': 'fe800000000000000000000000000002'},
+                               {'type': 8, 'value': flags}],
+            })
         self.events.append('inspect-isolation')
         return sample, entries, ['10.200.1.1'], dict.fromkeys(('ipv4','ipv6'), RULES)
 
@@ -168,6 +178,21 @@ class FullWindowTests(unittest.TestCase):
         self.assertEqual(initial,{name:engine.items[name]['Id'] for name in PROTECTED})
         self.assertLess(engine.events.index('inspect-isolation'),engine.events.index(('start',PROXY)))
         self.assertIn('browser-recovered',engine.events)
+
+    def test_waits_for_ipv6_duplicate_address_detection_before_starting_dependents(self):
+        engine = EngineFixture('ipv6-dad')
+        operator = BrowserWindow(engine, engine.inputs)
+        report = supervise(operator, lambda: Deadline(3600, 600))
+        self.assertEqual(report.phase, Phase.COMPLETE)
+        self.assertGreaterEqual(engine.events[:engine.events.index(('start', PROXY))].count('inspect-isolation'), 3)
+
+    def test_failed_ipv6_duplicate_address_detection_blocks_dependents(self):
+        engine = EngineFixture('ipv6-dad-failed')
+        operator = BrowserWindow(engine, engine.inputs)
+        report = supervise(operator, lambda: Deadline(3600, 600))
+        self.assertEqual(report.phase, Phase.FAILED)
+        self.assertNotIn(('start', PROXY), engine.events)
+        self.assertTrue(operator.recovery_verified)
 
     def test_failed_final_application_sample_restores_original_and_never_exits_zero(self):
         engine = EngineFixture('final-catalog')
