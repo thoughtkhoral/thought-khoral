@@ -9,12 +9,13 @@ from unittest.mock import Mock
 from scripts.task9_browser.gates import GateError
 from scripts.task9_browser.lifecycle import Deadline, Phase, supervise
 from scripts.task9_browser.lease import LEASE_ENV, lease_entrypoint
-from scripts.task9_browser.live import LiveAdapter, LiveWindow, validate_live_authority, validate_live_tasks
+from scripts.task9_browser.live import LiveAdapter, LiveWindow, validate_live_authority, validate_live_project, validate_live_tasks
 from scripts.task9_browser.packet import validate_authority
 from scripts.task9_browser.packet_evidence import BrowserEvidence
 from scripts.task9_browser.routes import validate_routes
+from scripts.task9_browser.runtime import FIXTURE_PROJECT
 from scripts.task9_browser.tests.test_window import EngineFixture
-from scripts.task9_browser.window import OPT_IN, OWNER, PROTECTED, PROXY, WORKER
+from scripts.task9_browser.window import BROKER, OPT_IN, OWNER, POSTGRES, PROTECTED, PROXY, WORKER
 
 
 ROOM = '41111111-1111-4111-8111-111111111111'
@@ -39,6 +40,27 @@ class LiveTests(unittest.TestCase):
         for key, value in [('toolProbesApproved', True), ('activationApproved', False), ('providerCallsApproved', False)]:
             with self.subTest(key=key), self.assertRaises(GateError):
                 validate_live_authority(dict(packet, **{key: value}), activate=True)
+
+    def test_isolated_live_project_rejects_shared_resources(self):
+        render = {'name': FIXTURE_PROJECT,
+                  'networks': {'fixture': {'name': f'{FIXTURE_PROJECT}_network'}},
+                  'services': {BROKER: {'ports': ['127.0.0.1:18080:8080']}, POSTGRES: {}}}
+        packet = {'activeRender': render, 'recoveryRender': deepcopy(render),
+                  'stateVolume': 'task9-warning-fixture-state',
+                  'protectedVolumes': {'postgres': 'task9-warning-fixture-pgdata'}}
+        self.assertEqual(validate_live_project(packet), FIXTURE_PROJECT)
+        for change in (
+            lambda value: value['recoveryRender'].update(name='thought-khoral'),
+            lambda value: value.update(stateVolume='shared-state'),
+            lambda value: value['protectedVolumes'].update(postgres='n2n_postgres-data'),
+            lambda value: value['activeRender']['networks']['fixture'].update(name='thought-khoral-network'),
+            lambda value: value['activeRender']['services'][POSTGRES].update(container_name='shared-postgres'),
+            lambda value: value['recoveryRender']['services'][BROKER].update(ports=['127.0.0.1:8080:8080']),
+        ):
+            with self.subTest(change=change), self.assertRaises(GateError):
+                other = deepcopy(packet)
+                change(other)
+                validate_live_project(other)
 
     def test_only_the_reviewed_provider_default_is_permitted(self):
         route = dict(family=2, type=1, table=254, sourcePrefixLength=0, tos=0,

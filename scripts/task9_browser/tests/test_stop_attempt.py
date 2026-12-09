@@ -41,3 +41,16 @@ class StopAttemptTests(unittest.TestCase):
             self.assertEqual(item['State'],'exited')
             receipt = json.loads((Path(tmp)/'watchdog.private.json').read_text())
             self.assertFalse(receipt['optInsStopped'])
+
+    def test_isolated_watchdog_scopes_matching_run_label_to_its_project(self):
+        project = 'thought-khoral-task9-fixture'
+        def item(compose_project, identifier):
+            return {'Id': identifier, 'Names': [container_name(WORKER, compose_project)], 'State': 'running',
+                    'Labels': {RUN_LABEL: 'run', 'com.docker.compose.project': compose_project,
+                               'com.docker.compose.service': WORKER}}
+        rows = [item('thought-khoral', 'a'*64), item(project, 'b'*64)]
+        with patch.object(stop_attempt.subprocess, 'run') as run:
+            run.return_value.stdout = json.dumps(rows).encode()
+            owned, malformed = stop_attempt._owned_inventory('run', 1, project)
+        self.assertFalse(malformed)
+        self.assertEqual(owned, [(WORKER, 'b'*64, 'running')])

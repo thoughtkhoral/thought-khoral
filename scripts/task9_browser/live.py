@@ -11,19 +11,20 @@ import sys
 import time
 
 from .adapter import LocalAdapter, PROVIDER_NETWORK
-from .engine import RUN_LABEL
+from .engine import RUN_LABEL, container_name
 from .execution import publish_private
 from .gates import catalog_ready, require
 from .lease import verify_lease
 from .packet import build_window, read_reviewed_packet, run_packet
 from .packet_evidence import PacketEvidence, READY_MARKER, read_private_json
-from .runtime import verify_bindings, verify_namespace
-from .window import BASE, BROKER, CODEX_AGENT, OWNER, WORKER, BrowserWindow
+from .runtime import BASE_PROJECT, FIXTURE_PROJECT, verify_bindings, verify_namespace
+from .window import BASE, BROKER, CODEX_AGENT, KEYCLOAK, OWNER, POSTGRES, UI, WORKER, BrowserWindow
 
 PROFILE = 'packaged-v1.1-runtime-compat'
 RESTART_REQUEST = 'restart-worker.request.json'
 RESTART_RECEIPT = 'restart-worker.receipt.json'
 RUNNER_FINISHED = 'live-runner.finished.json'
+FIXTURE_PORTS = {BROKER: 18080, KEYCLOAK: 18081, UI: 18082}
 UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 ACTORS = {'maya':'41111111-1111-4111-8111-111111111111', 'leo':'42222222-2222-4222-8222-222222222222'}
 # Matches the pinned operator runner's individual submissions, in transcript order.
@@ -243,8 +244,10 @@ class LiveAdapter(LocalAdapter):
             time.sleep(deadline.timeout(.5))
 
     def check_live_recovery(self):
-        self.evidence.tasks(self.commands, shutdown=True, terminal=True)
-        self.evidence.check_worker_and_mediator_quiescence(self.commands, shutdown=True, retained_room=self.evidence.room)
+        tasks = self.evidence.tasks(self.commands, shutdown=True, terminal=True)
+        self.evidence.check_worker_and_mediator_quiescence(
+            self.commands, shutdown=True, retained_room=self.evidence.room,
+            terminal_tasks={task['taskId']: task['state'] for task in tasks})
 
 
 class LiveWindow(BrowserWindow):
@@ -283,14 +286,42 @@ class LiveWindow(BrowserWindow):
         self.adapter.check_live_recovery()
 
 
+def validate_live_project(packet):
+    active, recovery = packet['activeRender'], packet['recoveryRender']
+    project = active['name']
+    require(project in {BASE_PROJECT, FIXTURE_PROJECT} and recovery['name'] == project,
+            'active and recovery projects must agree')
+    if project == FIXTURE_PROJECT:
+        require(all(name.startswith('task9-warning-fixture-') for name in
+                    (packet['stateVolume'], *packet['protectedVolumes'].values())),
+                'isolated project requires dedicated state and database volumes')
+        for render in (active, recovery):
+            require(all(net.get('name', f'{project}_{key}').startswith(f'{project}_')
+                        for key, net in render['networks'].items()), 'isolated project cannot attach shared networks')
+            for service, cfg in render['services'].items():
+                require(cfg.get('container_name', container_name(service, project)) == container_name(service, project),
+                        'isolated service cannot use a shared container name')
+                port = FIXTURE_PORTS.get(service)
+                ports = cfg.get('ports', [])
+                if port is None:
+                    require(not ports, 'isolated service may not publish a port')
+                else:
+                    require(ports in ([f'127.0.0.1:{port}:8080'],
+                                     [{'host_ip': '127.0.0.1', 'published': str(port), 'target': 8080, 'protocol': 'tcp'}]),
+                            'isolated service must use its dedicated loopback port')
+    return project
+
+
 def build_live_window(packet):
+    project = validate_live_project(packet)
     operator_path = Path(packet['liveOperatorPacket'])
     require(operator_path.is_absolute() and packet['fileSha256'].get(str(operator_path)), 'live operator packet must be pinned')
     operator = read_reviewed_packet(operator_path, packet['fileSha256'][str(operator_path)])
     require(operator.get('acceptanceProfile') == PROFILE and operator.get('toolProbesApproved') is False
             and all(operator.get(key) is packet[key] for key in ('activationApproved', 'providerCallsApproved'))
-            and operator.get('workerContainer') == 'thought-khoral_thought-khoral-codex-agent_1'
-            and operator.get('postgresContainer') == 'thought-khoral_thought-khoral-postgres_1'
+            and operator.get('workerContainer') == container_name(WORKER, project)
+            and operator.get('postgresContainer') == container_name(POSTGRES, project)
+            and (project == BASE_PROJECT or operator.get('brokerOrigin') == f'http://127.0.0.1:{FIXTURE_PORTS[BROKER]}')
             and operator.get('agentId') == CODEX_AGENT
             and operator.get('workerImageDigest') == packet['images'][WORKER]
             and operator.get('fixtureActorIds') == ACTORS
@@ -305,7 +336,9 @@ def build_live_window(packet):
     require(set(packet['baseContainerIds']) == set(packet['runtimeBindings']['initial']) == set(BASE),
             'complete current base bindings required')
     return build_window(packet, evidence_type=partial(LiveEvidence, operator=operator, operator_path=operator_path,
-                                                        runner_source=runner_source),
+                                                        runner_source=runner_source,
+                                                        catalog_ports=(FIXTURE_PORTS[KEYCLOAK], FIXTURE_PORTS[UI])
+                                                        if project == FIXTURE_PROJECT else (8081, 8082)),
                         adapter_type=LiveAdapter, window_type=partial(LiveWindow, initial=packet['runtimeBindings']['initial'],
                                                                       base_ids=packet['baseContainerIds']))
 

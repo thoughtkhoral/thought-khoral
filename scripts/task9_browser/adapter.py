@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import time
 
-from .engine import PodmanSession, container_name
+from .engine import PodmanSession
 from .execution import EXPIRY, write_private
 from .gates import GateError, ObservationGate, check_services, observation_gate, require
 from .lifecycle import Watchdog
@@ -45,11 +45,11 @@ class LocalAdapter(PodmanSession):
         internal_networks = {'thought-khoral-agent-internal', 'thought-khoral-codex-internal'}
         if not self.provider_capable:
             internal_networks.add(PROVIDER_NETWORK)
-        validate_render(self.active.reviewed, self.services, internal_networks, self.protected_volumes)
+        validate_render(self.active.reviewed, self.services, internal_networks, self.protected_volumes, project=self.project)
         require(self.active.reviewed['networks'][PROVIDER_NETWORK].get('internal') is (not self.provider_capable),
                 'provider network isolation does not match supervisor mode')
         validate_render(self.recovery.reviewed, {name: inputs.recovery[name]['image'] for name in BASE},
-                        {'thought-khoral-agent-internal'}, self.protected_volumes)
+                        {'thought-khoral-agent-internal'}, self.protected_volumes, project=self.project)
         for name, image in self.services.items():
             require(inputs.active[name]['image'] == image, 'reviewed runtime binding image mismatch')
             raw = self.commands.run(['podman', 'image', 'inspect', image]).stdout
@@ -105,8 +105,8 @@ class LocalAdapter(PodmanSession):
         self.commands.run(['podman', 'network', 'create', *isolation,
                            '--subnet', self.network_names['freshSubnet'],
                            '--gateway', self.network_names['freshGateway'], '--label',
-                           'io.podman.compose.project=thought-khoral', '--label',
-                           'com.docker.compose.project=thought-khoral', *self.network_owner_labels(), name])
+                           f'io.podman.compose.project={self.project}', '--label',
+                           f'com.docker.compose.project={self.project}', *self.network_owner_labels(), name])
         info = self._network(name)
         require(not info.get('containers') and info.get('subnets') == [
                 {'subnet': self.network_names['freshSubnet'], 'gateway': self.network_names['freshGateway']}],
@@ -197,7 +197,7 @@ class LocalAdapter(PodmanSession):
     def arm_watchdog(self, deadline, services):
         require(tuple(services) == OPT_IN, 'watchdog opt-in scope mismatch')
         self.watchdog = Watchdog([sys.executable, '-m', 'scripts.task9_browser.stop_attempt',
-                                 self.run_id, str(self.directory.resolve()), str(deadline.end)],
+                                 self.run_id, str(self.directory.resolve()), str(deadline.end), self.project],
                                  environment=self.commands.environment)
         # Allow ordinary recovery to start at the work cutoff. If it stalls,
         # the independent stop process still gets a separate deadline budget.

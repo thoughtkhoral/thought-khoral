@@ -6,6 +6,10 @@ from .gates import check_services, require
 from .routes import validate_routes
 
 
+BASE_PROJECT = 'thought-khoral'
+FIXTURE_PROJECT = 'thought-khoral-task9-fixture'
+
+
 def image_id(value):
     return value.removeprefix('sha256:')
 
@@ -21,8 +25,9 @@ def _ports_are_loopback(ports):
     return True
 
 
-def validate_render(render, images, internal_networks, external_volumes):
-    require(render['name'] == 'thought-khoral', 'unexpected Compose project')
+def validate_render(render, images, internal_networks, external_volumes, *, project=BASE_PROJECT):
+    require(project in {BASE_PROJECT, FIXTURE_PROJECT} and render['name'] == project,
+            'unexpected Compose project')
     services = render['services']
     require(services.keys() == images.keys(), 'unexpected service inventory')
     for name, image in images.items():

@@ -57,12 +57,37 @@ if before != after or any(counts.values()):
 print(json.dumps(counts))
 '''
 MEDIATOR_CHECK = '''
-import json, pathlib
+import json, pathlib, sys
 root = pathlib.Path('/source/mediator')
 if not root.is_dir() or root.is_symlink():
     raise SystemExit(1)
-if any(not child.is_dir() or child.is_symlink() for child in root.rglob('*')):
-    raise SystemExit(1)
+if len(sys.argv) == 1:
+    if any(not child.is_dir() or child.is_symlink() for child in root.rglob('*')):
+        raise SystemExit(1)
+else:
+    room, tasks = sys.argv[1:]
+    tasks = json.loads(tasks)
+    for child in root.rglob('*'):
+        if child.is_dir() and not child.is_symlink():
+            continue
+        task = child.stem
+        if (child.is_symlink() or not child.is_file() or child.parent != root or
+                child.suffix != '.json' or task not in tasks or child.stat().st_size > 1024 * 1024):
+            raise SystemExit(1)
+        record = json.loads(child.read_bytes())
+        binding, update = record['binding'], record['update']
+        if (binding['roomId'] != room or binding['taskId'] != task or update['taskId'] != task):
+            raise SystemExit(1)
+        if tasks[task] == 'failed':
+            settled = (record['phase'] == 'interrupted' and update['kind'] == 'failed' and
+                       record['result'] is None and record['runtime_binding'] is None and record['ack'] is None)
+        else:
+            settled = (tasks[task] == 'completed' and record['phase'] == 'acknowledged' and
+                       update['kind'] == 'completed' and isinstance(record['result'], dict) and
+                       update['data'] == record['result'] and isinstance(record['runtime_binding'], dict) and
+                       isinstance(record['ack'], dict) and record['ack']['taskId'] == task)
+        if not settled:
+            raise SystemExit(1)
 print(json.dumps({'pendingRecovery': 0}))
 '''
 
@@ -158,7 +183,7 @@ class PacketEvidence(BrowserEvidence):
     rechecks their commits, credentials, local schema and protected state.
     """
     def __init__(self, *, directory, sources, platform, pg_id, probe_image, state_volume,
-                 active_snapshot, recovery_render, fixture_passwords):
+                 active_snapshot, recovery_render, fixture_passwords, catalog_ports=(8081, 8082)):
         super().__init__(directory)
         require(re.fullmatch(r'[a-f0-9]{64}', pg_id), 'exact protected PostgreSQL ID required')
         require(re.fullmatch(r'sha256:[a-f0-9]{64}', probe_image), 'exact probe image required')
@@ -172,6 +197,7 @@ class PacketEvidence(BrowserEvidence):
         self.active_snapshot = active_snapshot
         self.recovery_render = recovery_render
         self.fixture_passwords = fixture_passwords
+        self.catalog_ports = catalog_ports
 
     def preflight(self, commands, active_bindings):
         for path, commit in self.sources.items():
@@ -222,14 +248,18 @@ class PacketEvidence(BrowserEvidence):
         after = time.time()
         require(after - before < 2 and after - 2 <= engine <= before + 1, 'engine clock agreement unverified')
 
-    def check_worker_and_mediator_quiescence(self, commands, *, shutdown, retained_room=None):
+    def check_worker_and_mediator_quiescence(self, commands, *, shutdown, retained_room=None, terminal_tasks=None):
         mount = f'type=volume,source={self.state_volume},destination=/source,readonly'
         worker_scope = [retained_room] if retained_room is not None else []
+        require((retained_room is None and terminal_tasks is None) or
+                (shutdown and retained_room is not None and terminal_tasks is not None),
+                'retained recovery scope requires terminal broker evidence')
+        mediator_scope = [] if terminal_tasks is None else [retained_room, json.dumps(terminal_tasks)]
         worker_expected = ({'pendingReceipts':0, 'pendingConversations':0, 'foreignReceipts':0, 'foreignConversations':0}
                            if worker_scope else {'conversations':0, 'receipts':0})
         for user, script, arguments, expected in (
             ('10003:10003', WORKER_CHECK, worker_scope, worker_expected),
-            ('10001:10001', MEDIATOR_CHECK, [], {'pendingRecovery':0}),
+            ('10001:10001', MEDIATOR_CHECK, mediator_scope, {'pendingRecovery':0}),
         ):
             result = self._isolated_probe(commands, [f'--user={user}', '--mount', mount, '--tmpfs=/tmp:rw',
                      '--entrypoint=python3', self.probe_image, '-c', script, *arguments], shutdown=shutdown)
@@ -240,16 +270,15 @@ class PacketEvidence(BrowserEvidence):
         # Keep credentials out of argv and bound the whole sequence even if a
         # local HTTP peer drip-feeds individual socket reads.
         args = [sys.executable, '-m', 'scripts.task9_browser.packet_evidence', actor]
-        if room is not None:
-            args.append(room)
+        args.extend((room or FIXTURE_ROOM, *(str(port) for port in self.catalog_ports)))
         results = commands.run(args,
                                data=json.dumps(self.fixture_passwords).encode(), timeout=12)
         return json.loads(results.stdout)
 
 
-def _catalog_main(actor, room=FIXTURE_ROOM):
+def _catalog_main(actor, room=FIXTURE_ROOM, keycloak_port=8081, ui_port=8082):
     passwords = json.loads(sys.stdin.buffer.read(65536))
-    probe = CatalogProbe('http://localhost:8081', 'http://localhost:8082', passwords)
+    probe = CatalogProbe(f'http://localhost:{keycloak_port}', f'http://localhost:{ui_port}', passwords)
     print(json.dumps(probe.read(actor, lambda: 3, room=room)))
 
 
