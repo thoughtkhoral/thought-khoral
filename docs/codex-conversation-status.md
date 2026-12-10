@@ -1,5 +1,27 @@
 # Codex room conversations: cross-project status
 
+## Task 9 live conversation checks — 2026-12-10
+
+The supervised isolated fixture passed all three configured live cases
+with two fixture humans. The run used worker `16e3c8e`, platform runner
+`09271c0`, and root supervisor `6ab199a`.
+
+- The baseline returned both exact public fixture codes.
+- After a verified worker restart, the continuation returned the intervening
+  room code on the same native thread with a distinct turn ID.
+- An explicit fresh conversation returned the authorized room baseline on a
+  distinct native thread and restored the configured defaults.
+
+The broker committed all three public replies and the worker acknowledged
+them. The targeted canary stayed out of every frozen context and reply. Both
+browsers verified the transcript and reconnected after base service recovery.
+The supervisor removed the isolated provider network.
+
+Live alternate model and effort settings, denied-model behavior, dedicated
+context telemetry checks, and live tool and egress probes remain open.
+Registry image release, aggregate packaged-stack acceptance, and production
+acceptance also remain open.
+
 ## Task 9 live baseline and continuation — 2026-12-09
 
 The supervised isolated fixture passed the first live Codex turn and the
@@ -17,8 +39,8 @@ turn was bound. The control continuation completed. The live run did not
 retain the raw notification stream.
 
 The supervisor verified base service recovery and browser reconnection and
-removed the provider network. The continuation and fresh-conversation
-checks, registry image release, and production acceptance remain open.
+removed the provider network. That run ended before the continuation and
+fresh-conversation checks passed.
 
 ## Earlier Task 9 checkpoints
 
@@ -78,7 +100,8 @@ The subsequent [timed readiness run](task9-readiness-renewal-2026-11-25.md) pass
 without model calls. Codex/mediator are off after the check and seven base services
 are healthy. The [integration review](task9-compatibility-integration-review-2026-11-25.md)
 is complete and the [source bundle is published](task9-compatibility-integration-2026-11-25.md).
-Browser/provider/live and aggregate Task 9 remain open.
+Browser checks, live provider calls, and aggregate Task 9 acceptance were
+still open at that checkpoint.
 Canonical worker/platform mains now contain the reviewed corrections; other
 component runtime sources retain their prior inputs.
 
@@ -160,8 +183,9 @@ consumers and an exact packaged acceptance profile. The
 worker package/capture/preflight evidence. These branches were subsequently
 integrated and pushed on 2026-11-23; historical fixture pins and frozen acceptance
 inputs remain unchanged.
-The v3 retry later verified the provider-isolated browser scope. Live turns
-and aggregate packaged-stack acceptance remain open.
+The v3 retry later verified the provider-isolated browser scope. The
+December 10 fixture verified three live conversation cases. Aggregate
+packaged-stack acceptance remains open.
 
 The [2026-11-20 approved acceptance procedure](../.ai/specs/how/task9-packaged-acceptance-2026-11-20.md)
 turns the remaining gates into an ordered review/run checklist. It identifies
@@ -172,17 +196,13 @@ no packaged/browser/live gate is closed by that approval.
 The provider-free history, recovery, and synthetic integration checks are
 recorded complete. Task 9 and milestone acceptance still require:
 
-- A separately authorized live multi-human check: an intervening room fact,
-  worker restart and continuation on the same thread, then an explicit fresh
-  session with the authorized room baseline.
-- Live model/effort changes, restored settings, denied-model behavior, and
-  context telemetry against the configured runtime.
-- Packaged-stack acceptance and live tool/egress isolation checks, followed by
-  the final cross-project evidence and release review.
+- Live alternate model and effort settings, denied-model behavior, and
+  dedicated context telemetry verification against the configured runtime.
+- Aggregate packaged-stack acceptance and live tool and egress isolation
+  checks, followed by the final cross-project evidence and release review.
 
-The POC must not be described as having live-provider, full-stack, or
-production-readiness evidence until the relevant gates are recorded. Task-level
-criteria and evidence are maintained in the coordinated plan.
+The live-provider evidence covers the three isolated fixture cases above.
+The coordinated plan maintains the task-level criteria and evidence.
 
 ## Later specification- and memory-guided workspace
 

@@ -8,10 +8,11 @@ fix at `9c36a33`. The conversation and composer stayed accessible with the
 drawer open or closed at 1280, 768, 390, and 320 px.
 [Coordinated plan](controlled-multi-agent-mvp-implementation-plan.md) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
-**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
-with two fixture humans and verified base recovery. The live-turn matrix,
-registry-image release and production acceptance remain open.
-[Browser execution record](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
+**Codex Task 9.** The December 10 isolated fixture passed the live baseline,
+continuation after worker restart, and fresh-conversation checks with two
+fixture humans. The remaining live cases, registry image release, and
+production acceptance remain open.
+[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-conversation-checks--2026-12-10)
 
 **Pi.** Task 4 passed on the local packaged profile. Two Keycloak fixture
 users completed live turns against a self-hosted model using the standalone Pi worker. Both
@@ -57,7 +58,8 @@ services were stopped. The Pi profile was inactive.
 - Platform `main` routes both same-origin agent APIs. A dual-model demo still
   needs a combined profile and a workspace image built from that configuration.
   Verify both admissions and alternate explicit human-directed turns in one
-  room. Codex live turns and the combined Pi/Codex rehearsal remain open.
+  room. The isolated Codex fixture passed its live conversation checks.
+  The combined Pi/Codex rehearsal remains open.
 
 [Usage and demo guide](../../../docs/usage-examples.md) · [Codex live matrix](task9-acceptance-resumption-2026-11-30.md#task-4-separately-reviewed-live-window-and-acceptance)
 

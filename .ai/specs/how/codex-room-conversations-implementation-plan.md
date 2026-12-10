@@ -1122,3 +1122,13 @@ actual published sources and CI URLs. Historical source identities are not
 rewritten. This closes source integration/publication only; browser/provider/live
 and aggregate Task 9 acceptance remain open. No service activation or model call
 was performed.
+
+### Isolated live conversation checks passed — 2026-12-10
+
+Two fixture humans verified the live baseline, continuation on the same
+native thread after a worker restart, and an explicit fresh conversation
+with restored defaults. All three replies persisted, the targeted canary
+stayed out of the frozen contexts and replies, and both browsers reconnected
+after base service recovery. The remaining live cases, registry image release,
+and aggregate Task 9 acceptance stay open.
+[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-conversation-checks--2026-12-10)
