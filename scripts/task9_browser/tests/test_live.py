@@ -4,12 +4,13 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
+from scripts.task9_browser.engine import PodmanSession
 from scripts.task9_browser.gates import GateError
 from scripts.task9_browser.lifecycle import Deadline, Phase, supervise
 from scripts.task9_browser.lease import LEASE_ENV, lease_entrypoint
-from scripts.task9_browser.live import LiveAdapter, LiveWindow, validate_live_authority, validate_live_project, validate_live_tasks
+from scripts.task9_browser.live import LiveAdapter, LiveWindow, collect_worker_diagnostics, validate_live_authority, validate_live_project, validate_live_tasks
 from scripts.task9_browser.packet import validate_authority
 from scripts.task9_browser.packet_evidence import BrowserEvidence
 from scripts.task9_browser.routes import validate_routes
@@ -24,6 +25,38 @@ TASK = '43333333-3333-4333-8333-333333333333'
 
 
 class LiveTests(unittest.TestCase):
+    def test_worker_diagnostics_retain_only_bounded_allowlisted_labels(self):
+        valid = b'codex-native-failure phase=turn gate=notification_schema method=thread/tokenUsage/updated code=runtime_unavailable'
+        unknown = b'codex-native-failure phase=turn gate=unknown_notification method=unknown code=runtime_unavailable'
+        payload = b'\n'.join([b'private provider stdout', valid, valid+b' secret',
+                              valid.replace(b'thread/tokenUsage/updated', b'private-method'), unknown] * 20)
+        self.assertEqual(collect_worker_diagnostics(payload), [
+            {'phase': 'turn', 'gate': 'notification_schema', 'method': 'thread/tokenUsage/updated',
+             'code': 'runtime_unavailable'},
+            {'phase': 'turn', 'gate': 'unknown_notification', 'method': 'unknown', 'code': 'runtime_unavailable'},
+        ] * 4)
+
+    def test_recovery_retains_diagnostics_from_only_the_owned_worker(self):
+        from json import loads
+        captured = {WORKER: 'a'*64}
+        owned = {WORKER: {'Id': captured[WORKER]}, PROXY: {'Id': 'b'*64}}
+        line = b'codex-native-failure phase=turn gate=receive method=item/completed code=runtime_unavailable'
+        with tempfile.TemporaryDirectory() as tmp:
+            adapter = object.__new__(LiveAdapter)
+            adapter.directory = Path(tmp)
+            adapter.run_id = 'run'
+            adapter.commands = Mock()
+            adapter.commands.run.return_value = SimpleNamespace(stdout=b'synthetic-private-log', stderr=line)
+            with patch.object(PodmanSession, 'recovery_inventory', return_value=owned):
+                self.assertEqual(adapter.recovery_inventory(captured), owned)
+                adapter.commands.run.assert_called_once_with(['podman', 'logs', '--tail=40', captured[WORKER]],
+                                                             timeout=2, shutdown=True)
+                report = loads((adapter.directory/'worker-diagnostics.private.json').read_text())
+                self.assertEqual(report, {'attempt': 'run', 'errors': [
+                    {'phase': 'turn', 'gate': 'receive', 'method': 'item/completed', 'code': 'runtime_unavailable'}]})
+                adapter.commands.run.side_effect = TimeoutError
+                self.assertEqual(adapter.recovery_inventory(captured), owned)
+
     def test_recovery_handoff_carries_the_live_fixture_room(self):
         with tempfile.TemporaryDirectory() as folder:
             evidence = BrowserEvidence(Path(folder))

@@ -59,6 +59,42 @@ verifyPackagedSources(profile, packet, root,
 """
 
 
+_DIAGNOSTIC_FIELDS = {
+    'phase': {'initialize', 'model/list', 'thread/start', 'thread/resume', 'turn/start', 'turn'},
+    'gate': {'not_started', 'request_schema', 'send', 'receive', 'envelope', 'rpc_message',
+             'response_schema', 'notification_schema', 'unknown_notification', 'deadline'},
+    'method': {'none', 'response', 'unknown', 'warning', 'configWarning', 'remoteControl/status/changed',
+               'error', 'thread/started', 'thread/status/changed', 'thread/settings/updated',
+               'thread/tokenUsage/updated', 'thread/compacted', 'turn/started', 'turn/completed',
+               'turn/plan/updated', 'turn/diff/updated', 'item/started', 'item/completed',
+               'item/agentMessage/delta', 'item/reasoning/textDelta', 'item/reasoning/summaryTextDelta',
+               'item/reasoning/summaryPartAdded', 'model/rerouted', 'account/rateLimits/updated',
+               'rawResponseItem/completed'},
+    'code': {'invalid_task_input', 'context_too_large', 'context_mismatch', 'runtime_unavailable',
+             'authentication_required', 'session_unavailable', 'timeout', 'conversation_interrupted',
+             'execution_failed'},
+}
+_DIAGNOSTIC_LINE = re.compile(
+    rb'codex-native-failure phase=(\S+) gate=(\S+) method=(\S+) code=(\S+)'
+)
+
+def collect_worker_diagnostics(output):
+    if len(output) > 65536:
+        return []
+    rows = []
+    for line in output.splitlines():
+        if len(line) > 256:
+            continue
+        match = _DIAGNOSTIC_LINE.fullmatch(line)
+        if match is None:
+            continue
+        row = dict(zip(_DIAGNOSTIC_FIELDS, (value.decode('ascii', errors='replace') for value in match.groups())))
+        if all(value in _DIAGNOSTIC_FIELDS[field] for field, value in row.items()):
+            rows.append(row)
+    return rows[-8:]
+
+
+
 def validate_live_authority(packet, *, activate):
     require(packet.get('kind') == 'task9-live-packet-v1' and packet.get('scope') == 'provider-live-fixture'
             and packet.get('toolProbesApproved') is False, 'unexpected live procedure scope')
@@ -242,6 +278,22 @@ class LiveAdapter(LocalAdapter):
                 require(self.restart is not None, 'supervised restart evidence missing')
                 return self.evidence.runner_result(self.sample_live_tasks(True), self.restart)
             time.sleep(deadline.timeout(.5))
+
+    def recovery_inventory(self, captured):
+        items = super().recovery_inventory(captured)
+        worker = items.get(WORKER)
+        if worker is not None:
+            try:
+                result = self.commands.run(['podman', 'logs', '--tail=40', worker['Id']],
+                                           timeout=2, shutdown=True)
+                rows = collect_worker_diagnostics(result.stdout + b'\n' + result.stderr)
+                if rows:
+                    publish_private(self.directory/'worker-diagnostics.private.json',
+                                    json.dumps({'attempt': self.run_id, 'errors': rows}).encode())
+            except Exception:
+                # Diagnostic access is best-effort and must not delay recovery.
+                pass
+        return items
 
     def check_live_recovery(self):
         tasks = self.evidence.tasks(self.commands, shutdown=True, terminal=True)
