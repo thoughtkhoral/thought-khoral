@@ -1132,3 +1132,14 @@ stayed out of the frozen contexts and replies, and both browsers reconnected
 after base service recovery. The remaining live cases, registry image release,
 and aggregate Task 9 acceptance stay open.
 [Live execution record](../../../docs/codex-conversation-status.md#task-9-live-conversation-checks--2026-12-10)
+
+### Provider-free publication checks — 2026-12-10
+
+The pre-publication checks passed 54 worker tests at `16e3c8e`, 58 platform
+tests at `09271c0`, and 67 root supervisor tests at `5d7c686`. Three additional
+platform cleanup tests passed in a disposable Linux network namespace using
+the pinned historical fixture sources. The test container used an init
+process to reap orphaned children. Each case verified removal of the
+fixture's child processes, PostgreSQL container, and temporary state after
+an injected assertion failure, SIGTERM, or SIGINT. Both room gateways kept
+their original start times. The disposable runners and test image were removed.
