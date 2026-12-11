@@ -1,5 +1,27 @@
 # Codex room conversations: cross-project status
 
+## Task 9 live effort and telemetry checks — 2026-12-11
+
+The supervised isolated fixture passed all four live cases with two fixture
+humans. The run used worker `16e3c8e`, platform runner `8094928`, and root
+supervisor `a15a2e8`.
+
+The admitted model completed the baseline and post-restart continuation at
+medium effort, then continued on the same native thread at high effort and
+returned the intervening public code. An explicit fresh conversation used a
+different native thread, restored medium effort, and returned the authorized
+baseline. The worker recorded four distinct native turn IDs.
+
+All four replies had fresh context telemetry matching the effective model and
+the stored result. The broker committed all four public replies and received
+worker acknowledgements. The targeted canary stayed out of every frozen
+context and reply. Both browsers verified the transcript and reconnected after
+base service recovery. The supervisor removed the temporary provider network.
+
+The fixture admitted one model. Second-model and denied-model coverage,
+live tool and egress checks, registry image release, aggregate
+packaged-stack acceptance, and production acceptance remain open.
+
 ## Task 9 live conversation checks — 2026-12-10
 
 The supervised isolated fixture passed all three configured live cases
@@ -17,10 +39,8 @@ them. The targeted canary stayed out of every frozen context and reply. Both
 browsers verified the transcript and reconnected after base service recovery.
 The supervisor removed the isolated provider network.
 
-Live alternate model and effort settings, denied-model behavior, dedicated
-context telemetry checks, and live tool and egress probes remain open.
-Registry image release, aggregate packaged-stack acceptance, and production
-acceptance also remain open.
+This window covered the three conversation cases above. The December 11
+window added the same-model effort switch and telemetry checks.
 
 ## Task 9 live baseline and continuation — 2026-12-09
 
@@ -184,8 +204,8 @@ worker package/capture/preflight evidence. These branches were subsequently
 integrated and pushed on 2026-11-23; historical fixture pins and frozen acceptance
 inputs remain unchanged.
 The v3 retry later verified the provider-isolated browser scope. The
-December 10 fixture verified three live conversation cases. Aggregate
-packaged-stack acceptance remains open.
+December 10 and 11 windows verified isolated live conversation cases.
+Aggregate packaged-stack acceptance remains open.
 
 The [2026-11-20 approved acceptance procedure](../.ai/specs/how/task9-packaged-acceptance-2026-11-20.md)
 turns the remaining gates into an ordered review/run checklist. It identifies
@@ -196,12 +216,10 @@ no packaged/browser/live gate is closed by that approval.
 The provider-free history, recovery, and synthetic integration checks are
 recorded complete. Task 9 and milestone acceptance still require:
 
-- Live alternate model and effort settings, denied-model behavior, and
-  dedicated context telemetry verification against the configured runtime.
+- Live model changes and denied-model behavior without fallback.
 - Aggregate packaged-stack acceptance and live tool and egress isolation
   checks, followed by the final cross-project evidence and release review.
 
-The live-provider evidence covers the three isolated fixture cases above.
 The coordinated plan maintains the task-level criteria and evidence.
 
 ## Later specification- and memory-guided workspace
