@@ -8,11 +8,11 @@ fix at `9c36a33`. The conversation and composer stayed accessible with the
 drawer open or closed at 1280, 768, 390, and 320 px.
 [Coordinated plan](controlled-multi-agent-mvp-implementation-plan.md) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
-**Codex Task 9.** On December 11, the isolated fixture verified the live
-baseline, post-restart continuation, a medium-to-high effort switch on the
-same native thread, and a fresh session that restored medium. All four turns
-had fresh context telemetry. Both fixture browsers reconnected after recovery.
-[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-effort-and-telemetry-checks--2026-12-11)
+**Codex Task 9.** On December 11, the isolated fixture verified a live
+post-restart continuation, a model switch on the same native thread, and a
+fresh session that restored the original model. All four turns had fresh
+context telemetry. Both fixture browsers reconnected after recovery.
+[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
 
 **Pi.** Task 4 passed on the local packaged profile. Two Keycloak fixture
 users completed live turns against a self-hosted model using the standalone Pi worker. Both

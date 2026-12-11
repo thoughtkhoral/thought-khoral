@@ -1,10 +1,11 @@
 # Task 9 acceptance resumption plan — 2026-11-30
 
-**Current checkpoint.** The December 11 isolated live window verified a
-same-model effort switch, restored defaults, and fresh telemetry on all
-four completed turns. Second-model and denied-model coverage and aggregate
-Task 9 acceptance remain open.
-[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-effort-and-telemetry-checks--2026-12-11)
+**Current checkpoint.** The December 11 two-model live window verified a
+model switch on the same native thread, restored defaults, and fresh
+telemetry on all four turns. An earlier window verified a same-model
+effort switch. Live provider-denial behavior and aggregate Task 9
+acceptance remain open.
+[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
 
 **Earlier browser checkpoint.** The provider-isolated v3 retry accepted all four
 rendered checks from two fixture humans with zero Codex turns and verified

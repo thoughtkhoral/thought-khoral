@@ -1,5 +1,32 @@
 # Codex room conversations: cross-project status
 
+## Task 9 live model switch — 2026-12-11
+
+The supervised two-model fixture passed all four live cases with two fixture
+humans. The run used worker `4d2e3da`, platform runner `1095d47`, and root
+supervisor `a031131`.
+
+After the worker restart, `gpt-6.1-sol` resumed the baseline's native thread.
+The next turn switched to `gpt-6-sol` on that thread and returned the
+intervening public code. An explicit fresh conversation used a distinct
+native thread, restored `gpt-6.1-sol`, and returned the authorized room
+baseline. All four turns used medium effort and had distinct native turn IDs.
+
+All four public replies were committed and acknowledged. Each had fresh
+context telemetry matching the effective model and stored result. The targeted
+canary stayed out of the frozen contexts and replies. Both browsers verified
+the transcript and reconnected after all seven base services recovered. The
+supervisor removed the temporary provider network.
+
+An earlier two-model attempt stopped during network startup before allocating
+any tasks. Its retry reached the alternate turn, where the older worker
+rejected a native model-switch warning and published no reply. The warning
+was reproduced with the packaged CLI against a synthetic loopback provider,
+and the rebuilt worker passed that same offline scenario before this window.
+Live provider-denial handling, live tool and egress checks, registry image
+release, aggregate packaged-stack acceptance, and production acceptance
+remain open.
+
 ## Task 9 live effort and telemetry checks — 2026-12-11
 
 The supervised isolated fixture passed all four live cases with two fixture
@@ -18,9 +45,8 @@ worker acknowledgements. The targeted canary stayed out of every frozen
 context and reply. Both browsers verified the transcript and reconnected after
 base service recovery. The supervisor removed the temporary provider network.
 
-The fixture admitted one model. Second-model and denied-model coverage,
-live tool and egress checks, registry image release, aggregate
-packaged-stack acceptance, and production acceptance remain open.
+This window exercised one model. The later two-model window verified the
+live model switch and default restoration.
 
 ## Task 9 live conversation checks — 2026-12-10
 
@@ -216,7 +242,7 @@ no packaged/browser/live gate is closed by that approval.
 The provider-free history, recovery, and synthetic integration checks are
 recorded complete. Task 9 and milestone acceptance still require:
 
-- Live model changes and denied-model behavior without fallback.
+- Live provider-denial behavior without fallback.
 - Aggregate packaged-stack acceptance and live tool and egress isolation
   checks, followed by the final cross-project evidence and release review.
 

@@ -531,7 +531,8 @@ Runtime changes remain committed only on isolated local branches. Original check
 - [x] Run restart/recovery tests at each durable boundary: before thread creation, after submission intent, after thread/turn binding, after normalized completion, and after broker commit before acknowledgement. Validate counts structurally from receipts/app-server requests, not only model answers.
 - [x] After explicit opt-in activation with configured API-key access, run node scripts/smoke-codex-conversation.mjs --live. Have one human state a unique fact without invoking Codex, another address it, add intervening discussion, restart worker, continue, then explicitly reset. Verify same thread on resume and a distinct thread plus authorized room baseline on reset. Old public facts can remain available after reset; do not use model forgetting as proof of isolation.
 - [x] Change effort on the admitted model and verify runtime confirmation, preserved history, restored defaults, and fresh completed-turn telemetry. The platform runner tests cover the unavailable-telemetry state offline.
-- [ ] Exercise a second model if accessible and verify denied-model behavior without fallback. The December 11 live fixture admitted one model.
+- [x] Exercise an accessible second model and verify runtime confirmation and history on the same native thread. Restore the default model in a fresh session.
+- [ ] Verify live provider-denial behavior without fallback. Synthetic denial coverage passed offline.
 - [ ] Run live tool/egress isolation checks: model requests for shell, file access, external tools, and arbitrary destinations cannot execute; provider-key content cannot be read into a reply. If pinned CLI configuration cannot prove that restriction, keep Codex disabled and record the failure; do not bypass sandboxing to make the smoke pass.
 - [ ] Run existing contracts/gateway/UI/platform regressions and root spec/reference/identity gates. Review licenses, secret/session exclusion, contract pins, documentation/source links, accepted issue references, and independent worker build/release boundaries. Commit verification evidence before requesting release/deployment approval.
 
@@ -1151,6 +1152,16 @@ The same admitted model continued on its existing native thread at high
 effort, then restored medium effort in a fresh conversation on a distinct
 thread. All four live cases had fresh telemetry matching the effective model
 and the stored result. All four replies were public and acknowledged, and
-both fixture browsers reconnected after base recovery. The run covered one
-model and leaves second-model and denied-model checks open.
+both fixture browsers reconnected after base recovery. This window covered one
+model.
 [Live execution record](../../../docs/codex-conversation-status.md#task-9-live-effort-and-telemetry-checks--2026-12-11)
+
+### Isolated live model switch passed — 2026-12-11
+
+The two-model fixture switched from `gpt-6.1-sol` to `gpt-6-sol` at medium
+effort on the same native thread and returned the intervening public code.
+A fresh conversation restored the original model on a distinct native
+thread. All four turns had fresh context telemetry and acknowledged public
+replies. Both browsers reconnected after recovery. Live provider-denial
+behavior without fallback remains open.
+[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
