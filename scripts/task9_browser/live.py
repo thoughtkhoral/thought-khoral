@@ -140,12 +140,13 @@ class LiveEvidence(PacketEvidence):
         return rows
 
     def verify_catalog(self, commands):
-        selected, = self.policy['models']
-        require(selected['id'] == self.policy['model'], 'live catalog policy does not identify a single admitted model')
+        reviewed = self.policy['models']
+        admitted = {model['id']: set(model['reasoningEfforts']) for model in reviewed}
+        require(len(admitted) == len(reviewed), 'duplicate models in the reviewed live catalog')
         for actor in ('alice', 'bob'):
             models, defaults = self.read_catalog_and_defaults(actor, commands, room=self.room)
-            catalog_ready(models, defaults, selected['id'], set(selected['reasoningEfforts']),
-                          self.policy['reasoningEffort'], room=self.room, agent=CODEX_AGENT)
+            catalog_ready(models, defaults, admitted, self.policy['model'], self.policy['reasoningEffort'],
+                          catalog_revision=self.policy['catalogRevision'], room=self.room, agent=CODEX_AGENT)
 
     def preflight(self, commands, active_bindings):
         super().preflight(commands, active_bindings)

@@ -409,8 +409,9 @@ it can perform recovery. The runner receipt still requires the manual
 browser, native-session and policy evidence listed below.
 
 - [ ] Review the fresh exact operator packet and activation/provider/tool scope.
-  Use the configured admitted model and six efforts; a second model requires
-  admitted accessible capability or explicitly remains missing coverage.
+  Both fixture users must see the exact model and effort set, catalog
+  revision, and default pair in the reviewed broker policy. Exercise a
+  second model only with provider account access and record missing coverage.
 - [ ] Run real browser turn cases B2–B4 and L1–L3: two-human baseline/correction,
   targeted/cross-room exclusion, intervening delta, restart with same native
   thread, explicit New with distinct thread and room baseline, settings and usage.

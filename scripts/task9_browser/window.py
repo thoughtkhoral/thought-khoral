@@ -148,7 +148,7 @@ class BrowserWindow:
             with observation_gate(read_gate):
                 models, defaults = self.adapter.read_catalog_and_defaults(actor)
             with observation_gate(validation_gate):
-                catalog_ready(models, defaults, 'gpt-6.1-sol', EFFORTS, 'effort-medium',
+                catalog_ready(models, defaults, {'gpt-6.1-sol': EFFORTS}, 'gpt-6.1-sol', 'effort-medium',
                               room=FIXTURE_ROOM, agent=CODEX_AGENT)
         self.adapter.check_database_zero()
 

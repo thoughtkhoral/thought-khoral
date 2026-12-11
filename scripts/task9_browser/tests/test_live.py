@@ -10,13 +10,13 @@ from scripts.task9_browser.engine import PodmanSession
 from scripts.task9_browser.gates import GateError
 from scripts.task9_browser.lifecycle import Deadline, Phase, supervise
 from scripts.task9_browser.lease import LEASE_ENV, lease_entrypoint
-from scripts.task9_browser.live import LiveAdapter, LiveWindow, collect_worker_diagnostics, validate_live_authority, validate_live_project, validate_live_tasks
+from scripts.task9_browser.live import LiveAdapter, LiveEvidence, LiveWindow, collect_worker_diagnostics, validate_live_authority, validate_live_project, validate_live_tasks
 from scripts.task9_browser.packet import validate_authority
 from scripts.task9_browser.packet_evidence import BrowserEvidence
 from scripts.task9_browser.routes import validate_routes
 from scripts.task9_browser.runtime import FIXTURE_PROJECT
 from scripts.task9_browser.tests.test_window import EngineFixture
-from scripts.task9_browser.window import BROKER, OPT_IN, OWNER, POSTGRES, PROTECTED, PROXY, WORKER
+from scripts.task9_browser.window import BROKER, CODEX_AGENT, OPT_IN, OWNER, POSTGRES, PROTECTED, PROXY, WORKER
 
 
 ROOM = '41111111-1111-4111-8111-111111111111'
@@ -25,6 +25,52 @@ TASK = '43333333-3333-4333-8333-333333333333'
 
 
 class LiveTests(unittest.TestCase):
+    def test_both_humans_must_see_the_exact_reviewed_catalog_and_default(self):
+        evidence = object.__new__(LiveEvidence)
+        evidence.room = ROOM
+        evidence.policy = {
+            'catalogRevision': 'reviewed', 'model': 'baseline', 'reasoningEffort': 'effort-medium',
+            'models': [{'id': 'baseline', 'reasoningEfforts': ['effort-medium', 'effort-high']},
+                       {'id': 'alternate', 'reasoningEfforts': ['effort-low']}],
+        }
+        profile = 'thought-khoral.agent-conversation.v1'
+        catalog = {
+            'profileVersion': profile, 'catalogRevision': 'reviewed', 'nextCursor': None,
+            'data': [{'id': 'alternate', 'supportedReasoningEfforts': [{'id': 'effort-low'}]},
+                     {'id': 'baseline', 'supportedReasoningEfforts': [{'id': 'effort-high'}, {'id': 'effort-medium'}]}],
+        }
+        defaults = {
+            'profileVersion': profile, 'roomId': ROOM, 'agentId': CODEX_AGENT,
+            'selectedSettings': {'model': 'baseline', 'reasoningEffort': 'effort-medium',
+                                 'catalogRevision': 'reviewed'},
+        }
+        headers = (200, 'application/json', 'no-store')
+        reviewed = ((*headers, catalog), (*headers, defaults))
+        evidence.read_catalog_and_defaults = Mock(return_value=reviewed)
+        commands = object()
+        evidence.verify_catalog(commands)
+        self.assertEqual([call.args[0] for call in evidence.read_catalog_and_defaults.call_args_list],
+                         ['alice', 'bob'])
+        for name, edit in (
+            ('missing model', lambda body, _: body['data'].pop(0)),
+            ('extra model', lambda body, _: body['data'].append({'id': 'other'})),
+            ('duplicate model', lambda body, _: body['data'].append(body['data'][0])),
+            ('wrong effort', lambda body, _: body['data'][0]['supportedReasoningEfforts'][0].update(id='effort-high')),
+            ('duplicate effort', lambda body, _: body['data'][0]['supportedReasoningEfforts'].append({'id': 'effort-low'})),
+            ('pagination', lambda body, _: body.update(nextCursor='next')),
+            ('wrong default', lambda _, view: view['selectedSettings'].update(reasoningEffort='effort-high')),
+            ('wrong revision', lambda body, view: (body.update(catalogRevision='other'),
+                                                 view['selectedSettings'].update(catalogRevision='other'))),
+        ):
+            with self.subTest(case=name):
+                changed_catalog, changed_defaults = deepcopy((catalog, defaults))
+                edit(changed_catalog, changed_defaults)
+                evidence.read_catalog_and_defaults = Mock(side_effect=[
+                    reviewed, ((*headers, changed_catalog), (*headers, changed_defaults)),
+                ])
+                with self.assertRaises(GateError):
+                    evidence.verify_catalog(commands)
+
     def test_worker_diagnostics_retain_only_bounded_allowlisted_labels(self):
         valid = b'codex-native-failure phase=turn gate=notification_schema method=thread/tokenUsage/updated code=runtime_unavailable'
         unknown = b'codex-native-failure phase=turn gate=unknown_notification method=unknown code=runtime_unavailable'
