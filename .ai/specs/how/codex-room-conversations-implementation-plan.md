@@ -1165,3 +1165,19 @@ thread. All four turns had fresh context telemetry and acknowledged public
 replies. Both browsers reconnected after recovery. Live provider-denial
 behavior without fallback remains open.
 [Live execution record](../../../docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
+
+### Cross-project regression checkpoint — 2026-12-11
+
+Reran the component suites on the source revisions used by the two-model
+fixture. The contracts suite at `f1c8621` passed its fixture validation and
+release tests. The workspace UI at `29a9400` passed its contract checks and
+193 tests, with one skipped. The room gateway at `673294e` passed 160 tests
+against disposable PostgreSQL with the repository migrations applied. Its
+reference-agent integration test remained ignored.
+
+The mediator at `48a72bc` passed 65 tests in a disposable container with its
+own loopback ports. Its initial host run collided with the running room
+gateway's port. The platform runner at `1095d47` passed 60 focused tests.
+Repository references, specification hierarchy, the identity validator and
+its regression checks, and 68 supervisor tests passed after aligning the
+shared-volume rejection fixture with the current storage name.

@@ -131,7 +131,7 @@ class LiveTests(unittest.TestCase):
         for change in (
             lambda value: value['recoveryRender'].update(name='thought-khoral'),
             lambda value: value.update(stateVolume='shared-state'),
-            lambda value: value['protectedVolumes'].update(postgres='n2n_postgres-data'),
+            lambda value: value['protectedVolumes'].update(postgres='thought-khoral-postgres-data'),
             lambda value: value['activeRender']['networks']['fixture'].update(name='thought-khoral-network'),
             lambda value: value['activeRender']['services'][POSTGRES].update(container_name='shared-postgres'),
             lambda value: value['recoveryRender']['services'][BROKER].update(ports=['127.0.0.1:8080:8080']),
