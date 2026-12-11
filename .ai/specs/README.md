@@ -4,10 +4,11 @@
 direct brief citation, one-hop delegation, privacy, and replay in the opt-in
 packaged profile. [Requirements](what/multi-agent-mvp.md) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
-**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
-with two fixture humans and verified base recovery. The live-turn matrix,
-registry-image release and production acceptance remain open.
-[Browser execution record](../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
+**Codex Task 9.** On December 11, the isolated two-model fixture switched
+from `gpt-6.1-sol` to `gpt-6-sol` on the same native thread and restored the
+original model in a new session. All four live turns had fresh context
+telemetry. Live provider-denial handling remains unverified.
+[Live execution record](../../docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
 
 **Pi.** The local packaged profile passed two live turns against a self-hosted model with separate
 Keycloak fixture users. Both users saw each persisted reply after reload.

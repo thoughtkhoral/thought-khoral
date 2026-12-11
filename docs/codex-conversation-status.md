@@ -1,11 +1,114 @@
 # Codex room conversations: cross-project status
 
-**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
-with two fixture humans and verified base recovery. The live-turn matrix,
-registry-image release and production acceptance remain open.
-[Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
+## Task 9 live model switch — 2026-12-11
 
-The following dated notes record earlier attempts.
+The supervised two-model fixture passed all four live cases with two fixture
+humans. The run used worker `4d2e3da`, platform runner `1095d47`, and root
+supervisor `a031131`.
+
+After the worker restart, `gpt-6.1-sol` resumed the baseline's native thread.
+The next turn switched to `gpt-6-sol` on that thread and returned the
+intervening public code. An explicit fresh conversation used a distinct
+native thread, restored `gpt-6.1-sol`, and returned the authorized room
+baseline. All four turns used medium effort and had distinct native turn IDs.
+
+All four public replies were committed and acknowledged. Each had fresh
+context telemetry matching the effective model and stored result. The targeted
+canary stayed out of the frozen contexts and replies. Both browsers verified
+the transcript and reconnected after all seven base services recovered. The
+supervisor removed the temporary provider network.
+
+An earlier two-model attempt stopped during network startup before allocating
+any tasks. Its retry reached the alternate turn, where the older worker
+rejected a native model-switch warning and published no reply. The warning
+was reproduced with the packaged CLI against a synthetic loopback provider,
+and the rebuilt worker passed that same offline scenario before this window.
+Live provider-denial handling, live tool and egress checks, registry image
+release, aggregate packaged-stack acceptance, and production acceptance
+remain open.
+
+## Task 9 packaged provider-denial check — 2026-12-11
+
+The packaged worker at `4d2e3da` passed a provider-denial check against a
+synthetic loopback server with external networking disabled. The worker
+acknowledged a baseline on `gpt-6.1-sol`, restarted, and submitted one
+`gpt-6-sol` request on the same native thread. The server returned HTTP 403.
+The worker retained the failed turn, surfaced `runtime_unavailable`, and
+returned no reply artifact. Captured requests showed zero fallback requests
+and zero additional requests when the failed task was replayed. The
+provider error body stayed out of the result and logs.
+
+Both model requests succeeded with the current credential in the live
+two-model fixture. Live denial verification needs independent evidence that
+a fixture credential can use the baseline model and is denied the alternate
+model. Generic worker failures leave the provider's reason unclassified.
+
+## Task 9 live effort and telemetry checks — 2026-12-11
+
+The supervised isolated fixture passed all four live cases with two fixture
+humans. The run used worker `16e3c8e`, platform runner `8094928`, and root
+supervisor `a15a2e8`.
+
+The admitted model completed the baseline and post-restart continuation at
+medium effort, then continued on the same native thread at high effort and
+returned the intervening public code. An explicit fresh conversation used a
+different native thread, restored medium effort, and returned the authorized
+baseline. The worker recorded four distinct native turn IDs.
+
+All four replies had fresh context telemetry matching the effective model and
+the stored result. The broker committed all four public replies and received
+worker acknowledgements. The targeted canary stayed out of every frozen
+context and reply. Both browsers verified the transcript and reconnected after
+base service recovery. The supervisor removed the temporary provider network.
+
+This window exercised one model. The later two-model window verified the
+live model switch and default restoration.
+
+## Task 9 live conversation checks — 2026-12-10
+
+The supervised isolated fixture passed all three configured live cases
+with two fixture humans. The run used worker `16e3c8e`, platform runner
+`09271c0`, and root supervisor `6ab199a`.
+
+- The baseline returned both exact public fixture codes.
+- After a verified worker restart, the continuation returned the intervening
+  room code on the same native thread with a distinct turn ID.
+- An explicit fresh conversation returned the authorized room baseline on a
+  distinct native thread and restored the configured defaults.
+
+The broker committed all three public replies and the worker acknowledged
+them. The targeted canary stayed out of every frozen context and reply. Both
+browsers verified the transcript and reconnected after base service recovery.
+The supervisor removed the isolated provider network.
+
+This window covered the three conversation cases above. The December 11
+window added the same-model effort switch and telemetry checks.
+
+## Task 9 live baseline and continuation — 2026-12-09
+
+The supervised isolated fixture passed the first live Codex turn and the
+worker restart. Worker `521d0aa` returned both exact public fixture codes,
+and the broker committed and acknowledged the reply. The targeted canary
+stayed out of the turn context and reply.
+
+The continuation reused the baseline's native thread and bound a distinct
+turn, then failed with `context_mismatch` before publishing a reply. A
+provider-free restart and resume capture with the packaged Codex CLI showed
+a `thread/tokenUsage/updated` notification for the completed baseline turn
+before the continuation's `turn/start` response. Replaying that notification
+against the unchanged worker reproduced `context_mismatch` after the new
+turn was bound. The control continuation completed. The live run did not
+retain the raw notification stream.
+
+The supervisor verified base service recovery and browser reconnection and
+removed the provider network. That run ended before the continuation and
+fresh-conversation checks passed.
+
+## Earlier Task 9 checkpoints
+
+The provider-isolated v3 browser retry passed four checks with two fixture
+humans and verified base recovery.
+[Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
 
 The November 30 readiness check verified both fixture humans' browser access.
 The prepared packet retained the reviewed images and used a verified kernel
@@ -59,7 +162,8 @@ The subsequent [timed readiness run](task9-readiness-renewal-2026-11-25.md) pass
 without model calls. Codex/mediator are off after the check and seven base services
 are healthy. The [integration review](task9-compatibility-integration-review-2026-11-25.md)
 is complete and the [source bundle is published](task9-compatibility-integration-2026-11-25.md).
-Browser/provider/live and aggregate Task 9 remain open.
+Browser checks, live provider calls, and aggregate Task 9 acceptance were
+still open at that checkpoint.
 Canonical worker/platform mains now contain the reviewed corrections; other
 component runtime sources retain their prior inputs.
 
@@ -141,8 +245,9 @@ consumers and an exact packaged acceptance profile. The
 worker package/capture/preflight evidence. These branches were subsequently
 integrated and pushed on 2026-11-23; historical fixture pins and frozen acceptance
 inputs remain unchanged.
-The v3 retry later verified the provider-isolated browser scope. Live turns
-and aggregate packaged-stack acceptance remain open.
+The v3 retry later verified the provider-isolated browser scope. The
+December 10 and 11 windows verified isolated live conversation cases.
+Aggregate packaged-stack acceptance remains open.
 
 The [2026-11-20 approved acceptance procedure](../.ai/specs/how/task9-packaged-acceptance-2026-11-20.md)
 turns the remaining gates into an ordered review/run checklist. It identifies
@@ -153,17 +258,11 @@ no packaged/browser/live gate is closed by that approval.
 The provider-free history, recovery, and synthetic integration checks are
 recorded complete. Task 9 and milestone acceptance still require:
 
-- A separately authorized live multi-human check: an intervening room fact,
-  worker restart and continuation on the same thread, then an explicit fresh
-  session with the authorized room baseline.
-- Live model/effort changes, restored settings, denied-model behavior, and
-  context telemetry against the configured runtime.
-- Packaged-stack acceptance and live tool/egress isolation checks, followed by
-  the final cross-project evidence and release review.
+- Live provider-denial behavior without fallback.
+- Aggregate packaged-stack acceptance and live tool and egress isolation
+  checks, followed by the final cross-project evidence and release review.
 
-The POC must not be described as having live-provider, full-stack, or
-production-readiness evidence until the relevant gates are recorded. Task-level
-criteria and evidence are maintained in the coordinated plan.
+The coordinated plan maintains the task-level criteria and evidence.
 
 ## Later specification- and memory-guided workspace
 

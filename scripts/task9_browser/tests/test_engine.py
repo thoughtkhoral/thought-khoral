@@ -49,3 +49,19 @@ class EngineTests(unittest.TestCase):
             item['Config']['Labels'][RUN_LABEL]='other-run'
             with self.assertRaises(GateError):
                 engine.create(WORKER,timeout_seconds=75,recovery=False)
+
+    def test_isolated_project_inventory_rejects_shared_container(self):
+        project = 'thought-khoral-task9-fixture'
+        render = {'name': project, 'services': {WORKER: {}}}
+        with TemporaryDirectory() as tmp:
+            cfg = ComposeSnapshot(render, Path(tmp)/'active.json')
+            item = {'Id': 'a'*64, 'Name': f'{project}_{WORKER}_1',
+                    'Config': {'Labels': {'com.docker.compose.project': project,
+                                          'com.docker.compose.service': WORKER}}}
+            commands = Commands(item)
+            session = PodmanSession(commands, cfg, cfg, 'fixture-run', render['services'], None)
+            self.assertEqual(session.inventory(), {WORKER: item})
+            self.assertIn(f'{project}_{WORKER}_1', commands.called[-1])
+            item['Config']['Labels']['com.docker.compose.project'] = 'thought-khoral'
+            with self.assertRaises(GateError):
+                session.inventory()

@@ -33,7 +33,7 @@ def validate_authority(packet, *, activate):
             'activation approval missing')
 
 
-def build_window(packet):
+def build_window(packet, *, evidence_type=PacketEvidence, adapter_type=LocalAdapter, window_type=BrowserWindow):
     directory = Path(packet['runDirectory'])
     require(directory.is_absolute(), 'absolute run directory required')
     sources = {Path(path): head for path, head in packet['sources'].items()}
@@ -63,28 +63,29 @@ def build_window(packet):
                  'CONTAINER_HOST', 'CONTAINER_CONNECTION', 'CONTAINER_SSHKEY', 'XDG_CONFIG_HOME', 'XDG_RUNTIME_DIR'}
     environment = {key:value for key,value in os.environ.items() if key in host_keys}
     environment.update(extras)
-    binding = PacketEvidence(directory=directory, sources=sources, platform=packet['platformSource'],
+    environment['PYTHONDONTWRITEBYTECODE'] = '1'
+    binding = evidence_type(directory=directory, sources=sources, platform=packet['platformSource'],
               pg_id=packet['protectedPostgresId'], probe_image=packet['probeImage'], state_volume=packet['stateVolume'],
               active_snapshot=active, recovery_render=packet['recoveryRender'], fixture_passwords=packet['fixturePasswords'])
-    local = LocalAdapter(BoundedCommands(environment=environment), active, recovery,
+    local = adapter_type(BoundedCommands(environment=environment), active, recovery,
                          packet['runId'], directory, frozen, packet['images'], packet['networks'], binding,
                          protected_volumes=packet['protectedVolumes'])
     inputs = WindowInputs(packet['runtimeBindings']['active'], packet['runtimeBindings']['recovery'],
                           packet['dependencies'], packet['firewallSha256'])
-    return BrowserWindow(local, inputs)
+    return window_type(local, inputs)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def run_packet(argv, *, validator, builder, description, provider_calls):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('packet', type=Path)
     parser.add_argument('--sha256', required=True)
-    parser.add_argument('--activate', action='store_true', help='execute the approved no-turn window')
+    parser.add_argument('--activate', action='store_true', help='execute the reviewed window')
     args = parser.parse_args(argv)
     stage = 'packet'
     try:
         packet = read_reviewed_packet(args.packet, args.sha256)
-        validate_authority(packet, activate=args.activate)
-        window = build_window(packet)
+        validator(packet, activate=args.activate)
+        window = builder(packet, args.sha256)
         stage = 'operator-lock'
         state_root = (Path.home()/'.local/state/thoughtkhoral/task9').resolve(strict=True)
         root_mode = state_root.stat()
@@ -110,7 +111,7 @@ def main(argv=None):
             with termination_signals():
                 result = supervise(window, lambda: Deadline(3600, 600))
             receipt = {**asdict(result), 'packetSha256': args.sha256, 'attempt':packet['runId'],
-                       'providerCallsApproved':False, 'toolProbesApproved':False,
+                       'providerCallsApproved':provider_calls, 'toolProbesApproved':False,
                        'baseRecoveryVerified':window.recovery_verified and 'base' not in result.recovery_errors,
                        'exitCode':result.exit_code}
             write_private(Path(packet['runDirectory'])/'execution-receipt.private.json', json.dumps(receipt).encode())
@@ -120,6 +121,11 @@ def main(argv=None):
     except (Exception, KeyboardInterrupt) as error:
         print(json.dumps({'status':'failed', 'stage':stage, 'errorType':type(error).__name__}), file=sys.stderr)
         return 1
+
+
+def main(argv=None):
+    return run_packet(argv, validator=validate_authority, builder=lambda packet, _: build_window(packet),
+                      description=__doc__, provider_calls=False)
 
 
 if __name__ == '__main__':

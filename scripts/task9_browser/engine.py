@@ -6,19 +6,23 @@ import shlex
 
 from .gates import require
 from .lease import verify_lease
-from .runtime import image_id, verify_bindings
+from .runtime import BASE_PROJECT, FIXTURE_PROJECT, image_id, verify_bindings
 from .window import AGENT_NS, ATTEMPT_ORDER, OPT_IN, OWNER, PROTECTED
 
 RUN_LABEL = 'org.thoughtkhoral.task9-browser-run'
 
 
-def container_name(service):
-    return service if service in {OWNER, AGENT_NS} else f'thought-khoral_{service}_1'
+def container_name(service, project=BASE_PROJECT):
+    if service in {OWNER, AGENT_NS} and project == BASE_PROJECT:
+        return service
+    return f'{project}_{service}_1'
 
 
 class PodmanSession:
     def __init__(self, commands, active, recovery, run_id, services, deadline, source_inputs=None):
         require(re.fullmatch(r'[A-Za-z0-9-]+', run_id), 'invalid run identity')
+        self.project = active.reviewed.get('name', BASE_PROJECT) if active is not None else BASE_PROJECT
+        require(self.project in {BASE_PROJECT, FIXTURE_PROJECT}, 'invalid Compose project')
         self.commands = commands
         self.active = active
         self.recovery = recovery
@@ -40,8 +44,8 @@ class PodmanSession:
     def _attempt_owned(self, name, item):
         require(name in ATTEMPT_ORDER, 'protected or unreviewed container')
         labels = item['Config']['Labels']
-        require(labels.get(RUN_LABEL) == self.run_id and labels.get('com.docker.compose.project') == 'thought-khoral' and
-                labels.get('com.docker.compose.service') == name and item['Name'].lstrip('/') == container_name(name),
+        require(labels.get(RUN_LABEL) == self.run_id and labels.get('com.docker.compose.project') == self.project and
+                labels.get('com.docker.compose.service') == name and item['Name'].lstrip('/') == container_name(name, self.project),
                 'container not owned by this attempt')
         require(re.fullmatch(r'[a-f0-9]{64}', item['Id']), 'container identifier is not exact')
 
@@ -65,7 +69,7 @@ class PodmanSession:
         args = ['podman-compose', '-f', str(snapshot.path), '--podman-run-args', shlex.join(create_args),
                 'up', '--no-build', '--pull', 'never', '--no-recreate', '--no-start', '--no-deps', name]
         self.commands.run(args, timeout=30, shutdown=self.shutdown)
-        item = self.inspect(container_name(name))
+        item = self.inspect(container_name(name, self.project))
         self._attempt_owned(name, item)
         rendered_image = snapshot.reviewed['services'][name]['image']
         require(image_id(item['Image']) == image_id(rendered_image) and not item['State']['Running'],
@@ -102,13 +106,13 @@ class PodmanSession:
     def inventory(self):
         result = {}
         for name in self.services:
-            item = self.inspect(container_name(name), missing=True)
+            item = self.inspect(container_name(name, self.project), missing=True)
             if item is None:
                 continue
             labels = item['Config']['Labels']
-            require(labels.get('com.docker.compose.project') == 'thought-khoral' and
+            require(labels.get('com.docker.compose.project') == self.project and
                     labels.get('com.docker.compose.service') == name and
-                    item['Name'].lstrip('/') == container_name(name), 'unexpected container ownership')
+                    item['Name'].lstrip('/') == container_name(name, self.project), 'unexpected container ownership')
             result[name] = item
         return result
 
@@ -132,7 +136,7 @@ class PodmanSession:
 
     def stop_attempt_service(self, name, captured):
         require(name in OPT_IN, 'unexpected opt-in stop target')
-        item = self.inspect(container_name(name), missing=True)
+        item = self.inspect(container_name(name, self.project), missing=True)
         if item and item['State']['Running']:
             require(self._can_recover(name, item, {name: captured}), 'cannot stop unowned container')
             self.stop(item['Id'])

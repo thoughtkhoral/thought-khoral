@@ -529,8 +529,10 @@ Runtime changes remain committed only on isolated local branches. Original check
 
 - [x] Run a provider-free integration with Maya's ordinary public fact, Leo's ordinary public correction, a targeted secret, and a later explicit Codex invocation. Inspect packet baseline/delta, trigger/source IDs, room reply, and failure projections. Assert public history is present, secret absent, duplicate requests produce one logical turn, and another room cannot bind its conversation ID.
 - [x] Run restart/recovery tests at each durable boundary: before thread creation, after submission intent, after thread/turn binding, after normalized completion, and after broker commit before acknowledgement. Validate counts structurally from receipts/app-server requests, not only model answers.
-- [ ] After explicit opt-in activation with configured API-key access, run node scripts/smoke-codex-conversation.mjs --live. Have one human state a unique fact without invoking Codex, another address it, add intervening discussion, restart worker, continue, then explicitly reset. Verify same thread on resume and a distinct thread plus authorized room baseline on reset. Old public facts can remain available after reset; do not use model forgetting as proof of isolation.
-- [ ] Change model/effort between turns and verify runtime confirmation, preserved history, restored defaults, denied model errors without fallback, and last-request telemetry/unavailable state. Exercise a second model only if accessible and record any unavailable coverage.
+- [x] After explicit opt-in activation with configured API-key access, run node scripts/smoke-codex-conversation.mjs --live. Have one human state a unique fact without invoking Codex, another address it, add intervening discussion, restart worker, continue, then explicitly reset. Verify same thread on resume and a distinct thread plus authorized room baseline on reset. Old public facts can remain available after reset; do not use model forgetting as proof of isolation.
+- [x] Change effort on the admitted model and verify runtime confirmation, preserved history, restored defaults, and fresh completed-turn telemetry. The platform runner tests cover the unavailable-telemetry state offline.
+- [x] Exercise an accessible second model and verify runtime confirmation and history on the same native thread. Restore the default model in a fresh session.
+- [ ] Verify live provider-denial behavior without fallback with a credential that can use the baseline model and has a confirmed restriction on the alternate model. The packaged loopback check verified one denied request, zero fallback or replay requests, and no reply artifact. [Packaged denial evidence](../../../docs/codex-conversation-status.md#task-9-packaged-provider-denial-check--2026-12-11)
 - [ ] Run live tool/egress isolation checks: model requests for shell, file access, external tools, and arbitrary destinations cannot execute; provider-key content cannot be read into a reply. If pinned CLI configuration cannot prove that restriction, keep Codex disabled and record the failure; do not bypass sandboxing to make the smoke pass.
 - [ ] Run existing contracts/gateway/UI/platform regressions and root spec/reference/identity gates. Review licenses, secret/session exclusion, contract pins, documentation/source links, accepted issue references, and independent worker build/release boundaries. Commit verification evidence before requesting release/deployment approval.
 
@@ -1122,3 +1124,60 @@ actual published sources and CI URLs. Historical source identities are not
 rewritten. This closes source integration/publication only; browser/provider/live
 and aggregate Task 9 acceptance remain open. No service activation or model call
 was performed.
+
+### Isolated live conversation checks passed — 2026-12-10
+
+Two fixture humans verified the live baseline, continuation on the same
+native thread after a worker restart, and an explicit fresh conversation
+with restored defaults. All three replies persisted, the targeted canary
+stayed out of the frozen contexts and replies, and both browsers reconnected
+after base service recovery. The remaining live cases, registry image release,
+and aggregate Task 9 acceptance stay open.
+[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-conversation-checks--2026-12-10)
+
+### Provider-free publication checks — 2026-12-10
+
+The pre-publication checks passed 54 worker tests at `16e3c8e`, 58 platform
+tests at `09271c0`, and 67 root supervisor tests at `5d7c686`. Three additional
+platform cleanup tests passed in a disposable Linux network namespace using
+the pinned historical fixture sources. The test container used an init
+process to reap orphaned children. Each case verified removal of the
+fixture's child processes, PostgreSQL container, and temporary state after
+an injected assertion failure, SIGTERM, or SIGINT. Both room gateways kept
+their original start times. The disposable runners and test image were removed.
+
+### Isolated live effort and telemetry checks passed — 2026-12-11
+
+The same admitted model continued on its existing native thread at high
+effort, then restored medium effort in a fresh conversation on a distinct
+thread. All four live cases had fresh telemetry matching the effective model
+and the stored result. All four replies were public and acknowledged, and
+both fixture browsers reconnected after base recovery. This window covered one
+model.
+[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-effort-and-telemetry-checks--2026-12-11)
+
+### Isolated live model switch passed — 2026-12-11
+
+The two-model fixture switched from `gpt-6.1-sol` to `gpt-6-sol` at medium
+effort on the same native thread and returned the intervening public code.
+A fresh conversation restored the original model on a distinct native
+thread. All four turns had fresh context telemetry and acknowledged public
+replies. Both browsers reconnected after recovery. Live provider-denial
+behavior without fallback remains open.
+[Live execution record](../../../docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
+
+### Cross-project regression checkpoint — 2026-12-11
+
+Reran the component suites on the source revisions used by the two-model
+fixture. The contracts suite at `f1c8621` passed its fixture validation and
+release tests. The workspace UI at `29a9400` passed its contract checks and
+193 tests, with one skipped. The room gateway at `673294e` passed 160 tests
+against disposable PostgreSQL with the repository migrations applied. Its
+reference-agent integration test remained ignored.
+
+The mediator at `48a72bc` passed 65 tests in a disposable container with its
+own loopback ports. Its initial host run collided with the running room
+gateway's port. The platform runner at `1095d47` passed 60 focused tests.
+Repository references, specification hierarchy, the identity validator and
+its regression checks, and 68 supervisor tests passed after aligning the
+shared-volume rejection fixture with the current storage name.

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 import socket
 import struct
-import sys
 
 HEADER = struct.Struct('=IHHII')
 ROUTE = struct.Struct('=BBBBBBBBI')
@@ -75,17 +74,27 @@ def _u32(data):
     return struct.unpack('=I', data)[0]
 
 
-def validate_routes(routes, interface_ids, subnets=None):
+def validate_routes(routes, interface_ids, subnets=None, *, provider_default=None):
+    defaults = 0
     for route in routes:
         attrs = _unique_attrs(route['attributes'])
+        family = route['family']
+        table = _u32(attrs[15]) if 15 in attrs else route['table']
+        prefix = route['destinationPrefixLength']
+        if provider_default is not None and prefix == 0:
+            index, gateway = provider_default
+            if (family != IPV4 or table != 254 or route['type'] != 1 or route['sourcePrefixLength'] or route['tos']
+                    or attrs.keys() - {4, 5, 6, 12, 15, 20}
+                    or attrs.get(4) != struct.pack('=I', index) or index not in interface_ids
+                    or attrs.get(5) != ipaddress.IPv4Address(gateway).packed):
+                raise ValueError('unexpected provider default route')
+            defaults += 1
+            continue
         if attrs.keys() - {1, 4, 6, 7, 12, 15, 20}:
             raise ValueError('route has unsupported attributes or indirect forwarding')
-        family = route['family']
         kinds = {IPV4: 32, IPV6: 128}
-        table = _u32(attrs[15]) if 15 in attrs else route['table']
         if table not in {254, 255} or family not in kinds or route['sourcePrefixLength'] or route['tos']:
             raise ValueError('unsupported routing table, family or selector')
-        prefix = route['destinationPrefixLength']
         if route['type'] not in {1, 2, 3, 5} or not 0 < prefix <= kinds[family]:
             raise ValueError('route kind or default route is outside the reviewed networks')
         if 4 not in attrs or _u32(attrs[4]) not in interface_ids or 1 not in attrs:
@@ -98,6 +107,8 @@ def validate_routes(routes, interface_ids, subnets=None):
             multicast = table == 255 and route['type'] == 5 and destination == ipaddress.ip_network('ff00::/8')
             if not multicast and not any(destination.version == subnet.version and destination.subnet_of(subnet) for subnet in allowed):
                 raise ValueError('route destination is outside the verified interface subnets')
+    if provider_default is not None and defaults != 1:
+        raise ValueError('expected exactly one provider default route')
 
 
 def validate_rules(rules):
@@ -126,7 +137,7 @@ def validate_rules(rules):
         raise ValueError('missing built-in routing rules')
 
 
-def inspect(expected_interfaces):
+def inspect(expected_interfaces, provider=None):
     routes = []
     for body in dump(26, 24, bytes(12)):
         family, destination, source, tos, table, protocol, scope, route_type, flags = ROUTE.unpack_from(body)
@@ -158,7 +169,12 @@ def inspect(expected_interfaces):
                                             subnet.subnet_of(ipaddress.ip_network('fe80::/10'))):
                     raise ValueError('interface address has an unsafe prefix')
                 subnets[address['index']].append(subnet)
-    validate_routes(routes, set(subnets), subnets)
+    default = None
+    if provider is not None:
+        mac, gateway = provider
+        index, = (int(link['ifindex']) for link in interfaces.values() if link['address'].lower() == mac.lower())
+        default = (index, gateway)
+    validate_routes(routes, set(subnets), subnets, provider_default=default)
     validate_rules(rules)
     forwarding = {family: Path(path).read_text().strip() != '0' for family, path in {
         'ipv4': '/proc/sys/net/ipv4/ip_forward',
@@ -169,4 +185,9 @@ def inspect(expected_interfaces):
 
 
 if __name__ == '__main__':
-    print(json.dumps(inspect(sys.argv[1:]), sort_keys=True))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('interfaces', nargs='+')
+    parser.add_argument('--provider-default', nargs=2, metavar=('MAC', 'GATEWAY'))
+    args = parser.parse_args()
+    print(json.dumps(inspect(args.interfaces, args.provider_default), sort_keys=True))

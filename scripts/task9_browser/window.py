@@ -5,10 +5,11 @@ sequencing runs with a disposable fixture adapter in the offline lifecycle tests
 """
 from dataclasses import dataclass
 from datetime import timedelta
+import time
 
 from .execution import engine_runtime_limit
 from .gates import GateError, ObservationGate, catalog_ready, observation_gate, remove_owned, require, validate_firewall
-from .runtime import verify_inventory, verify_namespace
+from .runtime import ipv6_addresses_ready, verify_inventory, verify_namespace
 
 PROJECT = 'thought-khoral-'
 POSTGRES, KEYCLOAK, MEMORY, BROKER, UI, REFERENCE, AGENT_NS, MEDIATOR, OWNER, PROXY, WORKER = (
@@ -51,11 +52,14 @@ class BrowserWindow:
 
     def preflight(self):
         items = self.adapter.preflight(self.inputs)
-        self.original_expected = self.adapter.resolve_runtime(self.inputs.recovery, {name: items[name]['Id'] for name in BASE})
+        self.original_expected = self.adapter.resolve_runtime(self.initial_bindings(items), {name: items[name]['Id'] for name in BASE})
         self.original = verify_inventory({name: items[name] for name in BASE}, self.original_expected)
         require(all(not items[name]['State']['Running'] for name in OPT_IN if name in items), 'opt-in services running in preflight')
         self.authorized = {name: item['Id'] for name, item in items.items() if name not in PROTECTED}
         self.adapter.check_quiescence(shutdown=False)
+
+    def initial_bindings(self, items):
+        return self.inputs.recovery
 
     def arm_watchdog(self, deadline):
         self.adapter.arm_watchdog(deadline, OPT_IN)
@@ -87,21 +91,38 @@ class BrowserWindow:
             self.started[name] = identifier
             self.adapter.wait_running(name, identifier, self.inputs.active[name]['healthcheck'])
             if name == OWNER:
-                self.isolation_baseline = self._isolation(identifier)
+                self.isolation_baseline = self._wait_for_isolation_baseline(identifier, deadline)
             if name in {PROXY, WORKER, AGENT_NS}:
                 require(self._isolation(self.started[OWNER]) == self.isolation_baseline,
                         'provider namespace changed during startup')
 
-    def _isolation(self, identifier):
+    def _wait_for_isolation_baseline(self, identifier, deadline):
+        cutoff = deadline.clock() + deadline.timeout(10)
+        while deadline.clock() < cutoff:
+            sample = self._isolation(identifier, allow_tentative=True)
+            if sample is not None:
+                return sample
+            remaining = cutoff - deadline.clock()
+            if remaining > 0:
+                time.sleep(min(.1, remaining))
+        raise TimeoutError('IPv6 duplicate address detection did not settle')
+
+    def _isolation(self, identifier, *, allow_tentative=False):
         snapshot, attachments, dns_servers, rules = self.adapter.inspect_isolation(identifier)
-        verify_namespace(snapshot, attachments, dns_servers, self.network_ids)
+        self.verify_network(snapshot, attachments, dns_servers)
         require(rules.keys() == self.inputs.firewall_sha256.keys() == {'ipv4', 'ipv6'}, 'missing firewall family')
         for family, output in rules.items():
             validate_firewall(output, self.inputs.firewall_sha256[family])
         # Actual addresses, routes, rules and interfaces are compared, without
         # variable address lifetimes or route counters in the stable identity.
         self.adapter.retain_isolation_sample(snapshot, attachments)
+        if not ipv6_addresses_ready(snapshot):
+            require(allow_tentative, 'IPv6 address became tentative after baseline')
+            return None
         return self.adapter.isolation_identity(snapshot, attachments)
+
+    def verify_network(self, snapshot, attachments, dns_servers):
+        verify_namespace(snapshot, attachments, dns_servers, self.network_ids)
 
     def sample(self, deadline):
         with observation_gate(ObservationGate.INVENTORY):
@@ -116,6 +137,10 @@ class BrowserWindow:
                 require(inventory[name]['Config']['Timeout'] == seconds, 'engine timeout changed')
         with observation_gate(ObservationGate.ISOLATION):
             require(self._isolation(self.started[OWNER]) == self.isolation_baseline, 'namespace or isolation drift')
+        self.sample_application()
+        self.runtime_baseline = baseline
+
+    def sample_application(self):
         for actor, read_gate, validation_gate in (
             ('alice', ObservationGate.ALICE_CATALOG_READ, ObservationGate.ALICE_CATALOG_VALIDATION),
             ('bob', ObservationGate.BOB_CATALOG_READ, ObservationGate.BOB_CATALOG_VALIDATION),
@@ -123,10 +148,9 @@ class BrowserWindow:
             with observation_gate(read_gate):
                 models, defaults = self.adapter.read_catalog_and_defaults(actor)
             with observation_gate(validation_gate):
-                catalog_ready(models, defaults, 'gpt-6.1-sol', EFFORTS, 'effort-medium',
+                catalog_ready(models, defaults, {'gpt-6.1-sol': EFFORTS}, 'gpt-6.1-sol', 'effort-medium',
                               room=FIXTURE_ROOM, agent=CODEX_AGENT)
         self.adapter.check_database_zero()
-        self.runtime_baseline = baseline
 
     def set_ready(self, ready):
         self.adapter.set_ready(ready)
@@ -163,9 +187,12 @@ class BrowserWindow:
             expected = self.adapter.resolve_runtime({name: self.inputs.active[name] for name in BASE}, self.started)
         verify_inventory({name: inventory[name] for name in BASE}, expected,
                          protected={name: self.original[name] for name in PROTECTED})
-        self.adapter.check_quiescence(shutdown=True)
+        self.check_recovery_work()
         self.adapter.verify_restored_browser()
         self.recovery_verified = True
+
+    def check_recovery_work(self):
+        self.adapter.check_quiescence(shutdown=True)
 
     def disarm_watchdog(self):
         self.adapter.disarm_watchdog()

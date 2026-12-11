@@ -75,7 +75,8 @@ def check_services(inventory, configured_healthchecks):
             require(state.get('Health', {}).get('Status') == 'healthy', f'{name}: configured healthcheck failed')
 
 
-def catalog_ready(models, defaults, model, efforts, effort, *, room=None, agent=None):
+def catalog_ready(models, defaults, admitted, default_model, default_effort, *,
+                  catalog_revision=None, room=None, agent=None):
     for status, content_type, cache_control, _ in (models, defaults):
         require(status == 200 and content_type.split(';', 1)[0] == 'application/json', 'catalog/defaults request failed')
         require('no-store' in {part.strip().lower() for part in cache_control.split(',')}, 'catalog/defaults response can be cached')
@@ -87,12 +88,19 @@ def catalog_ready(models, defaults, model, efforts, effort, *, room=None, agent=
         require(all(body.get('profileVersion') == 'thought-khoral.agent-conversation.v1'
                     for body in (catalog, projection)), 'unexpected conversation profile')
     options = catalog.get('data', [])
-    require(len(options) == 1 and options[0]['id'] == model and not catalog.get('nextCursor'), 'admitted model mismatch')
-    actual_efforts = [option['id'] for option in options[0]['supportedReasoningEfforts']]
-    require(set(actual_efforts) == efforts and len(actual_efforts) == len(efforts), 'admitted efforts mismatch')
+    observed_ids = [option['id'] for option in options]
+    require(len(observed_ids) == len(admitted) and set(observed_ids) == admitted.keys()
+            and not catalog.get('nextCursor'), 'admitted model mismatch')
+    for option in options:
+        expected = admitted[option['id']]
+        actual = [effort['id'] for effort in option['supportedReasoningEfforts']]
+        require(set(actual) == expected and len(actual) == len(expected), 'admitted efforts mismatch')
     pair = defaults[3]['selectedSettings']
     revision = catalog.get('catalogRevision')
-    require(bool(revision) and pair == {'model': model, 'reasoningEffort': effort, 'catalogRevision': revision}, 'default pair mismatch')
+    require(bool(revision) and (catalog_revision is None or revision == catalog_revision), 'catalog revision mismatch')
+    require(default_effort in admitted.get(default_model, ())
+            and pair == {'model': default_model, 'reasoningEffort': default_effort, 'catalogRevision': revision},
+            'default pair mismatch')
 
 
 def remove_owned(dependencies, inventory, stop, remove):

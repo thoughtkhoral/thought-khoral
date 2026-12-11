@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -16,6 +18,61 @@ def write(path, data):
 
 
 class PacketEvidenceTests(unittest.TestCase):
+    def test_only_matching_terminal_mediator_records_are_quiescent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'mediator').mkdir()
+            binding = object.__new__(PacketEvidence)
+            binding.state_volume = 'volume'
+            binding.probe_image = 'image'
+            room = '11111111-1111-4111-8111-111111111111'
+            task = '22222222-2222-4222-8222-222222222222'
+            path = root/'mediator'/f'{task}.json'
+            record = {
+                'lease': 'lease', 'sources': [], 'phase': 'interrupted',
+                'binding': {'taskId': task, 'roomId': room},
+                'result': None, 'runtime_binding': None, 'ack': None,
+                'update': {'taskId': task, 'kind': 'failed', 'data': {'code': 'runtime_unavailable'}},
+            }
+
+            def probe(commands, args, *, shutdown):
+                if '--user=10003:10003' in args:
+                    return (b'{"pendingReceipts":0,"pendingConversations":0,"foreignReceipts":0,"foreignConversations":0}'
+                            if shutdown else b'{"conversations":0,"receipts":0}')
+                script, *scope = args[args.index('-c') + 1:]
+                result = subprocess.run([sys.executable, '-c', script.replace('/source', tmp), *scope],
+                                        capture_output=True)
+                if result.returncode:
+                    raise GateError('mediator probe failed')
+                return result.stdout
+
+            binding._isolated_probe = probe
+            write(path, record)
+            with self.assertRaises(GateError):
+                binding.check_worker_and_mediator_quiescence(None, shutdown=False)
+            binding.check_worker_and_mediator_quiescence(None, shutdown=True, retained_room=room,
+                                                         terminal_tasks={task: 'failed'})
+            for candidate, state in (
+                (record, 'completed'),
+                (dict(record, phase='submission-intent'), 'failed'),
+                (dict(record, result={'unexpected': 'replayable output'}), 'failed'),
+                (dict(record, binding={'taskId': task, 'roomId': 'other'}), 'failed'),
+                (dict(record, binding={'taskId': 'other', 'roomId': room}), 'failed'),
+            ):
+                with self.subTest(candidate=candidate, state=state):
+                    write(path, candidate)
+                    with self.assertRaises(GateError):
+                        binding.check_worker_and_mediator_quiescence(None, shutdown=True, retained_room=room,
+                                                                     terminal_tasks={task: state})
+            result = {'kind': 'conversation-reply.v1'}
+            write(path, dict(record, phase='acknowledged', result=result, runtime_binding={},
+                             update={'taskId': task, 'kind': 'completed', 'data': result}, ack={'taskId': task}))
+            binding.check_worker_and_mediator_quiescence(None, shutdown=True, retained_room=room,
+                                                         terminal_tasks={task: 'completed'})
+            with self.assertRaises(GateError):
+                binding.check_worker_and_mediator_quiescence(None, shutdown=True, retained_room=room,
+                                                             terminal_tasks={})
+
     def test_rejects_symlink_or_unshared_permission(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'input.json'

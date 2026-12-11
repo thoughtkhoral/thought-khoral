@@ -1,8 +1,14 @@
 """Checks at the boundary between reviewed inputs and a running local stack."""
 import ipaddress
 import re
+import struct
 
 from .gates import check_services, require
+from .routes import validate_routes
+
+
+BASE_PROJECT = 'thought-khoral'
+FIXTURE_PROJECT = 'thought-khoral-task9-fixture'
 
 
 def image_id(value):
@@ -20,8 +26,9 @@ def _ports_are_loopback(ports):
     return True
 
 
-def validate_render(render, images, internal_networks, external_volumes):
-    require(render['name'] == 'thought-khoral', 'unexpected Compose project')
+def validate_render(render, images, internal_networks, external_volumes, *, project=BASE_PROJECT):
+    require(project in {BASE_PROJECT, FIXTURE_PROJECT} and render['name'] == project,
+            'unexpected Compose project')
     services = render['services']
     require(services.keys() == images.keys(), 'unexpected service inventory')
     for name, image in images.items():
@@ -35,6 +42,21 @@ def validate_render(render, images, internal_networks, external_volumes):
     for name, actual_name in external_volumes.items():
         volume = render['volumes'][name]
         require(volume.get('external') is True and volume.get('name') == actual_name, 'protected volume binding changed')
+
+
+def ipv6_addresses_ready(snapshot):
+    # Linux IFA_FLAGS is a native-endian uint32 on our local netlink wire.
+    ready = True
+    for address in snapshot['addresses']:
+        if address.get('family') != 10:
+            continue
+        attributes = [item['value'] for item in address['attributes'] if item['type'] == 8]
+        require(len(attributes) == 1 and re.fullmatch(r'[0-9a-f]{8}', attributes[0]),
+                'IPv6 address flags unavailable')
+        flags, = struct.unpack('=I', bytes.fromhex(attributes[0]))
+        require(not flags & 0x08, 'IPv6 duplicate address detection failed')
+        ready = ready and not flags & 0x40
+    return ready
 
 
 def _mounts(items):
@@ -66,13 +88,14 @@ def verify_inventory(inventory, expected, *, baseline=None, protected=None):
     return fingerprint
 
 
-def verify_namespace(snapshot, attachments, dns_servers, expected_network_ids):
+def verify_namespace(snapshot, attachments, dns_servers, expected_network_ids, *, provider_network=None):
     """Bind the in-namespace observations to the engine's exact network endpoints."""
     require(len(attachments) == 2 and {name: item['id'] for name, item in attachments.items()} == expected_network_ids,
             'provider namespace attachments differ from the reviewed networks')
     endpoints = {}
-    for attachment in attachments.values():
-        require(attachment['internal'] is True, 'non-internal network attachment')
+    require(provider_network is None or provider_network in attachments, 'missing reviewed provider network')
+    for name, attachment in attachments.items():
+        require(attachment['internal'] is (name != provider_network), 'unexpected network isolation')
         mac = attachment['mac'].lower()
         require(mac and mac not in endpoints, 'duplicate or missing network endpoint')
         address = ipaddress.ip_interface(attachment['address'])
@@ -84,10 +107,11 @@ def verify_namespace(snapshot, attachments, dns_servers, expected_network_ids):
                     'unreviewed bridge gateway metadata')
             require('routesAllTables' in snapshot, 'kernel route dump required for bridge metadata')
         endpoints[mac] = address
-    for route in snapshot.get('routesAllTables', []):
-        require(not (route['type'] == 1 and route['destinationPrefixLength'] == 0) and
-                not {attr['type'] for attr in route['attributes']} & {5, 9, 18, 21, 22, 30},
-                'kernel has a default or indirect route')
+    if provider_network is None:
+        for route in snapshot.get('routesAllTables', []):
+            require(not (route['type'] == 1 and route['destinationPrefixLength'] == 0) and
+                    not {attr['type'] for attr in route['attributes']} & {5, 9, 18, 21, 22, 30},
+                    'kernel has a default or indirect route')
     nonloopback = [info for name, info in snapshot['interfaces'].items() if name != 'lo']
     active = {info['address'].lower(): int(info['ifindex']) for info in nonloopback}
     loopback_id = int(snapshot['interfaces']['lo']['ifindex'])
@@ -100,6 +124,11 @@ def verify_namespace(snapshot, attachments, dns_servers, expected_network_ids):
                     expected = ipaddress.ip_network('127.0.0.0/8' if address.version == 4 else '::1/128')
                     require(subnet.subnet_of(expected), 'unexpected loopback subnet')
     require(active.keys() == endpoints.keys() and len(active) == len(nonloopback) == 2, 'actual interface identities differ from engine attachments')
+    if provider_network is not None:
+        provider = attachments[provider_network]
+        require(provider['gateway'] == provider['bridgeGateway'] and bool(provider['gateway']), 'provider gateway mismatch')
+        validate_routes(snapshot['routesAllTables'], set(active.values()) | {loopback_id},
+                        provider_default=(active[provider['mac'].lower()], provider['gateway']))
     networks = []
     for mac, address in endpoints.items():
         observed = set()

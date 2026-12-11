@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import time
 
-from .engine import PodmanSession, container_name
+from .engine import PodmanSession
 from .execution import EXPIRY, write_private
 from .gates import GateError, ObservationGate, check_services, observation_gate, require
 from .lifecycle import Watchdog
@@ -20,9 +20,12 @@ from .runtime import validate_render
 from .window import AGENT_NS, BASE, BROKER, OPT_IN, OWNER, POSTGRES, REFERENCE, UI, WORKER
 
 WATCHDOG_SHUTDOWN_RESERVE = 45
+PROVIDER_NETWORK = 'thought-khoral-codex-provider'
 
 
 class LocalAdapter(PodmanSession):
+    provider_capable = False
+
     def __init__(self, commands, active, recovery, run_id, directory, sources, images, networks, evidence, protected_volumes=None):
         super().__init__(commands, active, recovery, run_id, images, None, sources)
         self.directory = Path(directory)
@@ -39,11 +42,14 @@ class LocalAdapter(PodmanSession):
                 'execution requires an empty owner-only directory')
         require(self.protected_volumes and set(self.protected_volumes) == {'thought-khoral-postgres-data'},
                 'packet must bind the protected external database volume')
-        validate_render(self.active.reviewed, self.services,
-                        {'thought-khoral-agent-internal', 'thought-khoral-codex-internal',
-                         'thought-khoral-codex-provider'}, self.protected_volumes)
+        internal_networks = {'thought-khoral-agent-internal', 'thought-khoral-codex-internal'}
+        if not self.provider_capable:
+            internal_networks.add(PROVIDER_NETWORK)
+        validate_render(self.active.reviewed, self.services, internal_networks, self.protected_volumes, project=self.project)
+        require(self.active.reviewed['networks'][PROVIDER_NETWORK].get('internal') is (not self.provider_capable),
+                'provider network isolation does not match supervisor mode')
         validate_render(self.recovery.reviewed, {name: inputs.recovery[name]['image'] for name in BASE},
-                        {'thought-khoral-agent-internal'}, self.protected_volumes)
+                        {'thought-khoral-agent-internal'}, self.protected_volumes, project=self.project)
         for name, image in self.services.items():
             require(inputs.active[name]['image'] == image, 'reviewed runtime binding image mismatch')
             raw = self.commands.run(['podman', 'image', 'inspect', image]).stdout
@@ -88,23 +94,28 @@ class LocalAdapter(PodmanSession):
 
     def _network(self, name):
         data = json.loads(self.commands.run(['podman', 'network', 'inspect', name]).stdout)[0]
-        require(data['internal'] is True and data['name'] == name, 'wrong managed network identity or isolation')
+        internal = not (self.provider_capable and name == self.network_names['fresh'])
+        require(data['internal'] is internal and data['name'] == name, 'wrong managed network identity or isolation')
         return data
 
     def create_internal_network(self):
         self._inputs(False)
         name = self.network_names['fresh']
-        self.commands.run(['podman', 'network', 'create', '--internal',
+        isolation = [] if self.provider_capable else ['--internal']
+        self.commands.run(['podman', 'network', 'create', *isolation,
                            '--subnet', self.network_names['freshSubnet'],
                            '--gateway', self.network_names['freshGateway'], '--label',
-                           'io.podman.compose.project=thought-khoral', '--label',
-                           'com.docker.compose.project=thought-khoral', name])
+                           f'io.podman.compose.project={self.project}', '--label',
+                           f'com.docker.compose.project={self.project}', *self.network_owner_labels(), name])
         info = self._network(name)
         require(not info.get('containers') and info.get('subnets') == [
                 {'subnet': self.network_names['freshSubnet'], 'gateway': self.network_names['freshGateway']}],
                 'fresh network identity or subnet mismatch')
         parent = self.network_names['existing']
         return {parent: self._network_existing_id, name: info['id']}
+
+    def network_owner_labels(self):
+        return []
 
     def resolve_runtime(self, expected, started):
         result = deepcopy(expected)
@@ -130,6 +141,7 @@ class LocalAdapter(PodmanSession):
     def inspect_isolation(self, identifier):
         item = self.inspect(identifier)
         self._attempt_owned(OWNER, item)
+        require(item['Id'] == identifier, 'namespace owner differs from captured container')
         host = item['HostConfig']
         require(not host.get('PortBindings') and host['NetworkMode'] != 'host' and host['PidMode'] != 'host',
                 'provider namespace has published ports or host bindings')
@@ -147,7 +159,11 @@ class LocalAdapter(PodmanSession):
                                  'bridgeGateway': gateways[0], 'address': address}
         routes = Path(__file__).with_name('routes.py').read_bytes()
         base = ['podman', 'exec', identifier]
-        raw = self.commands.run(['podman', 'exec', '-i', identifier, 'python3', '-', 'lo', 'eth0', 'eth1'], data=routes).stdout
+        args = ['lo', 'eth0', 'eth1']
+        if self.provider_capable:
+            provider = attachments[self.network_names['fresh']]
+            args.extend(['--provider-default', provider['mac'], self.network_names['freshGateway']])
+        raw = self.commands.run(['podman', 'exec', '-i', identifier, 'python3', '-', *args], data=routes).stdout
         resolver = self.commands.run([*base, 'cat', '/etc/resolv.conf']).stdout.decode()
         dns = [line.split()[1] for line in resolver.splitlines() if line.startswith('nameserver ')]
         rules = {family: self.commands.run([*base, cmd, '-S']).stdout.decode()
@@ -182,7 +198,7 @@ class LocalAdapter(PodmanSession):
     def arm_watchdog(self, deadline, services):
         require(tuple(services) == OPT_IN, 'watchdog opt-in scope mismatch')
         self.watchdog = Watchdog([sys.executable, '-m', 'scripts.task9_browser.stop_attempt',
-                                 self.run_id, str(self.directory.resolve()), str(deadline.end)],
+                                 self.run_id, str(self.directory.resolve()), str(deadline.end), self.project],
                                  environment=self.commands.environment)
         # Allow ordinary recovery to start at the work cutoff. If it stalls,
         # the independent stop process still gets a separate deadline budget.

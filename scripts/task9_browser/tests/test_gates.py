@@ -28,11 +28,12 @@ class GateTests(unittest.TestCase):
         data = {'data': [{'id': 'model', 'supportedReasoningEfforts': [{'id': 'effort-medium'}]}], 'catalogRevision': 'r1'}
         defaults = {'selectedSettings': {'model': 'model', 'reasoningEffort': 'effort-medium', 'catalogRevision': 'r1'}}
         good = (200, 'application/json', 'no-store')
-        catalog_ready((*good, data), (*good, defaults), 'model', {'effort-medium'}, 'effort-medium')
+        admitted = {'model': {'effort-medium'}}
+        catalog_ready((*good, data), (*good, defaults), admitted, 'model', 'effort-medium')
         with self.assertRaises(GateError):
-            catalog_ready((401, *good[1:], data), (*good, defaults), 'model', {'effort-medium'}, 'effort-medium')
+            catalog_ready((401, *good[1:], data), (*good, defaults), admitted, 'model', 'effort-medium')
         with self.assertRaises(GateError):
-            catalog_ready((*good, data), (*good, defaults), 'model', {'effort-medium'}, 'effort-low')
+            catalog_ready((*good, data), (*good, defaults), admitted, 'model', 'effort-low')
 
     def test_cleanup_removes_stopped_dependents_before_owner_and_continues_on_error(self):
         present = dict.fromkeys(['owner-id', 'mediator-id', 'other-id'])
