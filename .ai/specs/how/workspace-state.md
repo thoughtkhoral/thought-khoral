@@ -62,9 +62,8 @@ that workaround by assumption.
 Use the platform
 [Start and verify](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/README.md#start-and-verify)
 path from a `thought-khoral-platform` checkout with sibling component
-repositories. Create the external PostgreSQL volume when absent
-(`podman volume exists n2n_postgres-data || podman volume create n2n_postgres-data`
-unless `THOUGHT_KHORAL_POSTGRES_VOLUME` names another volume), then
+repositories. That path creates the external PostgreSQL volume when absent
+(honoring `THOUGHT_KHORAL_POSTGRES_VOLUME` when set), then runs
 `podman-compose up --build -d` and `bash scripts/smoke.sh`. Open
 `http://localhost:8082`. Sign in as `alice` / `bob` with the documented
 dev-only passwords. Use two cookie-isolated browser sessions (separate

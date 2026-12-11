@@ -12,9 +12,9 @@ Follow the platform
 path from a `thought-khoral-platform` checkout with the sibling component
 repositories present.
 
-1. Create the external PostgreSQL volume when it is absent:
-   `podman volume exists n2n_postgres-data || podman volume create n2n_postgres-data`
-   (or the name in `THOUGHT_KHORAL_POSTGRES_VOLUME`).
+1. Create the external PostgreSQL volume when it is absent, using the
+   platform Start and verify commands (honoring `THOUGHT_KHORAL_POSTGRES_VOLUME`
+   when set).
 2. From the platform directory: `podman-compose up --build -d`, then
    `bash scripts/smoke.sh`.
 3. Open [localhost:8082](http://localhost:8082). Sign in with the documented
