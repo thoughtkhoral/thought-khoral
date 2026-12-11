@@ -27,6 +27,22 @@ Live provider-denial handling, live tool and egress checks, registry image
 release, aggregate packaged-stack acceptance, and production acceptance
 remain open.
 
+## Task 9 packaged provider-denial check — 2026-12-11
+
+The packaged worker at `4d2e3da` passed a provider-denial check against a
+synthetic loopback server with external networking disabled. The worker
+acknowledged a baseline on `gpt-6.1-sol`, restarted, and submitted one
+`gpt-6-sol` request on the same native thread. The server returned HTTP 403.
+The worker retained the failed turn, surfaced `runtime_unavailable`, and
+returned no reply artifact. Captured requests showed zero fallback requests
+and zero additional requests when the failed task was replayed. The
+provider error body stayed out of the result and logs.
+
+Both model requests succeeded with the current credential in the live
+two-model fixture. Live denial verification needs independent evidence that
+a fixture credential can use the baseline model and is denied the alternate
+model. Generic worker failures leave the provider's reason unclassified.
+
 ## Task 9 live effort and telemetry checks — 2026-12-11
 
 The supervised isolated fixture passed all four live cases with two fixture

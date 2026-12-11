@@ -7,6 +7,13 @@ effort switch. Live provider-denial behavior and aggregate Task 9
 acceptance remain open.
 [Live execution record](../../../docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
 
+The packaged worker returned a safe failure on a synthetic provider HTTP 403,
+with no fallback request or reply artifact. Live denial verification requires
+an approved fixture credential with confirmed access to the baseline model
+and a confirmed restriction on the alternate model. Treat generic worker
+errors as unclassified unless independent provider evidence identifies the
+denial. [Packaged denial evidence](../../../docs/codex-conversation-status.md#task-9-packaged-provider-denial-check--2026-12-11)
+
 **Earlier browser checkpoint.** The provider-isolated v3 retry accepted all four
 rendered checks from two fixture humans with zero Codex turns and verified
 base recovery. [Verified browser retry](../../../docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
