@@ -68,7 +68,7 @@ this workspace and dated child documents is superseded by the source record.
 
 | Path | Implemented and verified | Next verification |
 | --- | --- | --- |
-| Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | When the shared dispatcher is stopped, restore the egress owner and dependents (`podman-compose -f compose.yaml up -d --no-build --force-recreate`), then rehearse both deterministic paths with two humans. |
+| Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | When the shared dispatcher is stopped, start `thought-khoral-agent-gateway` (do not force-recreate the whole stack when egress is healthy), then rehearse both deterministic paths with two humans. |
 | Codex shared conversations | The December 11 supervised live fixture verified continuation after restart, a same-thread model switch and restored defaults on reset. | Rehearse on the hardened images and review aggregate Task 9 evidence. |
 | Pi shared-room turns | Two Keycloak fixture users completed two live turns against a self-hosted model. Both browsers replayed each persisted Pi reply exactly once. | Rehearse Pi and Action Items together in one room with two humans. |
 | Pi and Codex in the same room | The composer supports either agent. Platform `main` routes both APIs, and isolated nginx checks passed for both. | Build the combined profile and run alternating live turns with two fixture humans. |

@@ -5,7 +5,7 @@
 ## Before you begin
 
 Start the development stack using the local
-[platform instructions](../thought-khoral-platform/README.md#start-and-verify)
+[platform instructions](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/README.md#start-and-verify)
 (create the external PostgreSQL volume when absent, then compose and smoke).
 Open the workspace, sign in with a local development identity in a
 cookie-isolated browser session, and explicitly enter a freshly minted room
@@ -29,8 +29,8 @@ specification.
 | Demo | What to rehearse | Readiness |
 | --- | --- | --- |
 | Two humans, Brief and Reference Agents | Publish a room-wide brief, request a cited summary, then delegate a second summary through the Brief Agent. | The December 8 opt-in room v2 rehearsal passed with two Keycloak users. Stop any fixture that still binds `18080`–`18082` before the overlay. [Results](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md) |
-| Two humans, Action Items and Reference Agent | Alice sends the formatted `@action-items` message. Bob starts `summarize-context` through the Reference Agent controls. Both inspect the task results and citations. | The in-process Action Items flow is available on the base. On the December 11 inventory the shared dispatcher was stopped; restore the egress owner and dependents with `podman-compose -f compose.yaml up -d --no-build --force-recreate` before the Reference Agent rehearsal. |
-| Two humans, Pi and Action Items | Alice selects Pi and requests a summary. Bob adds one fact and asks `@pi-agent` to revise it. Alice then posts a formatted `@action-items` item. Both see the persisted Pi replies and the Action Items result. | The packaged Pi browser check passed with Keycloak and a live self-hosted model. Operator steps: [Pi guide](../thought-khoral-platform/docs/pi-local.md). Rehearse this combined sequence. |
+| Two humans, Action Items and Reference Agent | Alice sends the formatted `@action-items` message. Bob starts `summarize-context` through the Reference Agent controls. Both inspect the task results and citations. | The in-process Action Items flow is available on the base. On the December 11 inventory the shared dispatcher was stopped; start `thought-khoral-agent-gateway` before the Reference Agent rehearsal. |
+| Two humans, Pi and Action Items | Alice selects Pi and requests a summary. Bob adds one fact and asks `@pi-agent` to revise it. Alice then posts a formatted `@action-items` item. Both see the persisted Pi replies and the Action Items result. | The packaged Pi browser check passed with Keycloak and a live self-hosted model. Operator steps: [Pi guide](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/docs/pi-local.md). Rehearse this combined sequence. |
 | Two humans, Codex | Continue a shared thread after restart, switch models on that thread, then start a fresh thread with the configured defaults. | Narrate the December 11 [live record](codex-conversation-status.md#task-9-live-model-switch--2026-12-11) for ordinary demos. A live run on hardened images needs a fresh supervised packet; Task 4 fixture humans are Maya and Leo. |
 | Two humans, Pi and Codex | Alternate explicitly addressed turns to each model agent and confirm that both humans see each reply in the shared transcript. | Open. Verify a combined profile that serves both same-origin APIs, both agents' admissions, and live turns from the same fixture room. |
 
@@ -39,9 +39,9 @@ specification.
 ## Room v2 briefs and delegation
 
 Stop any Compose project that still binds ports `18080`–`18082`, then start the
-[opt-in Compose profile](../thought-khoral-platform/README.md#room-v2-rehearsal)
+[opt-in Compose profile](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/README.md#room-v2-rehearsal)
 with the December 8
-[image identities](../thought-khoral-platform/docs/room-v2-rehearsal-2026-12-08.md#source-and-image-identities)
+[image identities](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md#source-and-image-identities)
 and enter the printed fixture room in two cookie-isolated Keycloak browser
 sessions.
 
@@ -80,10 +80,11 @@ The room displays one task linked to Alice's message, with queued, running, and 
 
 ## Example 4: Request a cited summary from the local reference agent
 
-On the December 11 base inventory the shared dispatcher was stopped. From the
-platform directory restore the egress owner and dependents with
-`podman-compose -f compose.yaml up -d --no-build --force-recreate` before this
-path. The in-process Action Items Agent does not need that dispatcher.
+After a cold start and `smoke.sh`, the shared dispatcher is already up. If it
+was stopped afterward (as on the December 11 base inventory), start
+`thought-khoral-agent-gateway` before this path; do not recreate the whole
+stack when egress and the Reference Agent are healthy. The in-process Action
+Items Agent does not need that dispatcher.
 
 Bob explicitly selects the pinned local reference agent and starts `summarize-context`. The room gateway assembles a time-limited snapshot of ordered room history visible to both Bob and the agent, plus active decisions and source IDs. The room displays persisted task progress and a deterministic summary with citations. Bob can use those citations to inspect the sources behind the result.
 

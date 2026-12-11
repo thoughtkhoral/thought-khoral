@@ -26,7 +26,7 @@ specification and covers the base stack plus separate agent fixtures.
   other addresses `@pi-agent` and asks about an earlier room message. In the
   packaged browser fixture with a live self-hosted model, both users saw each
   reply exactly once, including after reload. Ordinary demos narrate that
-  record or follow the [Pi operator guide](thought-khoral-platform/docs/pi-local.md)
+  record or follow the [Pi operator guide](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/docs/pi-local.md)
   with private inputs; the combined Pi and Action Items rehearsal remains open.
   [Pi live fixture](.ai/specs/how/pi-room-integration-plan.md#accepted-live-fixture-on-december-1-2026)
 - **Shared Codex session controls (Codex packaged profile; inactive on the
