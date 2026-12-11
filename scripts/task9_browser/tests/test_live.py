@@ -1,20 +1,27 @@
 from copy import deepcopy
 from datetime import datetime, timezone
+import json
+from hashlib import sha256
 from pathlib import Path
+import sqlite3
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
 from scripts.task9_browser.engine import PodmanSession
-from scripts.task9_browser.gates import GateError
+from scripts.task9_browser.gates import GateError, digest
 from scripts.task9_browser.lifecycle import Deadline, Phase, supervise
 from scripts.task9_browser.lease import LEASE_ENV, lease_entrypoint
-from scripts.task9_browser.live import LiveAdapter, LiveEvidence, LiveWindow, collect_worker_diagnostics, validate_live_authority, validate_live_project, validate_live_tasks
+from scripts.task9_browser.live import (ACTORS, PROFILE, RUNNER_FINISHED, LiveAdapter, LiveEvidence, LiveWindow,
+    ALTERNATE, TURN_CASES, collect_worker_diagnostics, handoff, validate_live_authority, validate_live_project,
+    validate_live_tasks)
 from scripts.task9_browser.packet import validate_authority
-from scripts.task9_browser.packet_evidence import BrowserEvidence
+from scripts.task9_browser.packet_evidence import READY_MARKER
 from scripts.task9_browser.routes import validate_routes
-from scripts.task9_browser.runtime import FIXTURE_PROJECT
+from scripts.task9_browser.runtime import BASE_PROJECT, FIXTURE_PROJECT
 from scripts.task9_browser.tests.test_window import EngineFixture
 from scripts.task9_browser.window import BROKER, CODEX_AGENT, OPT_IN, OWNER, POSTGRES, PROTECTED, PROXY, WORKER
 
@@ -25,6 +32,114 @@ TASK = '43333333-3333-4333-8333-333333333333'
 
 
 class LiveTests(unittest.TestCase):
+    def test_broker_origin_and_published_port_are_fixed_in_both_projects(self):
+        for project, port in ((BASE_PROJECT, 8080), (FIXTURE_PROJECT, 18080)):
+            with self.subTest(project=project):
+                render = {'name': project, 'networks': {},
+                          'services': {BROKER: {'ports': [f'127.0.0.1:{port}:8080']}}}
+                packet = {'activeRender': render, 'recoveryRender': deepcopy(render),
+                          'stateVolume': 'task9-warning-fixture-state', 'protectedVolumes': {}}
+                self.assertEqual(validate_live_project(packet, f'http://127.0.0.1:{port}'), project)
+                for origin in (f'http://localhost:{port}', 'http://127.0.0.1:18000', f'http://127.0.0.1:{port}/'):
+                    with self.assertRaises(GateError):
+                        validate_live_project(packet, origin)
+                packet['activeRender']['services'][BROKER]['ports'] = [f'127.0.0.2:{port}:8080']
+                with self.assertRaises(GateError):
+                    validate_live_project(packet, f'http://127.0.0.1:{port}')
+
+    def test_live_handoffs_carry_the_activated_packet_digest(self):
+        with tempfile.TemporaryDirectory() as home:
+            home = Path(home).resolve()
+            directory = home/'.local/state/thoughtkhoral/task9/live'
+            directory.mkdir(parents=True, mode=0o700)
+            directory.parent.chmod(0o700)
+            raw = {'kind':'task9-live-packet-v1', 'scope':'provider-live-fixture', 'activationApproved':True,
+                   'providerCallsApproved':True, 'toolProbesApproved':False, 'runId':'same-attempt',
+                   'runDirectory':str(directory)}
+            packet = directory.parent/'packet.json'
+            packet.write_text(json.dumps(raw))
+            packet.chmod(0o600)
+            approval = digest(packet.read_bytes())
+            evidence = object.__new__(LiveEvidence)
+            evidence.directory = directory
+            evidence.packet_sha256 = 'f'*64
+            evidence.mark_ready(raw['runId'], Deadline(30, 10))
+            with patch('pathlib.Path.home', return_value=Path(home)):
+                with self.assertRaises(GateError):
+                    handoff(['runner-finished', str(packet), '--sha256', approval])
+                self.assertFalse((directory/RUNNER_FINISHED).exists())
+                (directory/READY_MARKER).unlink()
+                evidence.packet_sha256 = approval
+                evidence.mark_ready(raw['runId'], Deadline(30, 10))
+                self.assertEqual(handoff(['runner-finished', str(packet), '--sha256', approval]), 0)
+            self.assertEqual(json.loads((directory/RUNNER_FINISHED).read_text()),
+                             {'attempt':raw['runId'], 'packetSha256':approval})
+
+    def test_live_recovery_requires_the_supervisor_packet_and_a_fresh_browser_connection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder).resolve()
+            directory = home/'.local/state/thoughtkhoral/task9/live'
+            directory.mkdir(parents=True, mode=0o700)
+            directory.parent.chmod(0o700)
+            operator = directory.parent/'operator.json'
+            operator.write_text(json.dumps({'roomId':ROOM}))
+            operator.chmod(0o600)
+            raw = {'kind':'task9-live-packet-v1', 'scope':'provider-live-fixture', 'activationApproved':True,
+                   'providerCallsApproved':True, 'toolProbesApproved':False, 'runId':'same-attempt',
+                   'runDirectory':str(directory), 'liveOperatorPacket':str(operator),
+                   'fileSha256':{str(operator):digest(operator.read_bytes())}}
+            packet = directory.parent/'packet.json'
+            packet.write_text(json.dumps(raw))
+            packet.chmod(0o600)
+            approval = digest(packet.read_bytes())
+            evidence = object.__new__(LiveEvidence)
+            evidence.directory = directory
+            evidence.recovery_room = ROOM
+            evidence.packet_sha256 = approval
+            deadline = Deadline(30, 10)
+            request = evidence.request_recovery(raw['runId'], deadline.expires_utc)
+            args = ['browser-recovered', str(packet), '--sha256', approval, '--actor', 'bob']
+            with patch('pathlib.Path.home', return_value=home):
+                with self.assertRaises(GateError):
+                    handoff(args)
+                evidence.mark_ready(raw['runId'], deadline)
+                with self.assertRaises(GateError):
+                    handoff([*args, '--connected'])
+                (directory/READY_MARKER).unlink()
+                self.assertEqual(handoff([*args, '--connected']), 0)
+            self.assertTrue(evidence.check_recovery(request))
+
+    def test_provider_bridge_membership_requires_only_the_captured_owner(self):
+        adapter = object.__new__(LiveAdapter)
+        adapter.run_id = 'run'
+        adapter.network_names = {'fresh':'provider'}
+        owner = 'a'*64
+        bridge = {'name':'provider', 'id':'b'*64, 'internal':False, 'driver':'bridge',
+                  'labels':{'org.thoughtkhoral.task9-browser-run':'run'}, 'containers':{owner:{}}}
+        adapter._network = Mock(return_value=bridge)
+        attachments = {'provider': {'id':bridge['id']}}
+        with patch('scripts.task9_browser.adapter.LocalAdapter.inspect_isolation',
+                   return_value=({}, attachments, [], {})):
+            adapter.inspect_isolation(owner)
+            for invalid in ({}, {owner[:12]:{}}, {'c'*64:{}}, {owner:{}, 'c'*64:{}}):
+                with self.subTest(invalid=invalid), self.assertRaises(GateError):
+                    bridge['containers'] = invalid
+                    adapter.inspect_isolation(owner)
+
+    def test_worker_and_proxy_must_join_the_captured_owner_namespaces(self):
+        adapter = object.__new__(LiveAdapter)
+        owner = 'a'*64
+        expected = {name: {'networkMode':f'attempt:{OWNER}', 'pidMode':f'attempt:{OWNER}'}
+                    for name in (WORKER, PROXY)}
+        bindings = adapter.resolve_runtime(expected, {OWNER:owner})
+        self.assertEqual(set(bindings[WORKER].values()) | set(bindings[PROXY].values()), {'container:'+owner})
+        for name in (WORKER, PROXY):
+            for field in ('networkMode', 'pidMode'):
+                with self.subTest(name=name, field=field), self.assertRaises(GateError):
+                    updated = deepcopy(expected)
+                    updated[name][field] = 'container:'+owner
+                    adapter.resolve_runtime(updated, {OWNER:owner})
+
     def test_both_humans_must_see_the_exact_reviewed_catalog_and_default(self):
         evidence = object.__new__(LiveEvidence)
         evidence.room = ROOM
@@ -103,12 +218,15 @@ class LiveTests(unittest.TestCase):
                 adapter.commands.run.side_effect = TimeoutError
                 self.assertEqual(adapter.recovery_inventory(captured), owned)
 
-    def test_recovery_handoff_carries_the_live_fixture_room(self):
+    def test_recovery_handoff_carries_the_live_fixture_room_and_packet_digest(self):
         with tempfile.TemporaryDirectory() as folder:
-            evidence = BrowserEvidence(Path(folder))
+            evidence = object.__new__(LiveEvidence)
+            evidence.directory = Path(folder)
             evidence.recovery_room = ROOM
+            evidence.packet_sha256 = 'a'*64
             request = evidence.request_recovery('fixture', datetime(2030, 1, 1, tzinfo=timezone.utc))
             self.assertEqual(request['room'], ROOM)
+            self.assertEqual(request['packetSha256'], evidence.packet_sha256)
 
     def test_live_authority_is_distinct_and_cannot_approve_tool_probes(self):
         packet = dict(kind='task9-live-packet-v1', scope='provider-live-fixture',
@@ -120,6 +238,36 @@ class LiveTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(GateError):
                 validate_live_authority(dict(packet, **{key: value}), activate=True)
 
+    def test_active_broker_fixture_scope_matches_every_reviewed_turn(self):
+        default = {'model': 'baseline', 'reasoningEffort': 'effort-medium'}
+        alternate = {'model': 'alternate', 'reasoningEffort': 'effort-high'}
+        environment_key = 'THOUGHT_KHORAL_CODEX_POLICY_JSON'
+        cases = (*TURN_CASES[:2], ALTERNATE, TURN_CASES[-1])
+        turns = [{**(alternate if label == ALTERNATE[0] else default), 'mode':mode,
+                  'promptSha256':sha256(('@codex-agent '+prompt).encode()).hexdigest()}
+                 for label, mode, prompt in cases]
+        scope = {'roomId':ROOM, 'requesterId':ACTORS['leo'], 'turns':turns}
+
+        def build(active, recovery, alternate):
+            active_render = {'services':{BROKER:{'environment':{environment_key:json.dumps(active)}}}}
+            recovery_render = {'services':{BROKER:{'environment':{environment_key:json.dumps(recovery)}}}}
+            return LiveEvidence(operator={'roomId':ROOM, 'alternateSettings':alternate}, operator_path=None,
+                                runner_source=None, packet_sha256='a'*64, directory='/unused', platform='/pinned',
+                                sources={Path('/pinned'):'a'*40}, pg_id='a'*64, probe_image='sha256:'+'a'*64,
+                                state_volume='fixture-state', active_snapshot=SimpleNamespace(reviewed=active_render),
+                                recovery_render=recovery_render, fixture_passwords={})
+
+        active = {**default, 'fixtureScope':scope}
+        self.assertEqual(build(active, default, alternate).cases, cases)
+        self.assertEqual(build({**active, 'fixtureScope':{**scope, 'turns':turns[:2]+turns[-1:]}}, default, None).cases,
+                         TURN_CASES)
+        for policy, restore, requested in ((default, default, alternate), (active, active, alternate),
+                                           (active, default, default), (active, default, None),
+                                           ({**active, 'fixtureScope':{**scope, 'requesterId':ROOM}}, default, alternate),
+                                           ({**active, 'fixtureScope':{**scope, 'turns':list(reversed(turns))}}, default, alternate)):
+            with self.subTest(policy=policy, restore=restore, requested=requested), self.assertRaises(GateError):
+                build(policy, restore, requested)
+
     def test_isolated_live_project_rejects_shared_resources(self):
         render = {'name': FIXTURE_PROJECT,
                   'networks': {'fixture': {'name': f'{FIXTURE_PROJECT}_network'}},
@@ -127,7 +275,7 @@ class LiveTests(unittest.TestCase):
         packet = {'activeRender': render, 'recoveryRender': deepcopy(render),
                   'stateVolume': 'task9-warning-fixture-state',
                   'protectedVolumes': {'postgres': 'task9-warning-fixture-pgdata'}}
-        self.assertEqual(validate_live_project(packet), FIXTURE_PROJECT)
+        self.assertEqual(validate_live_project(packet, 'http://127.0.0.1:18080'), FIXTURE_PROJECT)
         for change in (
             lambda value: value['recoveryRender'].update(name='thought-khoral'),
             lambda value: value.update(stateVolume='shared-state'),
@@ -139,7 +287,138 @@ class LiveTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(GateError):
                 other = deepcopy(packet)
                 change(other)
-                validate_live_project(other)
+                validate_live_project(other, 'http://127.0.0.1:18080')
+
+    def test_runner_evidence_must_match_all_safe_persisted_fields(self):
+        evidence = object.__new__(LiveEvidence)
+        evidence.room = ROOM
+        evidence.cases = [('baseline', 'new', 'fixture')]
+        evidence.verify_fixture_messages = Mock()
+        evidence.operator = {'evidenceFile': '/ignored', 'workerImageDigest': 'sha256:'+'a'*64,
+                             'revisions': {'platform':'b'*40}}
+        restart = {'startedBefore':'before', 'startedAfter':'after'}
+        task = {'taskId': TASK, 'state': 'completed', 'conversationId': ROOM, 'replyEventId': LEO,
+                'selectedSettings': {'model':'model', 'reasoningEffort':'effort-medium'},
+                'effectiveSettings': {'model':'model', 'reasoningEffort':'effort-medium'},
+                'usage': {'freshness':'unavailable'}}
+        check = {**task, 'label':'baseline', 'expectedCodesPresent':True, 'targetedCanaryAbsentFromReply':True}
+        result = {'gate':'passed', 'roomId': ROOM, 'evidenceClass':'live-provider-operator-assisted',
+                  'acceptanceProfile': {'id':PROFILE}, 'workerImageDigest':evidence.operator['workerImageDigest'],
+                  'revisions':evidence.operator['revisions'], 'workerRestart':restart, 'checks':[check]}
+        with patch('scripts.task9_browser.live.read_private_json', return_value=result):
+            self.assertEqual(evidence.runner_result(None, [task], restart)['runnerCases'], ['baseline'])
+            for field in ('conversationId', 'replyEventId', 'selectedSettings', 'effectiveSettings', 'usage'):
+                with self.subTest(field=field), patch.dict(check, {field:None}), self.assertRaises(GateError):
+                    evidence.runner_result(None, [task], restart)
+
+    def test_fixture_replay_must_match_persisted_room_delivery_actor_and_order(self):
+        evidence = object.__new__(LiveEvidence)
+        evidence.room = ROOM
+        events = [
+            {'eventId': '00000000-0000-4000-8000-000000000001', 'actorId': ACTORS['maya'],
+             'sequence':1, 'delivery':'room', 'audienceIds':[]},
+            {'eventId': '00000000-0000-4000-8000-000000000002', 'actorId': ACTORS['leo'],
+             'sequence':2, 'delivery':'room', 'audienceIds':[]},
+            {'eventId': '00000000-0000-4000-8000-000000000003', 'actorId': ACTORS['leo'],
+             'sequence':3, 'delivery':'mentioned', 'audienceIds':[ACTORS['leo'], ACTORS['maya']]},
+            {'eventId': '00000000-0000-4000-8000-000000000004', 'actorId': ACTORS['maya'],
+             'sequence':6, 'delivery':'room', 'audienceIds':[]},
+        ]
+        labels = ('maya-fact', 'leo-correction', 'leo-targeted-canary', 'maya-intervening')
+        checks = [{**event, 'label':label} for event, label in zip(events, labels)]
+        tasks = [{'triggerSequence':4, 'replySequence':5}, {'triggerSequence':7}]
+        evidence.read_database = Mock(return_value=json.dumps(events))
+        evidence.verify_fixture_messages(None, checks, tasks)
+        query = evidence.read_database.call_args.args[1]
+        self.assertIn(f"room_id = '{ROOM}'::uuid", query)
+        self.assertIn("actor_role = 'human'", query)
+        self.assertNotIn("payload->>'text'", query)
+        for field, value in (('actorId', ACTORS['maya']), ('audienceIds', [ACTORS['leo'], CODEX_AGENT]),
+                             ('delivery', 'room'), ('sequence', 4), ('label', 'maya-fact')):
+            with self.subTest(field=field), patch.dict(checks[2], {field:value}), self.assertRaises(GateError):
+                evidence.verify_fixture_messages(None, checks, tasks)
+        with self.assertRaises(GateError):
+            evidence.verify_fixture_messages(None, checks, [dict(tasks[0], replySequence=6), tasks[1]])
+
+    def test_finish_handoff_waits_for_the_acknowledgements_under_the_existing_budget(self):
+        for ready in (True, False):
+            with self.subTest(ready=ready), tempfile.TemporaryDirectory() as folder:
+                adapter = object.__new__(LiveAdapter)
+                adapter.directory = Path(folder)
+                adapter.run_id = 'run'
+                adapter.commands = Mock()
+                adapter.restart = {'startedBefore':'before', 'startedAfter':'after'}
+                adapter.evidence = Mock()
+                identity = {'attempt':'run', 'packetSha256':'a'*64}
+                adapter.evidence.attempt_identity.return_value = identity
+                (adapter.directory/RUNNER_FINISHED).write_text(json.dumps(identity))
+                (adapter.directory/RUNNER_FINISHED).chmod(0o600)
+                adapter.sample_live_tasks = Mock(return_value=[{'taskId':TASK}])
+                adapter.evidence.final_acknowledgements = Mock(side_effect=[False, ready])
+                window = Mock()
+                clock = [0.0]
+                deadline = Deadline(30, 10, clock=lambda: clock[0])
+
+                def advance(seconds):
+                    clock[0] += 5 if ready or clock[0] == 0 else 15
+
+                with patch('scripts.task9_browser.live.time.sleep', side_effect=advance):
+                    if ready:
+                        self.assertIs(adapter.observe_live(window, deadline), adapter.evidence.runner_result.return_value)
+                    else:
+                        with self.assertRaises(TimeoutError):
+                            adapter.observe_live(window, deadline)
+                self.assertEqual(adapter.evidence.final_acknowledgements.call_count, 2)
+                self.assertEqual(window.sample.call_count, 2)
+
+    def test_final_settlement_requires_matching_mediator_and_worker_acknowledgements(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            (folder/'mediator').mkdir()
+            (folder/'receipts').mkdir()
+            evidence = object.__new__(LiveEvidence)
+            evidence.room = ROOM
+            evidence.state_volume = 'fixture'
+            evidence.probe_image = 'image'
+
+            def isolated_probe(commands, args, *, shutdown):
+                self.assertFalse(shutdown)
+                self.assertTrue(any(arg.endswith('destination=/source,readonly') for arg in args))
+                script, *scope = args[args.index('-c') + 1:]
+                result = subprocess.run([sys.executable, '-c', script.replace('/source', str(folder)), *scope],
+                                        capture_output=True)
+                if result.returncode:
+                    raise GateError('local fixture probe failed')
+                return result.stdout
+
+            evidence._isolated_probe = isolated_probe
+            task = {'taskId':TASK, 'conversationId':ROOM, 'replyEventId':LEO}
+            ack = {**task, 'textDigest':'a'*64}
+            tasks = [{**task, 'acknowledgement':ack}]
+            result = {'type':'conversation-reply.v1'}
+            record = {'phase':'acknowledged', 'binding':{'taskId':TASK, 'roomId':ROOM}, 'result':result,
+                      'runtime_binding':{}, 'ack':ack, 'update':{'taskId':TASK, 'kind':'completed', 'data':result}}
+            path = folder/'mediator'/f'{TASK}.json'
+            db = sqlite3.connect(folder/'receipts'/'worker.sqlite')
+            self.addCleanup(db.close)
+            db.executescript('CREATE TABLE receipts (task_id, room_id, phase, ack); '
+                             'CREATE TABLE conversations (room_id, state);')
+            db.execute('INSERT INTO receipts VALUES (?, ?, ?, NULL)', (TASK, ROOM, 'completed'))
+            db.execute('INSERT INTO conversations VALUES (?, ?)', (ROOM, 'ready'))
+            db.commit()
+            self.assertFalse(evidence.final_acknowledgements(None, tasks))
+            path.write_text(json.dumps(record))
+            self.assertFalse(evidence.final_acknowledgements(None, tasks))
+            db.execute('UPDATE receipts SET ack = ?', (json.dumps(ack),))
+            db.commit()
+            self.assertTrue(evidence.final_acknowledgements(None, tasks))
+            tmp = path.with_suffix('.tmp')
+            tmp.write_text('pending save')
+            self.assertFalse(evidence.final_acknowledgements(None, tasks))
+            tmp.unlink()
+            path.write_text(json.dumps({**record, 'ack':{**ack, 'textDigest':'b'*64}}))
+            with self.assertRaises(GateError):
+                evidence.final_acknowledgements(None, tasks)
 
     def test_only_the_reviewed_provider_default_is_permitted(self):
         route = dict(family=2, type=1, table=254, sourcePrefixLength=0, tos=0,
@@ -210,11 +489,16 @@ class LiveTests(unittest.TestCase):
             worker_id = before['Id']
             adapter.active = SimpleNamespace(reviewed={'services': {WORKER: {'entrypoint': entry}}})
             adapter.commands = Mock()
+            adapter.evidence = Mock()
+            adapter.evidence.attempt_identity.return_value = {'attempt':'fixture-run', 'packetSha256':'a'*64}
             adapter.inspect = Mock(side_effect=[before, after])
             adapter._attempt_owned = Mock()
             adapter.wait_running = Mock()
             adapter.sample_live_tasks = Mock(return_value=[{'state': 'running'}])
             expected = EngineFixture.expected({WORKER: before})
+            expected[WORKER].update(networkMode=f'attempt:{OWNER}', pidMode=f'attempt:{OWNER}')
+            for item in (before, after):
+                item['HostConfig'].update(NetworkMode='container:owner', PidMode='container:owner')
             window = SimpleNamespace(started={WORKER:worker_id, OWNER:'owner'}, inputs=SimpleNamespace(active=expected),
                                      engine_limits={WORKER:100}, runtime_baseline={WORKER:(worker_id,'before-',())},
                                      _isolation=Mock(return_value='rules'), isolation_baseline='rules', sample=Mock())

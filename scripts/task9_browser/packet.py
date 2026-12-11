@@ -85,7 +85,7 @@ def run_packet(argv, *, validator, builder, description, provider_calls):
     try:
         packet = read_reviewed_packet(args.packet, args.sha256)
         validator(packet, activate=args.activate)
-        window = builder(packet)
+        window = builder(packet, args.sha256)
         stage = 'operator-lock'
         state_root = (Path.home()/'.local/state/thoughtkhoral/task9').resolve(strict=True)
         root_mode = state_root.stat()
@@ -124,7 +124,7 @@ def run_packet(argv, *, validator, builder, description, provider_calls):
 
 
 def main(argv=None):
-    return run_packet(argv, validator=validate_authority, builder=build_window,
+    return run_packet(argv, validator=validate_authority, builder=lambda packet, _: build_window(packet),
                       description=__doc__, provider_calls=False)
 
 

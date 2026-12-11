@@ -119,7 +119,7 @@ stated below. Historical results and source identities retain their original sco
 - Memory, guided directories, remote admission and production remain deferred.
 - Failed/unavailable coverage stays explicit; it cannot count as acceptance.
 
-## Current inputs and observations
+## Historical input baseline — 2026-11-30
 
 Platform source is `60ec83c06b1e4bbffcd5bdd69aee6575608e5e3a`; worker source is
 `423d4e84985eb535caa66c7522c4191c6dbccad6`. Both remote main refs and the two
@@ -138,15 +138,16 @@ The original `packaged-v1.1` profile remains unchanged, SHA-256
 | UI | `29a940012adfeb796f59c5b89b00cab7a4d0df68` |
 | Memory | `7b4651839d1fbb41b426f80ca34712669da667f1` |
 
-Six clean detached clones now live under the ignored workspace directory
+The November 30 preparation used six clean detached clones under the ignored workspace directory
 `.worktrees/task9-acceptance-inputs-20261130/`. Its `sources.sh` exports all six
 `TASK9_*_REPO` paths; `source-paths.json` records the mapping. Actual packaged
 source preflight passes with these paths and the clean platform source above.
 These are local convenience copies, not published release artifacts.
 
-Retain the [eleven-image override](../../../docs/evidence/task9-corrected-stack-images-2026-11-25.json).
-Recheck availability and actual IDs before any activation; this preparation
-does not claim a fresh eleven-image/package verification.
+The [eleven-image override](../../../docs/evidence/task9-corrected-stack-images-2026-11-25.json)
+records the earlier stack. The historical broker pin `673294e` lacks
+`fixtureScope` enforcement. Task 4 requires a rebuilt broker image and refreshed,
+reviewed package pins before the next preflight.
 
 Seven base services are healthy. Codex and mediator remain stopped. The former
 port-8080 prerequisite was resolved in a supervised 96.284-second test window;
@@ -373,17 +374,40 @@ dependent services using the existing default-deny proxy/kernel policy. Check
 for pending recovery immediately before enabling provider connectivity.
 
 Use the separate `scripts.task9_browser.live` supervisor with an owner-only
-`task9-live-packet-v1` packet and scope `provider-live-fixture`. Retain the
-reviewed images, sources, firewall digests, dependency graph, volume names,
-private environment and recovery render. Bind `runtimeBindings.initial` and
+`task9-live-packet-v1` packet and scope `provider-live-fixture`. Review a fresh
+set of exact workspace, platform runner, broker, and packaged component source
+revisions together with their immutable local images. Use a broker build that
+enforces the fixture scope at reservation and a runner that records the four
+authenticated fixture message observations. Earlier images and profile pins
+remain associated with their recorded windows. Bind the firewall digests,
+dependency graph, volume names, private environment and recovery render.
+Bind `runtimeBindings.initial` and
 `baseContainerIds` to the current seven base containers. Set
 `liveRunnerSource` to the clean runner checkout and fingerprint the separate
 `liveOperatorPacket`. That runner packet names the current dedicated room, the
-two reviewed `fixtureActorIds`, the approved worker and database containers,
-and `live-runner.private.json` in the empty run directory. The live provider
-bridge has a fresh exact name, subnet, and gateway. Only the namespace owner
-attaches to it. Its IPv4 default route must use that bridge, while the Codex
-internal bridge remains internal.
+two reviewed `fixtureActorIds`, the broker's exact loopback origin, the approved
+worker and database containers, and `live-runner.private.json` in the empty run
+directory. The fixture project uses `http://127.0.0.1:18080` and the base project
+uses `http://127.0.0.1:8080`. Use the Compose names for the selected project. For
+the fixture these are `thought-khoral-task9-fixture_thought-khoral-codex-agent_1`
+and `thought-khoral-task9-fixture_thought-khoral-postgres_1`. For the base these are
+`thought-khoral_thought-khoral-codex-agent_1` and
+`thought-khoral_thought-khoral-postgres_1`. Recheck actual IDs immediately before
+the run.
+
+Set `fixtureScope` in the active broker policy to the reviewed `roomId`, Leo's
+`requesterId`, and the ordered `turns`. Each turn contains `promptSha256`, `mode`,
+`model`, and `reasoningEffort`. Hash the exact UTF-8 runner submission including
+the `@codex-agent ` prefix. Use the reviewed default pair for the baseline,
+post-restart continuation, and new session. Include the requested alternate
+pair in the alternate turn only when the runner packet includes it and it
+differs from the default. The recovery render omits `fixtureScope`.
+
+The live provider bridge has a fresh exact name, subnet, and gateway. Runtime
+inspection must show the captured namespace owner as its only attached
+container. The worker and proxy join the captured owner's network and PID
+namespaces. The IPv4 default route uses the provider bridge, and the Codex
+internal bridge retains its isolation.
 
 Run preflight from the pinned workspace checkout with the packet SHA-256.
 Add `--activate` only for the approved window. The supervisor checks startup,
@@ -395,22 +419,28 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m scripts.task9_browser.live "$LIVE_PACKET" -
 ```
 
 After readiness, refresh both fixture tokens and start the interactive runner.
+If the runner requests a refresh, sign in as the same fixture human and
+atomically replace that actor's owner-only token file before continuing.
 When the runner asks for the worker restart, use the supervisor handoff.
 Wait for `restart-worker.receipt.json` before continuing in the runner.
-Signal `runner-finished` only after the runner exits, then follow the
-`browser-recovery-request.json` handoff and verify a fixture browser can
-authenticate and reconnect after the base stack returns. Both commands use
-the same packet and SHA-256 as the supervisor.
+Signal `runner-finished` only after the runner exits successfully. After the
+base stack returns and `browser-recovery-request.json` appears, reload and
+re-enter the room in the authenticated fixture browser. Publish
+`browser-recovered` for the actor who verified the connection. All handoffs
+use the same reviewed packet and SHA-256 as the supervisor.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m scripts.task9_browser.live restart-worker "$LIVE_PACKET" --sha256 "$LIVE_PACKET_SHA"
 PYTHONDONTWRITEBYTECODE=1 python3 -m scripts.task9_browser.live runner-finished "$LIVE_PACKET" --sha256 "$LIVE_PACKET_SHA"
+PYTHONDONTWRITEBYTECODE=1 python3 -m scripts.task9_browser.live browser-recovered "$LIVE_PACKET" --sha256 "$LIVE_PACKET_SHA" --actor bob --connected
 ```
 
-The supervisor accepts only the runner's expected ordered fixture submissions.
-At completion it reconciles the runner receipt to the database, stops the
-opt-in services, recreates the reviewed base configuration, and retires the
-owned provider bridge. Completed receipts remain available for review.
+The broker admits only the reviewed ordered fixture submissions. At completion
+the supervisor compares the runner's safe message and task fields to the
+database and waits for the worker and mediator to persist the matching broker
+acknowledgements within the fixed work budget. It then stops the opt-in
+services, recreates the reviewed base configuration, and retires the owned
+provider bridge. Completed receipts remain available for review.
 The watchdog can stop owned opt-ins even if the supervisor process is lost.
 Recover the base and verify it separately if the supervisor is killed before
 it can perform recovery. The runner receipt still requires the manual
@@ -431,10 +461,6 @@ node scripts/smoke-codex-conversation.mjs --live --allow-live \
   --acceptance-profile packaged-v1.1-runtime-compat
 ```
 
-- [ ] Bind packet `workerContainer` to the actual name
-  `thought-khoral_thought-khoral-codex-agent_1`, not the shorter example name;
-  bind PostgreSQL to `thought-khoral_thought-khoral-postgres_1` and verify actual
-  IDs immediately before the run. Keep commands bound to captured ownership.
 - [ ] Collect native thread/input/receipt and proxy/kernel evidence for I1–I2.
   The runner's API result alone cannot prove thread identity, context exclusion,
   tool denial or provider-key exclusion. Tool probes need explicit approval.

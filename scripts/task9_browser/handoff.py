@@ -39,7 +39,7 @@ def complete(directory, attempt, checks_passed):
                     before_publish=lambda: current_request(directory / READY_MARKER, attempt, 'workEndsAt'))
 
 
-def recovered(directory, attempt, actor, connected):
+def recovered(directory, attempt, actor, connected, *, room=FIXTURE_ROOM, packet_sha256=None):
     require(connected, 'the operator must confirm a fresh fixture-browser connection')
 
     def read_recovery_request():
@@ -47,7 +47,10 @@ def recovered(directory, attempt, actor, connected):
         return current_request(directory / RECOVERY_REQUEST, attempt, 'expiresAt')
 
     request = read_recovery_request()
-    require(request.get('room') == FIXTURE_ROOM and set(request) == {'attempt', 'room', 'challenge', 'expiresAt'},
+    fields = {'attempt', 'room', 'challenge', 'expiresAt'}
+    if packet_sha256 is not None:
+        fields.add('packetSha256')
+    require(request.get('room') == room and request.get('packetSha256') == packet_sha256 and set(request) == fields,
             'invalid recovery request')
 
     def verify_request():

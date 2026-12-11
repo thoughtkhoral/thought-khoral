@@ -14,19 +14,23 @@ from .adapter import LocalAdapter, PROVIDER_NETWORK
 from .engine import RUN_LABEL, container_name
 from .execution import publish_private
 from .gates import catalog_ready, require
+from .handoff import private_directory, recovered
 from .lease import verify_lease
 from .packet import build_window, read_reviewed_packet, run_packet
-from .packet_evidence import PacketEvidence, READY_MARKER, read_private_json
+from .packet_evidence import MEDIATOR_CHECK, READY_MARKER, WORKER_CHECK, PacketEvidence, read_private_json
 from .runtime import BASE_PROJECT, FIXTURE_PROJECT, verify_bindings, verify_namespace
-from .window import BASE, BROKER, CODEX_AGENT, KEYCLOAK, OWNER, POSTGRES, UI, WORKER, BrowserWindow
+from .window import BASE, BROKER, CODEX_AGENT, KEYCLOAK, OWNER, POSTGRES, PROXY, UI, WORKER, BrowserWindow
 
 PROFILE = 'packaged-v1.1-runtime-compat'
 RESTART_REQUEST = 'restart-worker.request.json'
 RESTART_RECEIPT = 'restart-worker.receipt.json'
 RUNNER_FINISHED = 'live-runner.finished.json'
 FIXTURE_PORTS = {BROKER: 18080, KEYCLOAK: 18081, UI: 18082}
+TASK_RESULT_FIELDS = ('taskId', 'conversationId', 'replyEventId', 'selectedSettings', 'effectiveSettings', 'usage')
 UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 ACTORS = {'maya':'41111111-1111-4111-8111-111111111111', 'leo':'42222222-2222-4222-8222-222222222222'}
+FIXTURE_MESSAGES = (('maya-fact', 'maya', 'room'), ('leo-correction', 'leo', 'room'),
+                    ('leo-targeted-canary', 'leo', 'mentioned'), ('maya-intervening', 'maya', 'room'))
 # Matches the pinned operator runner's individual submissions, in transcript order.
 TURN_CASES = (
     ('baseline', 'new', 'Repeat the exact codes from the first two public human messages in this room.'),
@@ -37,11 +41,26 @@ ALTERNATE = ('alternate-settings', 'continue', 'Repeat the latest public code.')
 TASK_SQL = """BEGIN READ ONLY;
 SELECT coalesce(json_agg(row_to_json(t)), '[]') FROM (
   SELECT c.task_id AS "taskId", c.room_id AS "roomId", c.requester_id AS "requesterId", c.state,
+         c.conversation_id AS "conversationId", c.reply_event_id AS "replyEventId",
+         e.sequence AS "triggerSequence", reply.sequence AS "replySequence",
+         c.selected_settings AS "selectedSettings", c.effective_settings AS "effectiveSettings", c.usage,
+         c.receipt_acknowledgement AS acknowledgement,
          c.frozen_input#>>'{conversation,mode}' AS mode,
          encode(sha256(convert_to(e.payload->>'text','UTF8')),'hex') AS prompt
   FROM conversation_tasks c
   JOIN room_events e ON e.event_id=c.trigger_event_id AND e.room_id=c.room_id
+  LEFT JOIN room_events reply ON reply.event_id=c.reply_event_id AND reply.room_id=c.room_id
   ORDER BY e.sequence, c.task_id LIMIT 5
+) t;
+COMMIT;"""
+FIXTURE_MESSAGE_SQL = """BEGIN READ ONLY;
+SELECT coalesce(json_agg(row_to_json(t)), '[]') FROM (
+  SELECT event_id AS "eventId", actor_id AS "actorId", sequence, payload->>'delivery' AS delivery,
+         payload->'audienceIds' AS "audienceIds"
+  FROM room_events
+  WHERE room_id = '{room}'::uuid AND event_type = 'message.created' AND actor_role = 'human'
+    AND event_id IN ({ids})
+  ORDER BY sequence
 ) t;
 COMMIT;"""
 RUNNER_PREFLIGHT = """
@@ -118,11 +137,12 @@ def validate_live_tasks(rows, room, requester, expected, *, terminal=False):
 
 
 class LiveEvidence(PacketEvidence):
-    def __init__(self, *, operator, operator_path, runner_source, **kwargs):
+    def __init__(self, *, operator, operator_path, runner_source, packet_sha256, **kwargs):
         super().__init__(**kwargs)
         self.operator = operator
         self.operator_path = operator_path
         self.runner_source = runner_source
+        self.packet_sha256 = packet_sha256
         self.room = operator['roomId']
         self.recovery_room = self.room
         self.policy = json.loads(self.active_snapshot.reviewed['services'][BROKER]['environment']['THOUGHT_KHORAL_CODEX_POLICY_JSON'])
@@ -130,12 +150,30 @@ class LiveEvidence(PacketEvidence):
         self.expected = [(sha256(('@codex-agent ' + text).encode()).hexdigest(), mode)
                          for _, mode, text in self.cases]
 
-    def tasks(self, commands, *, shutdown=False, terminal=False):
+        default = {key: self.policy[key] for key in ('model', 'reasoningEffort')}
+        alternate = operator.get('alternateSettings')
+        if alternate is not None:
+            alternate = {key: alternate[key] for key in default}
+            require(alternate != default, 'alternate settings must differ from the reviewed default')
+        turns = [{'promptSha256': prompt, 'mode': mode, **(alternate if label == ALTERNATE[0] else default)}
+                 for ((label, _, _), (prompt, mode)) in zip(self.cases, self.expected)]
+        scope = {'roomId':self.room, 'requesterId':ACTORS['leo'], 'turns':turns}
+        recovery_policy = self.recovery_render['services'][BROKER].get('environment', {}).get('THOUGHT_KHORAL_CODEX_POLICY_JSON')
+        require(self.policy.get('fixtureScope') == scope and
+                (recovery_policy is None or 'fixtureScope' not in json.loads(recovery_policy)),
+                'broker fixture admission differs from approved live turns')
+
+    def attempt_identity(self, run_id):
+        return {**super().attempt_identity(run_id), 'packetSha256': self.packet_sha256}
+
+    def read_database(self, commands, statement, *, shutdown=False):
         psql = ('export PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=5000"; '
                 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -Atq -v ON_ERROR_STOP=1 -c "$1"')
-        output = commands.run(['podman', 'exec', self.pg_id, '/bin/sh', '-ec', psql,
-                               'task9-live-probe', TASK_SQL], shutdown=shutdown).stdout
-        rows = json.loads(output)
+        return commands.run(['podman', 'exec', self.pg_id, '/bin/sh', '-ec', psql,
+                             'task9-live-probe', statement], shutdown=shutdown).stdout
+
+    def tasks(self, commands, *, shutdown=False, terminal=False):
+        rows = json.loads(self.read_database(commands, TASK_SQL, shutdown=shutdown))
         validate_live_tasks(rows, self.room, ACTORS['leo'], self.expected, terminal=terminal)
         return rows
 
@@ -154,13 +192,10 @@ class LiveEvidence(PacketEvidence):
         # The reviewed room must start without existing messages. The shared
         # window checks global database and worker quiescence before startup.
         room_query = f"BEGIN READ ONLY; SELECT count(*) FROM room_events WHERE room_id = '{self.room}'::uuid; COMMIT;"
-        psql = ('export PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=5000"; '
-                'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -X -Atq -v ON_ERROR_STOP=1 -c "$1"')
-        result = commands.run(['podman','exec',self.pg_id,'/bin/sh','-ec',psql,'task9-empty-room',room_query])
-        require(result.stdout.strip() == b'0', 'reviewed live room is not empty')
+        require(self.read_database(commands, room_query).strip() == b'0', 'reviewed live room is not empty')
         require(not Path(self.operator['evidenceFile']).exists(), 'runner evidence destination already exists')
 
-    def runner_result(self, tasks, restart):
+    def runner_result(self, commands, tasks, restart):
         result = read_private_json(Path(self.operator['evidenceFile']))
         require(result.get('gate') == 'passed' and result.get('roomId') == self.room
                 and result.get('evidenceClass') == 'live-provider-operator-assisted'
@@ -171,12 +206,56 @@ class LiveEvidence(PacketEvidence):
         checks = result.get('checks')
         require(isinstance(checks, list) and len(checks) == len(tasks) == len(self.cases), 'live cases or receipts incomplete')
         for check, task, (label, _, _) in zip(checks, tasks, self.cases):
-            require(check.get('label') == label and check.get('taskId') == task['taskId']
+            require(isinstance(check, dict) and check.get('label') == label
+                    and all(field in check and json.dumps(check[field], sort_keys=True) == json.dumps(task[field], sort_keys=True)
+                            for field in TASK_RESULT_FIELDS)
+                    and all(UUID.fullmatch(task[field] or '') for field in ('conversationId', 'replyEventId'))
                     and task['state'] == 'completed'
                     and check.get('expectedCodesPresent') is True
                     and check.get('targetedCanaryAbsentFromReply') is True, 'live runner case differs from task evidence')
+        self.verify_fixture_messages(commands, result.get('fixtureMessages'), tasks)
         return {'room': self.room, 'runnerCases': [case[0] for case in self.cases],
                 'manualAcceptanceReviewRequired': True}
+
+    def verify_fixture_messages(self, commands, checks, tasks):
+        require(isinstance(checks, list) and len(checks) == len(FIXTURE_MESSAGES) and
+                all(isinstance(check, dict) for check in checks), 'fixture replay evidence is incomplete')
+        ids = [check.get('eventId') for check in checks]
+        require(UUID.fullmatch(self.room) and all(isinstance(value, str) and UUID.fullmatch(value) for value in ids)
+                and len(set(ids)) == len(ids),
+                'fixture replay event IDs are invalid')
+        query = FIXTURE_MESSAGE_SQL.format(room=self.room, ids=', '.join(f"'{value}'::uuid" for value in ids))
+        persisted = json.loads(self.read_database(commands, query))
+        require(len(persisted) == len(checks), 'fixture messages absent from the reviewed room')
+        for check, row, (label, actor, delivery) in zip(checks, persisted, FIXTURE_MESSAGES):
+            require(check == {**row, 'label':label} and type(check['sequence']) is int and
+                    row['actorId'] == ACTORS[actor] and row['delivery'] == delivery,
+                    'fixture replay does not match persisted message metadata')
+            audience = row['audienceIds']
+            require(isinstance(audience, list) and (not audience if delivery == 'room' else
+                    len(audience) > 1 and len(set(audience)) == len(audience) and row['actorId'] in audience
+                    and CODEX_AGENT not in audience), 'fixture message has unexpected audience')
+        fact, correction, canary, intervening = (row['sequence'] for row in persisted)
+        require(0 < fact < correction < canary < tasks[0]['triggerSequence'] < tasks[0]['replySequence']
+                < intervening < tasks[1]['triggerSequence'], 'fixture message order differs from the reviewed execution')
+
+    def final_acknowledgements(self, commands, tasks):
+        expected = {}
+        for task in tasks:
+            ack = task['acknowledgement']
+            require(isinstance(ack, dict) and all(ack.get(key) == task[key]
+                    for key in ('taskId', 'conversationId', 'replyEventId')), 'broker acknowledgement differs from task')
+            expected[task['taskId']] = ack
+        require(expected, 'no completed tasks to reconcile')
+        scope = [self.room, json.dumps(expected)]
+        # The mediator persists its final phase after the worker accepts the ack.
+        for user, script in (('10001:10001', MEDIATOR_CHECK), ('10003:10003', WORKER_CHECK)):
+            result = self._retained_probe(commands, user, script, scope, shutdown=False)
+            require(result.keys() == {'acknowledged'} and type(result['acknowledged']) is bool,
+                    'unexpected acknowledgement probe response')
+            if not result['acknowledged']:
+                return False
+        return True
 
 
 class LiveAdapter(LocalAdapter):
@@ -190,6 +269,7 @@ class LiveAdapter(LocalAdapter):
         render = self.active.reviewed
         require([name for name, cfg in render['services'].items() if PROVIDER_NETWORK in (cfg.get('networks') or {})] == [OWNER],
                 'only the namespace owner may attach to the provider network')
+        self.require_shared_namespaces(inputs.active)
         fresh = ip_network(self.network_names['freshSubnet'])
         require(isinstance(fresh, IPv4Network) and fresh.is_private and self.network_names['freshGateway'] == str(fresh.network_address + 1),
                 'invalid reviewed provider network')
@@ -200,6 +280,25 @@ class LiveAdapter(LocalAdapter):
             require(not any(fresh.overlaps(ip_network(subnet['subnet'])) for subnet in network.get('subnets', [])),
                     'reviewed provider subnet overlaps a local network')
         return inventory
+
+    @staticmethod
+    def require_shared_namespaces(expected):
+        for name in expected.keys() & {WORKER, PROXY}:
+            require(all(expected[name][mode] == f'attempt:{OWNER}' for mode in ('pidMode', 'networkMode')),
+                    f'{name}: must join the captured provider owner namespaces')
+
+    def resolve_runtime(self, expected, started):
+        self.require_shared_namespaces(expected)
+        return super().resolve_runtime(expected, started)
+
+    def inspect_isolation(self, identifier):
+        snapshot, attachments, dns, rules = super().inspect_isolation(identifier)
+        network = self._network(self.provider_network)
+        require(network['id'] == attachments[self.provider_network]['id'] and network.get('driver') == 'bridge' and
+                network.get('labels', {}).get(RUN_LABEL) == self.run_id and
+                isinstance(network.get('containers'), dict) and network['containers'].keys() == {identifier},
+                'provider bridge membership differs from the captured namespace owner')
+        return snapshot, attachments, dns, rules
 
     def network_owner_labels(self):
         return ['--label', f'{RUN_LABEL}={self.run_id}']
@@ -260,24 +359,30 @@ class LiveAdapter(LocalAdapter):
         window.runtime_baseline = {**window.runtime_baseline, WORKER: (identifier, after_start, old[2])}
         window.sample(deadline)
         self.restart = {'startedBefore':before_start, 'startedAfter':after_start}
-        publish_private(self.directory/RESTART_RECEIPT, json.dumps({'attempt':self.run_id, **self.restart}).encode())
+        identity = self.evidence.attempt_identity(self.run_id)
+        publish_private(self.directory/RESTART_RECEIPT, json.dumps({**identity, **self.restart}).encode())
 
     restart = None
 
     def observe_live(self, window, deadline):
         next_sample = deadline.clock()
+        identity = self.evidence.attempt_identity(self.run_id)
         while True:
             deadline.timeout(1)
             if self.restart is None and (self.directory/RESTART_REQUEST).exists():
-                require(read_private_json(self.directory/RESTART_REQUEST) == {'attempt':self.run_id}, 'invalid worker restart request')
+                require(read_private_json(self.directory/RESTART_REQUEST) == identity, 'invalid worker restart request')
                 self.restart_worker(window, deadline)
             if deadline.clock() >= next_sample:
                 window.sample(deadline)
                 next_sample = deadline.clock() + 5
             if (self.directory/RUNNER_FINISHED).exists():
-                require(read_private_json(self.directory/RUNNER_FINISHED) == {'attempt':self.run_id}, 'invalid final evidence handoff')
+                require(read_private_json(self.directory/RUNNER_FINISHED) == identity, 'invalid final evidence handoff')
                 require(self.restart is not None, 'supervised restart evidence missing')
-                return self.evidence.runner_result(self.sample_live_tasks(True), self.restart)
+                tasks = self.sample_live_tasks(True)
+                result = self.evidence.runner_result(self.commands, tasks, self.restart)
+                if self.evidence.final_acknowledgements(self.commands, tasks):
+                    deadline.timeout(1)
+                    return result
             time.sleep(deadline.timeout(.5))
 
     def recovery_inventory(self, captured):
@@ -339,11 +444,20 @@ class LiveWindow(BrowserWindow):
         self.adapter.check_live_recovery()
 
 
-def validate_live_project(packet):
+def exact_loopback_port(ports, port):
+    return ports in ([f'127.0.0.1:{port}:8080'],
+                     [{'host_ip': '127.0.0.1', 'published': str(port), 'target': 8080, 'protocol': 'tcp'}])
+
+
+def validate_live_project(packet, broker_origin):
     active, recovery = packet['activeRender'], packet['recoveryRender']
     project = active['name']
     require(project in {BASE_PROJECT, FIXTURE_PROJECT} and recovery['name'] == project,
             'active and recovery projects must agree')
+    broker_port = FIXTURE_PORTS[BROKER] if project == FIXTURE_PROJECT else 8080
+    require(broker_origin == f'http://127.0.0.1:{broker_port}' and
+            all(exact_loopback_port(render['services'][BROKER].get('ports', []), broker_port) for render in (active, recovery)),
+            'runner broker origin must match the exact reviewed loopback binding')
     if project == FIXTURE_PROJECT:
         require(all(name.startswith('task9-warning-fixture-') for name in
                     (packet['stateVolume'], *packet['protectedVolumes'].values())),
@@ -359,22 +473,24 @@ def validate_live_project(packet):
                 if port is None:
                     require(not ports, 'isolated service may not publish a port')
                 else:
-                    require(ports in ([f'127.0.0.1:{port}:8080'],
-                                     [{'host_ip': '127.0.0.1', 'published': str(port), 'target': 8080, 'protocol': 'tcp'}]),
+                    require(exact_loopback_port(ports, port),
                             'isolated service must use its dedicated loopback port')
     return project
 
 
-def build_live_window(packet):
-    project = validate_live_project(packet)
+def read_live_operator_packet(packet):
     operator_path = Path(packet['liveOperatorPacket'])
     require(operator_path.is_absolute() and packet['fileSha256'].get(str(operator_path)), 'live operator packet must be pinned')
-    operator = read_reviewed_packet(operator_path, packet['fileSha256'][str(operator_path)])
+    return operator_path, read_reviewed_packet(operator_path, packet['fileSha256'][str(operator_path)])
+
+
+def build_live_window(packet, packet_sha256):
+    operator_path, operator = read_live_operator_packet(packet)
+    project = validate_live_project(packet, operator.get('brokerOrigin'))
     require(operator.get('acceptanceProfile') == PROFILE and operator.get('toolProbesApproved') is False
             and all(operator.get(key) is packet[key] for key in ('activationApproved', 'providerCallsApproved'))
             and operator.get('workerContainer') == container_name(WORKER, project)
             and operator.get('postgresContainer') == container_name(POSTGRES, project)
-            and (project == BASE_PROJECT or operator.get('brokerOrigin') == f'http://127.0.0.1:{FIXTURE_PORTS[BROKER]}')
             and operator.get('agentId') == CODEX_AGENT
             and operator.get('workerImageDigest') == packet['images'][WORKER]
             and operator.get('fixtureActorIds') == ACTORS
@@ -389,7 +505,7 @@ def build_live_window(packet):
     require(set(packet['baseContainerIds']) == set(packet['runtimeBindings']['initial']) == set(BASE),
             'complete current base bindings required')
     return build_window(packet, evidence_type=partial(LiveEvidence, operator=operator, operator_path=operator_path,
-                                                        runner_source=runner_source,
+                                                        runner_source=runner_source, packet_sha256=packet_sha256,
                                                         catalog_ports=(FIXTURE_PORTS[KEYCLOAK], FIXTURE_PORTS[UI])
                                                         if project == FIXTURE_PROJECT else (8081, 8082)),
                         adapter_type=LiveAdapter, window_type=partial(LiveWindow, initial=packet['runtimeBindings']['initial'],
@@ -398,27 +514,44 @@ def build_live_window(packet):
 
 def handoff(argv):
     parser = argparse.ArgumentParser(description='Send a private handoff to the supervised live window')
-    parser.add_argument('action', choices=('restart-worker', 'runner-finished'))
-    parser.add_argument('packet', type=Path)
-    parser.add_argument('--sha256', required=True)
+    actions = parser.add_subparsers(dest='action', required=True)
+    for action in ('restart-worker', 'runner-finished', 'browser-recovered'):
+        command = actions.add_parser(action)
+        command.add_argument('packet', type=Path)
+        command.add_argument('--sha256', required=True)
+        if action == 'browser-recovered':
+            command.add_argument('--actor', choices=('alice', 'bob'), required=True)
+            command.add_argument('--connected', action='store_true')
     args = parser.parse_args(argv)
     packet = read_reviewed_packet(args.packet, args.sha256)
     validate_live_authority(packet, activate=True)
-    directory = Path(packet['runDirectory'])
-    state_root = (Path.home()/'.local/state/thoughtkhoral/task9').resolve(strict=True)
-    require(directory.resolve().is_relative_to(state_root), 'handoff directory must be inside the private state root')
-    marker = read_private_json(directory/READY_MARKER)
-    require(marker.get('attempt') == packet['runId'], 'live supervisor is not ready for this attempt')
-    cutoff = datetime.fromisoformat(marker['workEndsAt'])
-    require(datetime.now(timezone.utc) < cutoff, 'live operator window has ended')
+    directory = private_directory(Path(packet['runDirectory']))
+    state_root = private_directory(Path.home()/'.local/state/thoughtkhoral/task9')
+    require(directory.is_relative_to(state_root) and args.packet.resolve().is_relative_to(state_root),
+            'handoff and packet must be inside the private state root')
+    identity = {'attempt':packet['runId'], 'packetSha256':args.sha256}
+    if args.action == 'browser-recovered':
+        _, operator = read_live_operator_packet(packet)
+        require(UUID.fullmatch(operator['roomId']), 'invalid live recovery room')
+        recovered(directory, packet['runId'], args.actor, args.connected,
+                  room=operator['roomId'], packet_sha256=args.sha256)
+        return 0
+
+    def verify_ready():
+        marker = read_private_json(directory/READY_MARKER)
+        require(all(marker.get(key) == value for key, value in identity.items()),
+                'live supervisor is not ready for this reviewed packet')
+        require(datetime.now(timezone.utc) < datetime.fromisoformat(marker['workEndsAt']),
+                'live operator window has ended')
+
     filename = RESTART_REQUEST if args.action == 'restart-worker' else RUNNER_FINISHED
-    publish_private(directory/filename, json.dumps({'attempt':packet['runId']}).encode())
+    publish_private(directory/filename, json.dumps(identity).encode(), before_publish=verify_ready)
     return 0
 
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    if args[:1] in (['restart-worker'], ['runner-finished']):
+    if args and args[0] in {'restart-worker', 'runner-finished', 'browser-recovered'}:
         try:
             return handoff(args)
         except Exception as error:

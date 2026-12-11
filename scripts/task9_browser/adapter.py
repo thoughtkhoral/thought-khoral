@@ -141,6 +141,7 @@ class LocalAdapter(PodmanSession):
     def inspect_isolation(self, identifier):
         item = self.inspect(identifier)
         self._attempt_owned(OWNER, item)
+        require(item['Id'] == identifier, 'namespace owner differs from captured container')
         host = item['HostConfig']
         require(not host.get('PortBindings') and host['NetworkMode'] != 'host' and host['PidMode'] != 'host',
                 'provider namespace has published ports or host bindings')

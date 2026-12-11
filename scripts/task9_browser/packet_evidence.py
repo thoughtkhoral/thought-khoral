@@ -43,21 +43,31 @@ with tempfile.TemporaryDirectory(dir='/tmp') as tmp:
     if len(sys.argv) == 1:
         counts = {t: conn.execute('SELECT count(*) FROM '+t).fetchone()[0] for t in ('conversations','receipts')}
     else:
-        room, = sys.argv[1:]
+        room = sys.argv[1]
         counts = {
             'pendingReceipts': conn.execute("SELECT count(*) FROM receipts WHERE phase IN ('reserved','running')").fetchone()[0],
             'pendingConversations': conn.execute("SELECT count(*) FROM conversations WHERE state IN ('reserved','running','pending_ack')").fetchone()[0],
             'foreignReceipts': conn.execute('SELECT count(*) FROM receipts WHERE room_id <> ?', (room,)).fetchone()[0],
             'foreignConversations': conn.execute('SELECT count(*) FROM conversations WHERE room_id <> ?', (room,)).fetchone()[0],
         }
+        if len(sys.argv) == 3:
+            expected = json.loads(sys.argv[2])
+            acknowledged = {task: json.loads(ack) for task, ack in conn.execute(
+                "SELECT task_id, ack FROM receipts WHERE room_id=? AND phase='completed' AND ack IS NOT NULL", (room,))}
+            if any(expected.get(task) != ack for task, ack in acknowledged.items()):
+                raise SystemExit(1)
+            ready = not any(counts.values()) and acknowledged == expected
     conn.close()
 after = {p.name: (p.stat().st_size,p.stat().st_mtime_ns) for p in root.iterdir()}
-if before != after or any(counts.values()):
-    raise SystemExit(1)
-print(json.dumps(counts))
+if len(sys.argv) == 3:
+    print(json.dumps({'acknowledged': before == after and ready}))
+else:
+    if before != after or any(counts.values()):
+        raise SystemExit(1)
+    print(json.dumps(counts))
 '''
 MEDIATOR_CHECK = '''
-import json, pathlib, sys
+import json, pathlib, re, sys
 root = pathlib.Path('/source/mediator')
 if not root.is_dir() or root.is_symlink():
     raise SystemExit(1)
@@ -67,10 +77,18 @@ if len(sys.argv) == 1:
 else:
     room, tasks = sys.argv[1:]
     tasks = json.loads(tasks)
+    seen = set()
+    awaiting_ack = bool(tasks) and all(isinstance(expected, dict) for expected in tasks.values())
+    saving = False
     for child in root.rglob('*'):
         if child.is_dir() and not child.is_symlink():
             continue
         task = child.stem
+        if (awaiting_ack and child.parent == root and not child.is_symlink() and child.suffix == '.tmp' and
+                re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', task)):
+            # An atomic mediator save may be in flight while polling live state.
+            saving = True
+            continue
         if (child.is_symlink() or not child.is_file() or child.parent != root or
                 child.suffix != '.json' or task not in tasks or child.stat().st_size > 1024 * 1024):
             raise SystemExit(1)
@@ -82,12 +100,20 @@ else:
             settled = (record['phase'] == 'interrupted' and update['kind'] == 'failed' and
                        record['result'] is None and record['runtime_binding'] is None and record['ack'] is None)
         else:
-            settled = (tasks[task] == 'completed' and record['phase'] == 'acknowledged' and
+            settled = ((awaiting_ack or tasks[task] == 'completed') and record['phase'] == 'acknowledged' and
                        update['kind'] == 'completed' and isinstance(record['result'], dict) and
                        update['data'] == record['result'] and isinstance(record['runtime_binding'], dict) and
                        isinstance(record['ack'], dict) and record['ack']['taskId'] == task)
-        if not settled:
+        if awaiting_ack:
+            if settled:
+                if record['ack'] != tasks[task]:
+                    raise SystemExit(1)
+                seen.add(task)
+        elif not settled:
             raise SystemExit(1)
+    if awaiting_ack:
+        print(json.dumps({'acknowledged': not saving and seen == tasks.keys()}))
+        raise SystemExit(0)
 print(json.dumps({'pendingRecovery': 0}))
 '''
 
@@ -125,8 +151,11 @@ class BrowserEvidence:
     def __init__(self, directory):
         self.directory = Path(directory)
 
+    def attempt_identity(self, run_id):
+        return {'attempt': run_id}
+
     def mark_ready(self, run_id, deadline):
-        marker = {'attempt': run_id, 'expiresAt': deadline.expires_utc.isoformat(),
+        marker = {**self.attempt_identity(run_id), 'expiresAt': deadline.expires_utc.isoformat(),
                   'workEndsAt': deadline.work_ends_utc.isoformat()}
         publish_private(self.directory / READY_MARKER, json.dumps(marker).encode())
 
@@ -145,7 +174,7 @@ class BrowserEvidence:
         return report
 
     def request_recovery(self, run_id, expires_utc):
-        request = {'attempt': run_id, 'challenge': secrets.token_urlsafe(24), 'room': self.recovery_room,
+        request = {**self.attempt_identity(run_id), 'challenge': secrets.token_urlsafe(24), 'room': self.recovery_room,
                    'expiresAt': expires_utc.isoformat()}
         publish_private(self.directory / RECOVERY_REQUEST, json.dumps(request).encode())
         return request
@@ -248,8 +277,13 @@ class PacketEvidence(BrowserEvidence):
         after = time.time()
         require(after - before < 2 and after - 2 <= engine <= before + 1, 'engine clock agreement unverified')
 
-    def check_worker_and_mediator_quiescence(self, commands, *, shutdown, retained_room=None, terminal_tasks=None):
+    def _retained_probe(self, commands, user, script, arguments, *, shutdown):
         mount = f'type=volume,source={self.state_volume},destination=/source,readonly'
+        result = self._isolated_probe(commands, [f'--user={user}', '--mount', mount, '--tmpfs=/tmp:rw',
+                    '--entrypoint=python3', self.probe_image, '-c', script, *arguments], shutdown=shutdown)
+        return json.loads(result)
+
+    def check_worker_and_mediator_quiescence(self, commands, *, shutdown, retained_room=None, terminal_tasks=None):
         worker_scope = [retained_room] if retained_room is not None else []
         require((retained_room is None and terminal_tasks is None) or
                 (shutdown and retained_room is not None and terminal_tasks is not None),
@@ -261,9 +295,8 @@ class PacketEvidence(BrowserEvidence):
             ('10003:10003', WORKER_CHECK, worker_scope, worker_expected),
             ('10001:10001', MEDIATOR_CHECK, mediator_scope, {'pendingRecovery':0}),
         ):
-            result = self._isolated_probe(commands, [f'--user={user}', '--mount', mount, '--tmpfs=/tmp:rw',
-                     '--entrypoint=python3', self.probe_image, '-c', script, *arguments], shutdown=shutdown)
-            require(json.loads(result) == expected, 'worker or mediator recovery state is not quiescent')
+            result = self._retained_probe(commands, user, script, arguments, shutdown=shutdown)
+            require(result == expected, 'worker or mediator recovery state is not quiescent')
 
     def read_catalog_and_defaults(self, actor, commands, room=None):
         require(actor in FIXTURE_ACTORS, 'invalid fixture actor')
