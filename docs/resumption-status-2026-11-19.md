@@ -26,9 +26,9 @@ resume and six unsolicited-tool refusals per architecture. Downloaded proofs
 match committed target bytes; both cleanup reports show zero owned containers.
 
 Worker commit `8d233e4` records acceptance in its specifications and
-[retained evidence](../thought-khoral-codex-agent/docs/evidence/linux-worker-acceptance-44599536091.json),
+[retained evidence](https://github.com/thoughtkhoral/thought-khoral-codex-agent/blob/main/docs/evidence/linux-worker-acceptance-44599536091.json),
 including six manifests, artifact IDs/archive digests, source/input hashes,
-immutable images and exact proof identities. The [owning How](../thought-khoral-codex-agent/.ai/specs/how/linux-worker-acceptance.md)
+immutable images and exact proof identities. The [owning How](https://github.com/thoughtkhoral/thought-khoral-codex-agent/blob/main/.ai/specs/how/linux-worker-acceptance.md)
 explains the evidence and scope. Acceptance applies to the exact tested source;
 the later record commit changes specifications/evidence only.
 
@@ -40,7 +40,7 @@ local-only/open-native status below.
 
 ## Earlier checkpoint: Linux CI implemented locally
 
-The maintainer approved the [focused Linux acceptance How](../thought-khoral-codex-agent/.ai/specs/how/linux-worker-acceptance.md).
+The maintainer approved the [focused Linux acceptance How](https://github.com/thoughtkhoral/thought-khoral-codex-agent/blob/main/.ai/specs/how/linux-worker-acceptance.md).
 Specifications were committed before code: worker `5fd884e`, root `8842802`.
 Worker implementation `9bcdbde` adds four native AMD64/ARM64 Rust 1.85.0/1.93.1
 test cells and two dependent final-lock production-package/CLI-capture jobs,
@@ -95,7 +95,7 @@ checks passed. No test containers were started for this commit preparation.
 ## Current state after Rust 1.85 approval
 
 The maintainer approved the additional
-[Rust 1.85 correction](../thought-khoral-codex-agent/.ai/specs/how/rust-185-lock-compatibility-proposal.md).
+[Rust 1.85 correction](https://github.com/thoughtkhoral/thought-khoral-codex-agent/blob/main/.ai/specs/how/rust-185-lock-compatibility-proposal.md).
 The exact tested lock is now applied: `yoke-derive 0.8.2`, unchanged
 `yoke 0.8.3`, and additional `synstructure 0.13.2`. All 276 locked registry
 packages and archive checksums match the refreshed inventory; 478 retained
@@ -187,7 +187,7 @@ disabled. These results cannot establish native x86_64 CI acceptance.
 A separately isolated Rust 1.85 candidate pins only `yoke-derive 0.8.2`, retains
 `yoke 0.8.3`, and adds its `synstructure 0.13.2` dependency. It passed all 46
 tests on actual Rust 1.85/macOS ARM64. The
-[concrete compatibility amendment](../thought-khoral-codex-agent/.ai/specs/how/rust-185-lock-compatibility-proposal.md)
+[concrete compatibility amendment](https://github.com/thoughtkhoral/thought-khoral-codex-agent/blob/main/.ai/specs/how/rust-185-lock-compatibility-proposal.md)
 was subsequently approved and applied as recorded in the current-state section.
 
 ## Initial review checkpoint
@@ -257,7 +257,7 @@ x86_64 CI package acceptance remains unproven.
 
 The external capture is at
 `/private/tmp/thought-khoral-resume-2026-11-19/x86-capture/result/tool-policy-proof-x86_64.json`.
-The [bounded worker amendment](../thought-khoral-codex-agent/.ai/specs/how/x86-package-evidence-proposal.md)
+The [bounded worker amendment](https://github.com/thoughtkhoral/thought-khoral-codex-agent/blob/main/.ai/specs/how/x86-package-evidence-proposal.md)
 proposes adding and selecting architecture-specific immutable evidence while
 retaining the current checks. It awaits approval; no verifier change was made.
 
@@ -271,7 +271,7 @@ The independent UI build also fails: `containers/ui.Containerfile` omits its
 checker cannot load. The local UI build log is at
 `/private/tmp/thought-khoral-resume-2026-11-19/ui-build.log`.
 
-The [packaging correction proposal](../thought-khoral-platform/.ai/specs/how/package-build-inputs-proposal.md)
+The [packaging correction proposal](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/.ai/specs/how/package-build-inputs-proposal.md)
 lists the three missing COPY directives and real-image validation. It awaits
 approval. No app containers are running, and the existing database volume was
 not started or deleted. Some local development image tags were rebuilt before

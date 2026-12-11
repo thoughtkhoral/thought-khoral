@@ -48,7 +48,7 @@ Generalizing the Codex profile in the first slice would couple Pi to Codex's
 native acknowledgement and delta rules. The deterministic task path has a
 different timer, result contract and context boundary. A small additive profile
 lets both existing paths preserve their contracts while Pi exercises the room
-integration. [Current storage constraint](../../../thought-khoral-room-gateway/migrations/0006_agent_conversations.sql) · [Mediation](../../../thought-khoral-agent-gateway/src/conversation_dispatcher.rs) · [Composer routing](../../../thought-khoral-workspace-ui/src/features/room/MentionComposer.tsx)
+integration. [Current storage constraint](https://github.com/thoughtkhoral/thought-khoral-room-gateway/blob/main/migrations/0006_agent_conversations.sql) · [Mediation](https://github.com/thoughtkhoral/thought-khoral-agent-gateway/blob/main/src/conversation_dispatcher.rs) · [Composer routing](https://github.com/thoughtkhoral/thought-khoral-workspace-ui/blob/main/src/features/room/MentionComposer.tsx)
 
 ## Ownership and data flow
 

@@ -44,7 +44,13 @@ issue-template, pull-request-template, and community-health defaults.
 6. Public contributors are directed to repository issue forms and the
    issue-first change-management decision.
 7. Documentation links are checked in CI and generated content is clearly
-   identified as derived from approved specifications.
+   identified as derived from approved specifications. Links from this workspace
+   (public docs and root specifications) to another organization repository must
+   use absolute `https://github.com/thoughtkhoral/<repo>/...` URLs. Relative paths
+   into sibling checkouts (`thought-khoral-*` directories listed in this
+   repository's `.gitignore`) are forbidden: those trees are not published with
+   this repository, so GitHub and CI readers without local siblings get broken
+   links. The repository-reference check rejects those relative targets.
 8. The workspace has a maintained current-state guide identifying canonical
    checkouts, prepared branches, published artifacts, exact acceptance inputs
    and the next open gates.
@@ -55,6 +61,8 @@ issue-template, pull-request-template, and community-health defaults.
 10. Change documentation requirements first, then derive workspace and project
     pages. Preserve frozen runtime/profile/artifact inputs and historical anchors;
     use the exact preserved source snapshots after documentation HEADs advance.
+    When deriving public pages from governing Hows, keep absolute published URLs
+    for other repositories; do not rewrite them to local sibling-relative paths.
 11. For each active integration, link the owning specification, verified
     component revisions and next acceptance gate from the workspace index. Each
     affected component must state which behavior ships in its canonical checkout
@@ -77,8 +85,11 @@ issue-template, pull-request-template, and community-health defaults.
     - Distinguish a rehearsed running-image pin from a sibling-main rebuild, and
       record image-specific presenter workarounds only against the pinned image.
     - State whether the shared agent-gateway dispatcher is up or stopped on the
-      observed base, and require starting it before any Reference Agent skill
-      demo that needs that dispatcher.
+      observed base, and require starting `thought-khoral-agent-gateway` before
+      any Reference Agent skill demo that needs that dispatcher. Do not prescribe
+      the egress fail-stop recreate (`podman-compose ... --force-recreate`) when
+      egress and the Reference Agent are already healthy; after cold start and
+      smoke the dispatcher is already up.
     - Classify each scenario as a live click-path, a narrate-from-evidence
       walkthrough, or an open rehearsal; link operator guides for live overlays
       and do not present gated acceptance packets as ordinary demo scripts.
