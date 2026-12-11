@@ -10,32 +10,47 @@ versioned repositories.
 
 ## What can be demonstrated
 
-- **Two humans in a shared room.** Sign in separately, join the same room,
-  exchange room-wide and targeted messages, and reload to see the history each
+Start with the [demo runbook and known limits](docs/demo-readiness.md). It
+is derived from the
+[workspace demo readiness](.ai/specs/how/workspace-state.md#demo-readiness)
+specification and covers the base stack plus separate agent fixtures.
+
+- **Two humans in a shared room (base `compose.yaml`, port `8082`).** Sign in
+  from cookie-isolated sessions, join the same freshly minted room, exchange
+  room-wide and targeted messages, and reload to see the history each
   participant is authorized to view. Use `/decisions` to show how a human
   confirms a decision and makes it visible in active collective memory.
   [Room walkthroughs](docs/usage-examples.md)
-- **Two humans continuing a conversation with Pi.** One person starts a turn
-  with the Pi selector. The other addresses `@pi-agent` and asks about an
-  earlier room message. In the packaged browser fixture with a live
-  self-hosted model, both users saw each reply exactly once, including after
-  reload. [Pi live fixture](.ai/specs/how/pi-room-integration-plan.md#accepted-live-fixture-on-december-1-2026)
-- **Shared Codex session controls.** Synthetic UI tests cover two humans
-  continuing a shared agent thread, acknowledging a fresh-thread reset, and
-  restoring the session after reload. The provider-isolated browser run
-  verified room access, delivery rules, and session defaults with two fixture
-  humans. Live Codex turns remain open.
-  [Synthetic UI tests](.ai/specs/how/codex-room-conversations-implementation-plan.md#task-7-execution-evidence--2026-10-06) · [Browser record](docs/task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
-- **Two humans working with the Brief and Reference Agents.** Alice publishes
-  a brief. Bob requests a summary by event ID and follows the citation back to
-  the brief. Alice then asks the Brief Agent to delegate a second summary to
-  the Reference Agent. The December 8 packaged rehearsal verified attribution,
-  privacy, retry deduplication, and ordered replay in both browsers.
+- **Two humans continuing a conversation with Pi (`compose.pi.yaml`; inactive
+  on the base stack).** One person starts a turn with the Pi selector. The
+  other addresses `@pi-agent` and asks about an earlier room message. In the
+  packaged browser fixture with a live self-hosted model, both users saw each
+  reply exactly once, including after reload. Ordinary demos narrate that
+  record or follow the [Pi operator guide](thought-khoral-platform/docs/pi-local.md)
+  with private inputs; the combined Pi and Action Items rehearsal remains open.
+  [Pi live fixture](.ai/specs/how/pi-room-integration-plan.md#accepted-live-fixture-on-december-1-2026)
+- **Shared Codex session controls (Codex packaged profile; inactive on the
+  base stack).** Synthetic UI tests cover two humans continuing a shared agent
+  thread, acknowledging a fresh-thread reset, and restoring the session after
+  reload. The provider-isolated browser run verified room access, delivery
+  rules, and session defaults with two fixture humans. A separate supervised
+  live fixture demonstrated restart continuation, model switching, and a fresh
+  thread with defaults restored. The rebuilt images have provider-free package
+  evidence. Ordinary demos narrate the live record; a live window on hardened
+  images still needs a reviewed packet.
+  [Synthetic UI tests](.ai/specs/how/codex-room-conversations-implementation-plan.md#task-7-execution-evidence--2026-10-06) · [Live record](docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
+- **Two humans working with the Brief and Reference Agents (room v2 profile,
+  port `18082`).** Alice publishes a brief. Bob requests a summary by event ID
+  and follows the citation back to the brief. Alice then asks the Brief Agent
+  to delegate a second summary to the Reference Agent. The December 8 packaged
+  rehearsal verified attribution, privacy, retry deduplication, and ordered
+  replay in both browsers. Requires free overlay ports and the pinned rehearsal
+  images.
   [Room v2 walkthrough](docs/usage-examples.md#room-v2-briefs-and-delegation) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
 ## Current implementation status
 
-Generated 2026-12-08
+Generated 2026-12-11
 
 - **Governed room.** The local MVP implements authenticated real-time chat and
   replay, participant mentions, targeted delivery, and human-controlled
@@ -46,9 +61,9 @@ Generated 2026-12-08
   component implementations passed the two-human local Compose rehearsal.
   [Implementation plan](.ai/specs/how/controlled-multi-agent-mvp-implementation-plan.md)
 - **Codex.** Conversation v1.1.0 is published, and the released-defaults
-  consumers and opt-in acceptance profile are integrated. The December 1
-  provider-isolated browser retry passed. Live turns, aggregate Task 9
-  acceptance, and production verification remain open.
+  consumers and opt-in acceptance profile are integrated. The December 11
+  live fixture passed on the earlier package. A new live run for the hardened
+  images, aggregate Task 9 acceptance, and production verification remain open.
   [Codex cross-project status](docs/codex-conversation-status.md)
 - **Pi.** The independent Pi SDK worker ran two live turns in a local packaged
   fixture on December 1. The room integration uses the recorded candidate

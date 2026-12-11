@@ -64,7 +64,26 @@ issue-template, pull-request-template, and community-health defaults.
 12. The demo guide identifies the agents and runtime profile used for each
     scenario. Date observations of the local stack and record what still needs
     a rehearsal. Keep combined-agent evidence distinct from individual worker
-    acceptance.
+    acceptance. The guide must also:
+    - Link the platform cold-start path (prerequisites, creating the external
+      PostgreSQL volume when absent, `podman-compose` startup, smoke, fixture
+      identities, and teardown that preserves the volume).
+    - Name the Compose profile for each scenario (`compose.yaml`, the room v2
+      multi-agent profile, `compose.pi.yaml`, and the Codex packaged profile).
+    - Require cookie-isolated browser sessions for two humans, selection of
+      mention targets from the `@` roster rather than free-typed unknown tokens,
+      and a freshly minted room UUID when the preserved volume may already
+      contain history for the sample room.
+    - Distinguish a rehearsed running-image pin from a sibling-main rebuild, and
+      record image-specific presenter workarounds only against the pinned image.
+    - State whether the shared agent-gateway dispatcher is up or stopped on the
+      observed base, and require starting it before any Reference Agent skill
+      demo that needs that dispatcher.
+    - Classify each scenario as a live click-path, a narrate-from-evidence
+      walkthrough, or an open rehearsal; link operator guides for live overlays
+      and do not present gated acceptance packets as ordinary demo scripts.
+    - Record overlay ports, collisions with other fixtures, and how to stop a
+      colliding Compose project before an overlay demo.
 13. In both the root workspace README and the organization profile README,
     place `## What can be demonstrated` directly after the introduction and
     before `## Current implementation status`. Keep the profile summary brief
@@ -74,7 +93,10 @@ issue-template, pull-request-template, and community-health defaults.
     in agent-specific conversations within that room. Describe what participants
     do and see, cite the relevant evidence, and identify any profile
     prerequisites or joint rehearsals still needed. Label live, synthetic, and
-    provider-isolated evidence where applicable.
+    provider-isolated evidence where applicable. Each bullet states the profile
+    or port (base `8082`, room v2 `18082`, or a separate Pi/Codex fixture) and
+    whether that path is inactive or still needs a joint rehearsal on the
+    observed base stack.
 14. Every version of `## Current implementation status` in either README
     includes a visible `Generated YYYY-MM-DD` line immediately below its
     heading. Use the date the section text was written or refreshed. Keep the
