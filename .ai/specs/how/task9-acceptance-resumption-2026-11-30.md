@@ -387,7 +387,9 @@ Bind `runtimeBindings.initial` and
 `liveOperatorPacket`. That runner packet names the current dedicated room, the
 two reviewed `fixtureActorIds`, the broker's exact loopback origin, the approved
 worker and database containers, and `live-runner.private.json` in the empty run
-directory. The fixture project uses `http://127.0.0.1:18080` and the base project
+directory. The runner packet's `brokerImageDigest` and `workerImageDigest`
+must match the packaged profile and the supervisor's active image inventory.
+The fixture project uses `http://127.0.0.1:18080` and the base project
 uses `http://127.0.0.1:8080`. Use the Compose names for the selected project. For
 the fixture these are `thought-khoral-task9-fixture_thought-khoral-codex-agent_1`
 and `thought-khoral-task9-fixture_thought-khoral-postgres_1`. For the base these are

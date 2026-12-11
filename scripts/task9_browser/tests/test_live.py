@@ -295,6 +295,7 @@ class LiveTests(unittest.TestCase):
         evidence.cases = [('baseline', 'new', 'fixture')]
         evidence.verify_fixture_messages = Mock()
         evidence.operator = {'evidenceFile': '/ignored', 'workerImageDigest': 'sha256:'+'a'*64,
+                             'brokerImageDigest': 'sha256:'+'b'*64,
                              'revisions': {'platform':'b'*40}}
         restart = {'startedBefore':'before', 'startedAfter':'after'}
         task = {'taskId': TASK, 'state': 'completed', 'conversationId': ROOM, 'replyEventId': LEO,
@@ -304,9 +305,12 @@ class LiveTests(unittest.TestCase):
         check = {**task, 'label':'baseline', 'expectedCodesPresent':True, 'targetedCanaryAbsentFromReply':True}
         result = {'gate':'passed', 'roomId': ROOM, 'evidenceClass':'live-provider-operator-assisted',
                   'acceptanceProfile': {'id':PROFILE}, 'workerImageDigest':evidence.operator['workerImageDigest'],
+                  'brokerImageDigest':evidence.operator['brokerImageDigest'],
                   'revisions':evidence.operator['revisions'], 'workerRestart':restart, 'checks':[check]}
         with patch('scripts.task9_browser.live.read_private_json', return_value=result):
             self.assertEqual(evidence.runner_result(None, [task], restart)['runnerCases'], ['baseline'])
+            with patch.dict(result, {'brokerImageDigest': 'sha256:'+'c'*64}), self.assertRaises(GateError):
+                evidence.runner_result(None, [task], restart)
             for field in ('conversationId', 'replyEventId', 'selectedSettings', 'effectiveSettings', 'usage'):
                 with self.subTest(field=field), patch.dict(check, {field:None}), self.assertRaises(GateError):
                     evidence.runner_result(None, [task], restart)

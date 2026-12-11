@@ -201,6 +201,7 @@ class LiveEvidence(PacketEvidence):
                 and result.get('evidenceClass') == 'live-provider-operator-assisted'
                 and result.get('acceptanceProfile', {}).get('id') == PROFILE
                 and result.get('workerImageDigest') == self.operator['workerImageDigest']
+                and result.get('brokerImageDigest') == self.operator['brokerImageDigest']
                 and result.get('revisions') == self.operator['revisions']
                 and result.get('workerRestart') == restart, 'live runner evidence does not match the reviewed execution')
         checks = result.get('checks')
@@ -493,6 +494,7 @@ def build_live_window(packet, packet_sha256):
             and operator.get('postgresContainer') == container_name(POSTGRES, project)
             and operator.get('agentId') == CODEX_AGENT
             and operator.get('workerImageDigest') == packet['images'][WORKER]
+            and operator.get('brokerImageDigest') == packet['images'][BROKER]
             and operator.get('fixtureActorIds') == ACTORS
             and Path(operator['evidenceFile']) == Path(packet['runDirectory'])/'live-runner.private.json'
             and UUID.fullmatch(operator.get('roomId', '')), 'live operator scope differs from supervisor')
