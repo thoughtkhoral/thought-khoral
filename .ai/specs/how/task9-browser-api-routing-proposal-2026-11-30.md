@@ -19,8 +19,8 @@ packet for changed-input activation review.
 Governing sources: [Codex requirements](../what/codex-chat-agent.md),
 [Decision 009](../decisions/009-codex-chat-agent.md),
 [Task 9 acceptance matrix](task9-packaged-acceptance-2026-11-20.md#acceptance-matrix),
-[platform implementation design](../../../thought-khoral-platform/.ai/specs/how/implementation.md),
-[platform Codex design](../../../thought-khoral-platform/.ai/specs/how/codex-local-service.md)
+[platform implementation design](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/.ai/specs/how/implementation.md),
+[platform Codex design](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/.ai/specs/how/codex-local-service.md)
 and [specification-first operating rule](spec-authoring-roadmap.md).
 
 ## Reproduced failure and cause

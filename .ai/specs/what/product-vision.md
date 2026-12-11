@@ -12,7 +12,7 @@ The intended progression is from a locally controlled, auditable room toward ric
 
 ## Problem and intended outcome
 
-The project addresses a common collaboration problem: conversation, task output, and decisions can become difficult to separate or trace. The current design gives each a distinct place: ordered room events preserve what happened, agent-task events show requested work and cited results, and human transitions determine active decisions. These are design claims supported by the [governed room specification](../../../thought-khoral-room-gateway/.ai/specs/what/mvp-room.md) and [A2A foundation specification](../../../thought-khoral-agent-gateway/.ai/specs/what/a2a-agent-gateway-foundation.md); user benefit and demand have not yet been measured.
+The project addresses a common collaboration problem: conversation, task output, and decisions can become difficult to separate or trace. The current design gives each a distinct place: ordered room events preserve what happened, agent-task events show requested work and cited results, and human transitions determine active decisions. These are design claims supported by the [governed room specification](https://github.com/thoughtkhoral/thought-khoral-room-gateway/blob/main/.ai/specs/what/mvp-room.md) and [A2A foundation specification](https://github.com/thoughtkhoral/thought-khoral-agent-gateway/blob/main/.ai/specs/what/a2a-agent-gateway-foundation.md); user benefit and demand have not yet been measured.
 
 ## Audience hypotheses
 
@@ -34,7 +34,7 @@ The specifications describe roles and permissions, not validated customer person
 
 ## Current proof and limits
 
-The implemented local MVP includes explicit room entry, authenticated real-time messaging, authorized replay, mentions and targeted delivery, a human `/decisions` workflow, an in-process deterministic Action Items Agent, and a pinned deterministic A2A reference agent with `summarize-context` and `extract-action-items`. The memory engine has an incubating in-memory graph and mediated-ingestion proof. It does not run Cognee, persist derived memory durably, or create live memory-derived decision drafts. The local Compose stack is a development environment, not a production distribution. See [roadmap status](../../../docs/roadmap.md), [memory-engine status](../../../thought-khoral-memory-engine/README.md), and [platform status](../../../thought-khoral-platform/README.md).
+The implemented local MVP includes explicit room entry, authenticated real-time messaging, authorized replay, mentions and targeted delivery, a human `/decisions` workflow, an in-process deterministic Action Items Agent, and a pinned deterministic A2A reference agent with `summarize-context` and `extract-action-items`. The memory engine has an incubating in-memory graph and mediated-ingestion proof. It does not run Cognee, persist derived memory durably, or create live memory-derived decision drafts. The local Compose stack is a development environment, not a production distribution. See [roadmap status](../../../docs/roadmap.md), [memory-engine status](https://github.com/thoughtkhoral/thought-khoral-memory-engine/blob/main/README.md), and [platform status](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/README.md).
 
 ## Evidence needed to validate the vision
 

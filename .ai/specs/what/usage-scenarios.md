@@ -13,7 +13,7 @@ Draft illustrative scenarios for documentation and evaluation. They exercise beh
 3. A human reviews the draft and chooses Confirm, Edit, or Dismiss. A confirmed decision appears in active collective memory; an unconfirmed draft does not.
 4. If a human later deletes the current decision, the row disappears from active context while the immutable deletion event remains in room history.
 
-**Observable result:** The transcript and decision card show the governed transition; only a human-approved decision becomes normative room context. Typing `Decision:` in chat is ordinary text and creates no draft. See [decision 008](../decisions/008-slash-decisions-and-facilitator-boundary.md) and the [UI workflow](../../../thought-khoral-workspace-ui/README.md#decision-workflow).
+**Observable result:** The transcript and decision card show the governed transition; only a human-approved decision becomes normative room context. Typing `Decision:` in chat is ordinary text and creates no draft. See [decision 008](../decisions/008-slash-decisions-and-facilitator-boundary.md) and the [UI workflow](https://github.com/thoughtkhoral/thought-khoral-workspace-ui/blob/main/README.md#decision-workflow).
 
 ## Scenario 2: Address a subset of participants
 
@@ -44,13 +44,13 @@ Draft illustrative scenarios for documentation and evaluation. They exercise beh
 3. The agent gateway invokes the selected A2A skill and submits validated progress and a terminal result. The gateway persists normalized events before the UI shows them.
 4. Bob sees task progress and a result with source citations. If an optional external handoff is returned, the UI presents its instruction and HTTPS link for Bob to choose; it does not open or embed that experience.
 
-**Observable result:** Hidden targeted messages are absent from the packet, and the agent cannot change active decisions or read the room database. This is a deterministic local reference integration, not arbitrary remote-agent admission or model-backed reasoning. See the [agent gateway specification](../../../thought-khoral-agent-gateway/.ai/specs/what/a2a-agent-gateway-foundation.md) and [implementation flow](../../../thought-khoral-agent-gateway/.ai/specs/how/a2a-agent-gateway-foundation.md#invocation-and-context-flow).
+**Observable result:** Hidden targeted messages are absent from the packet, and the agent cannot change active decisions or read the room database. This is a deterministic local reference integration, not arbitrary remote-agent admission or model-backed reasoning. See the [agent gateway specification](https://github.com/thoughtkhoral/thought-khoral-agent-gateway/blob/main/.ai/specs/what/a2a-agent-gateway-foundation.md) and [implementation flow](https://github.com/thoughtkhoral/thought-khoral-agent-gateway/blob/main/.ai/specs/how/a2a-agent-gateway-foundation.md#invocation-and-context-flow).
 
 ## Scenario 5: Inspect the memory proof as a developer
 
 **User goal:** A developer checks that committed room events can be ingested into room-scoped provenance without changing active room context.
 
-The room gateway sends committed events to the memory engine through its private authenticated ingestion boundary. The proof builds an in-memory graph partitioned by room and retains source-event provenance. The developer verifies ingestion and lineage through the memory-engine verification procedure. The UI's active collective-memory view still contains only gateway-active human-approved decisions; this proof does not create a Cognee draft or durable graph. See the [memory-engine status](../../../thought-khoral-memory-engine/README.md) and [POC specification](../../../thought-khoral-memory-engine/.ai/specs/what/poc-room-scoped-memory.md).
+The room gateway sends committed events to the memory engine through its private authenticated ingestion boundary. The proof builds an in-memory graph partitioned by room and retains source-event provenance. The developer verifies ingestion and lineage through the memory-engine verification procedure. The UI's active collective-memory view still contains only gateway-active human-approved decisions; this proof does not create a Cognee draft or durable graph. See the [memory-engine status](https://github.com/thoughtkhoral/thought-khoral-memory-engine/blob/main/README.md) and [POC specification](https://github.com/thoughtkhoral/thought-khoral-memory-engine/blob/main/.ai/specs/what/poc-room-scoped-memory.md).
 
 ## Scenario coverage and research gap
 

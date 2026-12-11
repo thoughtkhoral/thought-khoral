@@ -44,7 +44,13 @@ issue-template, pull-request-template, and community-health defaults.
 6. Public contributors are directed to repository issue forms and the
    issue-first change-management decision.
 7. Documentation links are checked in CI and generated content is clearly
-   identified as derived from approved specifications.
+   identified as derived from approved specifications. Links from this workspace
+   (public docs and root specifications) to another organization repository must
+   use absolute `https://github.com/thoughtkhoral/<repo>/...` URLs. Relative paths
+   into sibling checkouts (`thought-khoral-*` directories listed in this
+   repository's `.gitignore`) are forbidden: those trees are not published with
+   this repository, so GitHub and CI readers without local siblings get broken
+   links. The repository-reference check rejects those relative targets.
 8. The workspace has a maintained current-state guide identifying canonical
    checkouts, prepared branches, published artifacts, exact acceptance inputs
    and the next open gates.
@@ -55,6 +61,8 @@ issue-template, pull-request-template, and community-health defaults.
 10. Change documentation requirements first, then derive workspace and project
     pages. Preserve frozen runtime/profile/artifact inputs and historical anchors;
     use the exact preserved source snapshots after documentation HEADs advance.
+    When deriving public pages from governing Hows, keep absolute published URLs
+    for other repositories; do not rewrite them to local sibling-relative paths.
 11. For each active integration, link the owning specification, verified
     component revisions and next acceptance gate from the workspace index. Each
     affected component must state which behavior ships in its canonical checkout
@@ -64,7 +72,29 @@ issue-template, pull-request-template, and community-health defaults.
 12. The demo guide identifies the agents and runtime profile used for each
     scenario. Date observations of the local stack and record what still needs
     a rehearsal. Keep combined-agent evidence distinct from individual worker
-    acceptance.
+    acceptance. The guide must also:
+    - Link the platform cold-start path (prerequisites, creating the external
+      PostgreSQL volume when absent, `podman-compose` startup, smoke, fixture
+      identities, and teardown that preserves the volume).
+    - Name the Compose profile for each scenario (`compose.yaml`, the room v2
+      multi-agent profile, `compose.pi.yaml`, and the Codex packaged profile).
+    - Require cookie-isolated browser sessions for two humans, selection of
+      mention targets from the `@` roster rather than free-typed unknown tokens,
+      and a freshly minted room UUID when the preserved volume may already
+      contain history for the sample room.
+    - Distinguish a rehearsed running-image pin from a sibling-main rebuild, and
+      record image-specific presenter workarounds only against the pinned image.
+    - State whether the shared agent-gateway dispatcher is up or stopped on the
+      observed base, and require starting `thought-khoral-agent-gateway` before
+      any Reference Agent skill demo that needs that dispatcher. Do not prescribe
+      the egress fail-stop recreate (`podman-compose ... --force-recreate`) when
+      egress and the Reference Agent are already healthy; after cold start and
+      smoke the dispatcher is already up.
+    - Classify each scenario as a live click-path, a narrate-from-evidence
+      walkthrough, or an open rehearsal; link operator guides for live overlays
+      and do not present gated acceptance packets as ordinary demo scripts.
+    - Record overlay ports, collisions with other fixtures, and how to stop a
+      colliding Compose project before an overlay demo.
 13. In both the root workspace README and the organization profile README,
     place `## What can be demonstrated` directly after the introduction and
     before `## Current implementation status`. Keep the profile summary brief
@@ -74,7 +104,10 @@ issue-template, pull-request-template, and community-health defaults.
     in agent-specific conversations within that room. Describe what participants
     do and see, cite the relevant evidence, and identify any profile
     prerequisites or joint rehearsals still needed. Label live, synthetic, and
-    provider-isolated evidence where applicable.
+    provider-isolated evidence where applicable. Each bullet states the profile
+    or port (base `8082`, room v2 `18082`, or a separate Pi/Codex fixture) and
+    whether that path is inactive or still needs a joint rehearsal on the
+    observed base stack.
 14. Every version of `## Current implementation status` in either README
     includes a visible `Generated YYYY-MM-DD` line immediately below its
     heading. Use the date the section text was written or refreshed. Keep the

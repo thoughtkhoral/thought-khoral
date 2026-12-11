@@ -40,28 +40,71 @@ The published Codex compatibility baseline remains `60ec83c`.
 
 ## Demo readiness
 
-The [room v2 profile](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/README.md#room-v2-rehearsal) can reproduce the verified Brief Agent and
-Reference Agent demo. The shared live Pi and Codex scenario still needs its
-own combined profile and verification.
+Derived public pages follow
+[open-source documentation criteria 12–14](../what/open-source-documentation.md#acceptance-criteria).
+The [demo runbook](../../../docs/demo-readiness.md) and
+[usage examples](../../../docs/usage-examples.md) are authored from this
+section; they do not invent runtime profiles or evidence.
 
-The local inventory on December 1, 2026 UTC showed the workspace UI, room
-gateway, Keycloak, PostgreSQL, memory engine, agent egress owner, and Reference
-Agent healthy. The shared agent gateway dispatcher and the opt-in Codex
-services were stopped. The Pi profile was inactive.
+### Observed base inventory — 2026-12-11
 
-- The deterministic Action Items Agent runs in the room gateway and is
-  addressed through `@action-items`. The Reference Agent uses the workspace
-  task controls and needs the base dispatcher. Rehearse the two deterministic
-  paths together with two fixture humans after restoring that dispatcher.
-- The first live model demo pairs Pi with Action Items. Rehearse both agent
-  paths together in the same fixture room with two humans.
-- Platform `main` routes both same-origin agent APIs. A dual-model demo still
-  needs a combined profile and a workspace image built from that configuration.
-  Verify both admissions and alternate explicit human-directed turns in one
-  room. The isolated Codex fixture passed its live conversation checks.
-  The combined Pi/Codex rehearsal remains open.
+The local inventory showed the workspace UI, room gateway, Keycloak,
+PostgreSQL, memory engine, agent egress owner, and Reference Agent healthy.
+The shared agent gateway dispatcher and the opt-in Codex services were
+stopped. The Pi profile was inactive. The rehearsed base UI image was built
+from `29a9400` and the broker from `673294e`. On that UI image, an open
+**Participants** panel intercepted Send in Chromium; close the panel before
+sending. Sibling-main rebuilds are a different image line and do not inherit
+that workaround by assumption.
 
-[Usage and demo guide](../../../docs/usage-examples.md) · [Codex live matrix](task9-acceptance-resumption-2026-11-30.md#task-4-separately-reviewed-live-window-and-acceptance)
+### Cold start before any base demo
+
+Use the platform
+[Start and verify](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/README.md#start-and-verify)
+path from a `thought-khoral-platform` checkout with sibling component
+repositories. That path creates the external PostgreSQL volume when absent
+(honoring `THOUGHT_KHORAL_POSTGRES_VOLUME` when set), then runs
+`podman-compose up --build -d` and `bash scripts/smoke.sh`. Open
+`http://localhost:8082`. Sign in as `alice` / `bob` with the documented
+dev-only passwords. Use two cookie-isolated browser sessions (separate
+browser profiles, or one normal and one private window). Mint a fresh room
+UUID rather than reusing the sample room when the preserved volume may
+already contain history. Select mention targets from the `@` roster; do not
+free-type unknown tokens. Stop with `podman-compose down`, which preserves
+the volume. Profile file: base `compose.yaml`.
+
+### Live click-path: two-human governed room
+
+On the base profile at port `8082`:
+
+1. Alice posts a room-wide update. Bob sees it without reloading.
+2. Alice selects herself from the `@` roster and chooses **Mentioned
+   participants only**. Alice sees the note; Bob sees only the public update.
+3. Bob selects **Everyone in room** and posts a formatted `@action-items`
+   item. Both browsers see the same completed Action Items result. Reload
+   Bob's browser and re-enter the room if prompted. The public update and
+   result reappear; the targeted note stays absent.
+4. Alice enters `/decisions`, creates a draft, and confirms it. Bob opens
+   **Collective memory** and sees the confirmed decision.
+
+December 11 Chromium sessions verified all four steps on the pinned base
+images above. Collective memory shows only human-confirmed decisions. The
+memory-engine proof remains a developer inspection path, not a presenter
+demo.
+
+### Additional scenarios
+
+| Scenario | Profile | Classification | Presenter requirements |
+| --- | --- | --- | --- |
+| Room v2 briefs and delegation | Opt-in multi-agent Compose profile on ports `15432`, `18080`, `18081`, `18082` | Live click-path after fixture handover | Use the [room v2 rehearsal](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/README.md#room-v2-rehearsal) procedure and the December 8 [image identities](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md#source-and-image-identities). Stop any Task 9 or other Compose project that still binds `18080`–`18082` before `node scripts/multi-agent-compose.mjs up`. Layout demos that need the composer with the participant drawer open use UI `9c36a33` (or a later image that includes that fix), not the December 11 base `29a9400` pin alone. |
+| Base Reference Agent skills | Base `compose.yaml` with `thought-khoral-agent-gateway` running | Live click-path after restoring the dispatcher | On the December 11 inventory the Reference Agent container was healthy and the shared dispatcher was stopped. Start `thought-khoral-agent-gateway` before `summarize-context` or `extract-action-items`. Do not run the egress fail-stop recreate (`podman-compose -f compose.yaml up -d --no-build --force-recreate`) when egress and the Reference Agent are already healthy; that command recreates the shared PID/network namespace and bounces Keycloak/UI sessions. After a cold start and `smoke.sh`, the dispatcher is already up. The in-process Action Items Agent does not need that dispatcher. Rehearse both deterministic paths together after restore. |
+| Pi shared-room turns | `compose.pi.yaml` plus reviewed private packet | Narrate-from-evidence, or live only with private inputs | Pi is inactive on the base stack. Operator steps live in the platform [Pi guide](https://github.com/thoughtkhoral/thought-khoral-platform/blob/main/docs/pi-local.md). Live model pins and secrets are outside Git. The combined Pi and Action Items sequence still needs a joint rehearsal. |
+| Codex shared conversations | Codex packaged profile plus reviewed live packet | Narrate-from-evidence for ordinary demos | Codex is inactive on the base stack. Presenters narrate the [December 11 live record](../../../docs/codex-conversation-status.md#task-9-live-model-switch--2026-12-11). Do not treat Task 4 acceptance as a click-path: its fixture humans are Maya and Leo, and hardened images still need a fresh reviewed packet and supervised window. |
+| Pi and Codex together | Combined profile not yet verified | Open rehearsal | Platform `main` routes both same-origin agent APIs. Simultaneous availability and alternating live turns in one room still need a combined profile, a workspace image built from that configuration, and a joint rehearsal. |
+
+The [room v2 profile](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/README.md#room-v2-rehearsal) can reproduce the verified Brief Agent and Reference Agent demo when its ports are free. The shared live Pi and Codex scenario still needs its own combined profile and verification.
+
+[Demo runbook and limits](../../../docs/demo-readiness.md) · [Codex live matrix](task9-acceptance-resumption-2026-11-30.md#task-4-separately-reviewed-live-window-and-acceptance)
 
 The following dated notes record earlier attempts.
 

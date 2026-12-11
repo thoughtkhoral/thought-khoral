@@ -7,10 +7,11 @@ conversation and composer remained accessible at four viewport widths with
 the participant drawer open or closed.
 [Implementation plan](../.ai/specs/how/controlled-multi-agent-mvp-implementation-plan.md) · [Rehearsal record](https://github.com/thoughtkhoral/thought-khoral-platform/blob/595fd84201a0a17b3097884db346a4406386a516/docs/room-v2-rehearsal-2026-12-08.md)
 
-**Codex Task 9.** The provider-isolated v3 browser retry passed four checks
-with two fixture humans and verified base recovery. The live-turn matrix,
+**Codex Task 9.** The December 11 supervised fixture passed two-model live
+continuation and reset. The hardened broker and worker images passed
+provider-free verification after that run. Live rehearsal on those images,
 registry-image release and production acceptance remain open.
-[Browser execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01)
+[Live execution record](codex-conversation-status.md#task-9-live-model-switch--2026-12-11)
 
 **Pi.** The contracts, room gateway, agent gateway, workspace UI and platform
 integrations are on their respective `main` branches. The independent
@@ -67,18 +68,20 @@ this workspace and dated child documents is superseded by the source record.
 
 | Path | Implemented and verified | Next verification |
 | --- | --- | --- |
-| Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | Restore the base dispatcher and rehearse both deterministic paths with two humans. |
-| Codex shared conversations | Released defaults and platform profile are integrated. The provider-isolated v3 retry passed four browser checks and restored the base with zero Codex turns. | Run the live conversation matrix, then review aggregate Task 9 evidence. |
+| Governed room and reference agent | Canonical projects provide authenticated room events and replay, human `/decisions`, deterministic Action Items and pinned A2A reference tasks. | When the shared dispatcher is stopped, start `thought-khoral-agent-gateway` (do not force-recreate the whole stack when egress is healthy), then rehearse both deterministic paths with two humans. |
+| Codex shared conversations | The December 11 supervised live fixture verified continuation after restart, a same-thread model switch and restored defaults on reset. | Rehearse on the hardened images and review aggregate Task 9 evidence. |
 | Pi shared-room turns | Two Keycloak fixture users completed two live turns against a self-hosted model. Both browsers replayed each persisted Pi reply exactly once. | Rehearse Pi and Action Items together in one room with two humans. |
 | Pi and Codex in the same room | The composer supports either agent. Platform `main` routes both APIs, and isolated nginx checks passed for both. | Build the combined profile and run alternating live turns with two fixture humans. |
 | Room-scoped memory | The incubating POC proves private ingestion and in-memory provenance. | Durable memory, Cognee and a memory-derived proposer remain deferred. |
 
 [Architecture and ownership](architecture.md) · [Codex execution record](task9-acceptance-resumption-2026-11-30.md#verified-provider-isolated-browser-retry--2026-12-01) · [Pi source, tests and image pins](../.ai/specs/how/pi-room-integration-plan.md)
 
-The December 1 UTC inventory showed seven healthy local services. It included
-the Reference Agent, while its shared dispatcher was stopped. Codex and Pi
-were inactive. For a first live model demo, rehearse Pi with the in-process
-Action Items Agent. [Demo walkthrough](usage-examples.md#multi-human-demo-paths)
+The December 11 local base inventory showed seven healthy services. The
+Reference Agent was healthy and the shared dispatcher was stopped. Codex and
+Pi were inactive. The [demo walkthrough and limits](demo-readiness.md) are
+derived from the
+[workspace demo readiness](../.ai/specs/how/workspace-state.md#demo-readiness)
+specification.
 
 <a id="what-is-complete"></a>
 
