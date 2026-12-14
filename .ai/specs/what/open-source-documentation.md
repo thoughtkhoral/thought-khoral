@@ -8,8 +8,10 @@ Approved
 
 Provide a durable public documentation structure for the ThoughtKhoral GitHub
 organization and its independently versioned repositories. Documentation must
-help a visitor understand the product, select the correct repository, assess
-project maturity, run the MVP, and contribute through the issue-first workflow.
+help a visitor understand the conference-room product concept, select the
+correct repository, assess project maturity, distinguish ambition from current
+proof, run or narrate the MVP demos, and contribute ideas through the
+issue-first workflow (without requiring code contribution as the primary path).
 
 ## Scope
 
@@ -18,8 +20,10 @@ The documentation system has three levels:
 1. The organization profile explains the project at a glance and links to the
    product home.
 2. The `thought-khoral` repository owns the project overview,
+   [concept and engagement orientation](../../../docs/concept-and-engagement.md),
    [repository map](../../../docs/repository-map.md),
    [compatibility matrix](../../../docs/compatibility-matrix.md),
+   [human and agent capability checklist](../../../docs/human-agent-capabilities.md),
    [roadmap](../../../docs/roadmap.md), [workspace status](../../../docs/workspace-status.md),
    [usage and demo guide](../../../docs/usage-examples.md), and cross-project
    specifications.
@@ -96,9 +100,14 @@ issue-template, pull-request-template, and community-health defaults.
     - Record overlay ports, collisions with other fixtures, and how to stop a
       colliding Compose project before an overlay demo.
 13. In both the root workspace README and the organization profile README,
-    place `## What can be demonstrated` directly after the introduction and
-    before `## Current implementation status`. Keep the profile summary brief
-    and link to the workspace demo walkthroughs.
+    after the introduction place sections in this order: (a) a short concept
+    section that states the many-human and many-agent conference-room ambition
+    and links the
+    [concept and engagement](../../../docs/concept-and-engagement.md)
+    orientation, (b) `## What can be demonstrated`, (c) `## Current
+    implementation status`. Keep the profile summary brief and link to the
+    workspace demo walkthroughs. Do not lead the product home with operator
+    resumption chronology or implementation-plan evidence walls.
     Summarize what people can show with the current implementation, including
     tested interactions among multiple humans and agents in a shared room and
     in agent-specific conversations within that room. Describe what participants
@@ -107,11 +116,69 @@ issue-template, pull-request-template, and community-health defaults.
     provider-isolated evidence where applicable. Each bullet states the profile
     or port (base `8082`, room v2 `18082`, or a separate Pi/Codex fixture) and
     whether that path is inactive or still needs a joint rehearsal on the
-    observed base stack.
+    observed base stack. Label reference integrations as demos of the room
+    pattern, not as the full conference-room ambition.
 14. Every version of `## Current implementation status` in either README
     includes a visible `Generated YYYY-MM-DD` line immediately below its
     heading. Use the date the section text was written or refreshed. Keep the
     original dates when citing tests, acceptance runs, or stack observations.
+15. The product home maintains a human and agent capability checklist at
+    [docs/human-agent-capabilities.md](../../../docs/human-agent-capabilities.md)
+    that orients visitors on who may perform which room tasks and what is
+    available now versus later. The page must:
+    - Open with the product rule that only a human transition activates a
+      decision; agents inform and do not authorize.
+    - Use this availability vocabulary in every capability row: **Now (base)**
+      (default local MVP), **Now (opt-in)** (room v2, Pi, or Codex profile),
+      **Partial / gated** (implemented path with open acceptance), **Planned**
+      (roadmap direction; not a release promise), and **Deferred / out of
+      scope** (for example remote admission, MCP, or agent-activated
+      decisions).
+    - Present separate tables for human tasks and agent tasks. Human rows cover
+      room entry, messaging (room-wide and targeted), the `/decisions`
+      lifecycle, invoking allowed agents, and inspecting citations or replay.
+      Agent rows cover each admitted or deferred agent class (Action Items,
+      Reference, Brief, Pi, Codex, and external/MCP), including invoke path,
+      context scope, write surface, and hard cannots (activate decisions, read
+      the room database, see unauthorized targeted content, or self-admit).
+    - Derive rows only from approved room, agent, decision, and documentation
+      specifications and from the capability roadmap; invent no new product
+      claims. Link evidence and how-to paths rather than duplicating Task 9 or
+      rehearsal walls.
+    - Distinguish this checklist from the compatibility matrix (contract and
+      component boundaries) and the roadmap (system capability gates). Link the
+      checklist from the product-home Start here list, the project overview, and
+      the roadmap.
+16. The product home maintains a concept and engagement orientation at
+    [docs/concept-and-engagement.md](../../../docs/concept-and-engagement.md)
+    aimed at people who may promote the concept and contribute ideas through
+    the issue-first workflow—not at recruiting traditional code contributors as
+    the primary audience. The page must:
+    - State the high-level problem as actively engaging many humans and many
+      agents in one shared room, analogous to a traditional conference room,
+      to define goal(s) and work out how to meet them.
+    - Describe the intended goal model as direction: a goal is advanced by many
+      decisions; some decisions may be shared across goals; some goals may
+      depend on other goals. Label today's human `/decisions` workflow as the
+      current MVP mechanism under that ambition, not as a shipped goal graph.
+    - Describe intended agent participation: domain experts (for example sales,
+      marketing, engineering), general thinkers that contribute harness and
+      model strengths for evaluation and research, and skill execution where
+      admitted agents run portable skills (for example the open
+      [Agent Skills](https://agentskills.io/home) pattern) using allowed room
+      decisions, context, and history as inputs—so the platform need not invent
+      a large set of bespoke agent products. State that reference integrations
+      are provided for demos while broader admission and standards-based skills
+      remain the preferred direction.
+    - Restate trust rules: humans authorize normative context; agents inform and
+      participate; provenance and scoped disclosure apply.
+    - Separate **ambition** from **current proof** in plain language; link the
+      capability checklist and demo guide for what is available now.
+    - Make issue-based idea and refinement the primary contribution call to
+      action, with links to the organization contribution guide and repository
+      map; state that contributors need not write code or edit specifications
+      directly. Point implementation plans and workspace-status chronology to a
+      secondary “verify or resume work” path.
 
 
 ## Current verification status
@@ -126,10 +193,11 @@ The workflow runs on changes, manual dispatch and a weekly schedule. The first p
 [passed on 2026-09-24](https://github.com/thoughtkhoral/.github/actions/runs/36036411140).
 Third-party URLs and historical revision links are outside this check. The
 repository map,
-compatibility matrix, roadmap, organization profile, and component READMEs are
-maintained documents, not outputs from a documentation generator. The
-repository map identifies the catalog as its metadata source; no current
-public page claims to be generated by CI.
+compatibility matrix, human and agent capability checklist, concept and
+engagement orientation, roadmap, organization profile, and component READMEs
+are maintained documents, not outputs from a documentation generator. The
+repository map identifies the catalog as its metadata source; no current public
+page claims to be generated by CI.
 
 Documentation audit checkpoint — 2026-11-19: the original organization checker
 reproduced 55 unknown-Codex link failures on the current documentation set. The

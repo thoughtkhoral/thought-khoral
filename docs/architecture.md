@@ -2,7 +2,9 @@
 
 > **Documentation draft.** This guide summarizes the current local system and
 > opt-in agent designs. The architecture evolution brief tracks possible
-> future boundaries. [Root specifications](../.ai/specs/README.md) · [Component map](repository-map.md) · [Compatibility matrix](compatibility-matrix.md) · [Architecture evolution](../.ai/specs/how/architecture-evolution.md)
+> future boundaries. For the conference-room product ambition, see
+> [concept and engagement](concept-and-engagement.md).
+> [Root specifications](../.ai/specs/README.md) · [Component map](repository-map.md) · [Compatibility matrix](compatibility-matrix.md) · [Architecture evolution](../.ai/specs/how/architecture-evolution.md)
 
 ## Current local system
 
@@ -73,6 +75,9 @@ The table describes design work under consideration, not a deployment plan or sc
 
 | Area | Possible change | What must be specified first |
 | --- | --- | --- |
+| Goals and related decisions | First-class goals advanced by many decisions; shared decisions across goals; goal dependencies. Today's `/decisions` workflow remains the MVP stand-in until approved. | Goal identity, decision linkage, dependency rules, authorization, replay, and migration from current decision rows. |
+| Domain and general-thinker agents | Admit domain experts and general thinkers (harness/model capacity) alongside task/skill runners; keep reference integrations for demos. | Admission, identity, capability disclosure, context packets, and human-authority boundaries. |
+| Standards-based skills | Ask admitted agents to execute portable skills (for example [Agent Skills](https://agentskills.io/home)) with allowed room decisions, context, and history as inputs—rather than inventing many platform-native agents. | Skill contract, room-context binding, citations, isolation, and compatibility with pinned reference skills. |
 | Room memory | Cognee-backed extraction and durable, room-partitioned facts and lineage; a later memory implementation could submit draft candidates through the gateway-owned facilitator port. | Compatibility and license evidence, storage and migration design, provenance and failure behavior, and a facilitator activation plan. Human approval remains required for active decisions. |
 | External agents and tools | Separately admitted remote A2A agents and possible MCP integration through the agent gateway. | Admission and trust, identity, isolation, tool policy, egress, contracts, and recovery. The pinned local reference agent does not establish open admission. |
 | General agent context | Compact or retrieval-based packets beyond the default reference agent's full authorized-history packet. Codex already has its separately approved baseline/delta conversation profile. | Revision, cache, revocation, expiry, citation, and compatibility semantics that preserve authorization and reconstructable provenance. |

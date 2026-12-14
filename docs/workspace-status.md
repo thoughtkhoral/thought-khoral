@@ -1,5 +1,9 @@
 # Current ThoughtKhoral workspace
 
+Operator and maintainer resumption guide: exact checkouts, evidence, and open
+gates. For concept buy-in and idea contribution, use
+[concept and engagement](concept-and-engagement.md) instead of this page.
+
 **Controlled room v2.** The released contract and the gateway, worker, UI
 and platform implementations are on their respective `main` branches. The
 December 8 packaged merge smoke test passed with two users and confirmed the

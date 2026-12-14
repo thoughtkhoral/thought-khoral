@@ -1,6 +1,6 @@
 # ThoughtKhoral usage examples
 
-> **Documentation draft.** These illustrative examples are derived from the draft [usage scenarios](../.ai/specs/what/usage-scenarios.md) and the [approved specifications](../.ai/specs/README.md). Alice, Bob, and the room content are examples. These steps describe the local MVP, not a hosted service.
+> **Documentation draft.** These illustrative examples are derived from the draft [usage scenarios](../.ai/specs/what/usage-scenarios.md) and the [approved specifications](../.ai/specs/README.md). Alice, Bob, and the room content are examples. These steps describe the local MVP and **reference** integrations, not a hosted service and not the full conference-room ambition. For concept buy-in and idea contribution, see [concept and engagement](concept-and-engagement.md).
 
 ## Before you begin
 

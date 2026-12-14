@@ -26,7 +26,7 @@ new documentation or an unexecuted packaged/browser/live gate.
 
 | Source reconciled first | Derived pages |
 | --- | --- |
-| Root workspace-state/coordination/documentation/publication Hows and catalog | README, workspace guide, project/status/architecture, compatibility, roadmap, repository map, preparation/resumption context |
+| Root workspace-state/coordination/documentation/publication Hows and catalog | README, workspace guide, project/status/architecture, compatibility, human/agent capability checklist, concept and engagement orientation, roadmap, repository map, preparation/resumption context |
 | Contracts conversation/release/correction Hows and publication evidence | Canonical/release-branch READMEs and protocol context distinguishing release from candidate |
 | Broker/UI released-consumption Hows and conversation Hows/indexes | Canonical/prepared READMEs and current import/test applicability |
 | Platform profile/acceptance/local-service Hows/index | Canonical/prepared README and operator/verification instructions with checkout-specific command availability |
@@ -95,3 +95,26 @@ documentation index, and organization profile. Those pages distinguish the
 accepted local Compose fixture from published branch tips and identify the next
 combined Pi and Action Items rehearsal. The Pi repository README links its
 documentation requirements and derived index directly.
+
+## Human and agent capability checklist follow-up
+
+Criterion 15 of the [documentation What](../what/open-source-documentation.md#acceptance-criteria)
+requires a derived
+[human and agent capability checklist](../../../docs/human-agent-capabilities.md).
+Update that What first, then derive the checklist and its Start here, project
+overview, and roadmap cross-links. Availability labels must match the What
+vocabulary. Rows remain sourced from approved room, agent, and decision
+specifications and the capability roadmap; this follow-up authorizes no runtime
+change.
+
+## Concept and engagement orientation follow-up
+
+Criteria 13 and 16 of the [documentation What](../what/open-source-documentation.md#acceptance-criteria)
+require a derived
+[concept and engagement](../../../docs/concept-and-engagement.md) orientation
+and a product-home lead that states the conference-room ambition before demos
+and status. Update the draft [product vision](../what/product-vision.md) and
+the documentation What first, then derive the orientation page, project
+overview, and README concept section. Keep ambition distinct from current
+proof; primary CTA remains issue-based idea contribution. This follow-up
+authorizes no runtime change.

@@ -76,7 +76,10 @@ commits and the revisions used in each verification.
 
 ## Where to contribute
 
-Start with an issue in the repository that owns the behavior. The organization
+Primary early contribution is **ideas and refinements via issues**, not
+code-first pull requests. Read
+[concept and engagement](concept-and-engagement.md), then open an issue in the
+repository that owns the topic. The organization
 [contribution guide](https://github.com/thoughtkhoral/.github/blob/main/CONTRIBUTING.md)
 describes issue triage, specification approval, implementation, and supporting
-documentation updates.
+documentation updates. You do not need to edit specifications directly.

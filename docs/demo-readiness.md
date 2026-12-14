@@ -5,6 +5,10 @@ checkpoint and
 [open-source documentation criteria 12–14](../.ai/specs/what/open-source-documentation.md#acceptance-criteria).
 Rehearsal checkpoint for December 11, 2026.
 
+These demos are **reference** proofs of the shared-room pattern. For the
+conference-room ambition and how to contribute ideas without running the stack,
+see [concept and engagement](concept-and-engagement.md).
+
 ## If the stack is down
 
 Follow the platform

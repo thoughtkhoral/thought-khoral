@@ -95,7 +95,11 @@ pass. Codex remains off. The next gate is the concrete
 without model calls. Local corrections remain unmerged and unpublished.
 Earlier dated database-pending statements retain their historical scope.
 
-This directory is the source of truth for the ThoughtKhoral human-to-agent collaborative workspace.
+This directory is the source of truth for the ThoughtKhoral collaborative
+workspace (many humans and many agents in a governed shared room). Public
+concept orientation for readers and idea contributors lives in
+[docs/concept-and-engagement.md](../../docs/concept-and-engagement.md); this
+tree remains authoritative for approved scope and implementation.
 
 Latest local correction — 2026-11-24: the maintainer approved the bounded
 loopback firewall amendment. Kernel RED/GREEN and package checks prove the
