@@ -32,7 +32,10 @@ definitions, or cross-project generated reports.
 
 Every public repository has a README that states its purpose, status,
 prerequisites, verification path, compatibility boundary, and specification
-index. Cross-repository links use stable organization URLs. The product catalog
+index. Every public repository also carries a root `LICENSE` file under
+**Apache License 2.0**, consistent across the organization (see
+[decision 011](../decisions/011-apache-2-0-organization-license.md)).
+Cross-repository links use stable organization URLs. The product catalog
 is the source of truth for repository purpose and lifecycle status; the public
 map is a presentation of that metadata.
 
