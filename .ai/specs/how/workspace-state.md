@@ -357,12 +357,20 @@ documentation ownership. Catalog lifecycle/maturity values are unchanged.
 | Memory engine | `7b4651839d1fbb41b426f80ca34712669da667f1` | Incubating in-memory/provenance proof; no Codex memory integration |
 
 These are runtime-input revisions, not promises that documentation-only HEADs
-equal them. The three implementation branches are
+equal them. At that checkpoint the three implementation branches were
 `codex/task9-broker-release-20261120`, `codex/task9-ui-release-20261120` and
-`codex/task9-packaged-profile-20261120`. They remain local/unmerged. The contracts
-branch `codex/task9-contract-release-20261120` and its exact release tag are
-published; contracts main has not merged that source. Documentation followups
-may advance these checkouts without changing frozen acceptance inputs.
+`codex/task9-packaged-profile-20261120`, then still local/unmerged, and the
+contracts branch `codex/task9-contract-release-20261120` with its release tag
+was published while contracts `main` had not yet merged that source.
+Documentation followups may advance checkouts without changing frozen
+acceptance inputs.
+
+Disposition — 2026-12-16: those four tip commits are ancestors of each
+repository's `main`. Local release worktrees were retired. Reproduce historical
+Task 9 inputs from durable commit SHAs recorded in the
+[workspace status historical pins](../../../docs/workspace-status.md#historical-task-9-release-pins-2026-12-16)
+and dated preparation/integration reports. Remote branch names may remain only
+where rulesets block deletion; they are not required for acceptance.
 
 ## Published release and local preparation
 

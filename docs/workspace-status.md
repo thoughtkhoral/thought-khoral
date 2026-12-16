@@ -140,32 +140,33 @@ the proposed compatibility correction; it supersedes the earlier startup gate.
 | Memory engine `main` | Tip `85812ee`. Owns the incubating in-memory ingestion and provenance proof |
 | Platform `main` | Pi overlay and both UI routes at `f89250a`. Published Codex compatibility baseline `60ec83c` |
 | Pi agent `main` | Tip `d370a23`. Owns the independently built SDK worker, lockfile and standalone tests |
-| `.worktrees/task9-worker-runtime-compat` | Preserved exact worker acceptance source `423d4e8` |
-| `.worktrees/task9-platform-runtime-compat` | Preserved published candidate `60ec83c`; actual timed-readiness runner was `f51ec3e` |
-| `.worktrees/task9-broker-release` | Retained integrated branch; Markdown reconciliation preserves runtime bytes |
-| `.worktrees/task9-ui-release` | Retained integrated branch; Markdown reconciliation preserves runtime bytes |
-| `.worktrees/task9-packaged-profile` | Retained integrated profile/runner branch at `ebc654e` |
-| `.worktrees/task9-contract-release` | Retained integrated release/evidence branch; tag `f1c8621` is unchanged |
 
 All projects remain independently versioned. Use the component `main`
 checkouts for current Pi work and the exact revisions and images in the Pi
-plan for historical fixture reproduction. The retained Task 9 worktrees and
-snapshots support the Codex acceptance procedures below.
+plan for historical fixture reproduction. Reproduce Task 9 historical inputs
+from the durable commit SHAs below and the dated preparation/integration
+reports—not from local release worktrees (retired 2026-12-16).
 
-## Retained Task 9 release branches
+## Historical Task 9 release pins (2026-12-16)
 
-| Repository | Branch | Pinned commit | Worktree |
-| --- | --- | --- | --- |
-| Contracts | `codex/task9-contract-release-20261120` | `7e1555feab8ecb55bf57fa021dc1dc68a7b3f111` | `.worktrees/task9-contract-release` |
-| Room gateway | `codex/task9-broker-release-20261120` | `ad4d02561669ab2237f25be277e467937403cd03` | `.worktrees/task9-broker-release` |
-| Workspace UI | `codex/task9-ui-release-20261120` | `3dc3ec73adf7bdd329fbf60edd317b980c7ed410` | `.worktrees/task9-ui-release` |
-| Platform | `codex/task9-packaged-profile-20261120` | `ebc654e9ab96b72a614a344cee258d428b334dfd` | `.worktrees/task9-packaged-profile` |
+The November 2026 packaged-profile integration used these branch names. Each tip
+is an ancestor of that repository's current `main`. Local release worktrees were
+removed. Remaining acceptance procedures should use the pinned commits (and
+`main` where those commits are reachable), not a live worktree checkout.
 
-Each owning repository maintainer retains its branch and worktree for Task 9
-release and acceptance evidence. Retire the branch after the maintainer confirms
-that the remaining acceptance or release procedures can use durable pinned
-revisions, and that the checkout has no live mounts or other dependencies.
+| Repository | Former branch name | Pinned commit |
+| --- | --- | --- |
+| Contracts | `codex/task9-contract-release-20261120` | `7e1555feab8ecb55bf57fa021dc1dc68a7b3f111` |
+| Room gateway | `codex/task9-broker-release-20261120` | `ad4d02561669ab2237f25be277e467937403cd03` |
+| Workspace UI | `codex/task9-ui-release-20261120` | `3dc3ec73adf7bdd329fbf60edd317b980c7ed410` |
+| Platform | `codex/task9-packaged-profile-20261120` | `ebc654e9ab96b72a614a344cee258d428b334dfd` |
+
+Remote branch refs with those names may still exist where repository rulesets
+block deletion; they are optional named pointers to the same commits. Prefer
+SHA pins in new procedures.
 [Git workflow and repository maintenance](../.ai/specs/how/git-workflow.md#retain-evidence-and-dependencies)
+[Preparation report](task9-packaged-profile-preparation-2026-11-20.md) ·
+[Integration procedure](../.ai/specs/how/task9-integration-2026-11-23.md)
 
 ## Preserve exact preflight sources
 
