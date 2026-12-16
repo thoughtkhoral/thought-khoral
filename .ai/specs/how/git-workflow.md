@@ -65,21 +65,59 @@ Preserve needed work and evidence before removing the checkout.
 
 ## Retain evidence and dependencies
 
+### Durable evidence versus local convenience checkouts
+
+**Durable evidence** of completed work is recorded in Git and published
+artifacts—not in long-lived local trees under `.worktrees/`. Prefer, in order:
+
+1. Exact commit SHAs (and ancestry on `main` or another durable ref)
+2. Approved release tags or verified archives / Git bundles
+3. Dated How/docs evidence records and `docs/evidence/*.json` (or component
+   equivalents) that name those SHAs, image digests, and results
+
+Do **not** keep git worktrees, detached clone forests, or build-output-heavy
+snapshots under `.worktrees/` merely to prove that work was done. Those paths
+are optional **convenience layouts** for an active procedure that needs a frozen
+local root (for example `sources.sh` exporting `TASK9_*_REPO`). When the
+procedure ends—or when rematerializing from SHAs is enough—remove the local
+tree and update the workspace status so readers are not told a retired path is
+still current.
+
+### When a local checkout may be retained
+
 Record the repository, owner, exact commit, branch and checkout path where
-applicable, dependency, and retirement condition for each retained branch or
-worktree. Use the workspace status for shared inputs and the owning project
-spec or issue for local exceptions. Use workspace-relative paths in public
-records. A retained checkout with an active mount
-or acceptance dependency stays available until the owner has cleared that
-dependency. Preflight and regression sources that are pinned to a particular
-revision can use detached checkouts.
+applicable, dependency, and **retirement condition** for each retained branch,
+git worktree, or non-git convenience snapshot. Use the workspace status for
+shared inputs and the owning project spec or issue for local exceptions. Use
+workspace-relative paths in public records.
+
+Retain a local checkout only while at least one of these is true:
+
+- An active mount, bind, or live acceptance/regression packet still depends on
+  that path
+- A maintainer-approved procedure still requires rematerializing from that
+  layout before the next scheduled run
+- A retention exception is recorded with an owner and explicit end condition
+
+Preflight and regression sources pinned to a particular revision may use
+detached checkouts **for that active need**. After retirement, rematerialize by
+checking out the recorded SHAs rather than preserving multi-gigabyte copies.
+
+### Historical links and branch names
 
 Point links to current guidance at `main`. For historical evidence, record the
 exact commit and keep it reachable from a durable ref, an approved release
 tag, or a verified archive. Verify a Git bundle and its prerequisites before
 relying on it for recovery. A worktree path can be recreated for an old commit
-when the acceptance procedure still needs that path.
-[Workspace retention records](../../../docs/workspace-status.md#retained-task-9-release-branches) · [Git bundle](https://git-scm.com/docs/git-bundle)
+when an active acceptance procedure still needs that path; recreation is not a
+reason to leave the path forever.
+
+Former topic or release **branch names** may appear in dated records. After
+their tips are on `main` (or another durable ref), prefer SHA pins in new
+procedures. Remote branch refs kept only as named pointers are optional and may
+remain where repository rulesets block deletion; they are not substitutes for
+SHA-based evidence.
+[Workspace historical Task 9 pins](../../../docs/workspace-status.md#historical-task-9-release-pins-2026-12-16) · [Git bundle](https://git-scm.com/docs/git-bundle)
 
 ## Repository settings and periodic review
 
@@ -93,5 +131,10 @@ when the acceptance procedure still needs that path.
   disposition and reason, outstanding work or dependencies, and current
   retention records. Branch age can prompt a review. Confirm ancestry,
   merge evidence and dependencies before any deletion.
+- In the same audit, list ignored `.worktrees/` entries (git worktrees and
+  non-git snapshots). For each entry, classify **active procedure input** versus
+  **convenience / historical ballast**. Propose retirement when durable SHA or
+  evidence records already cover the work and no active packet depends on the
+  path.
 
 [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) · [Automatic branch deletion](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches)

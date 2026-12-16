@@ -22,6 +22,7 @@
     "oldTreesRegularFileCount": 0,
     "emptyDirectoryRemnantsPreserved": true,
     "durableLocalRoot": ".worktrees/task9-regression-inputs-20261130",
+    "localRootDisposition": "retired-2026-12-16-rematerialize-from-recorded-commits",
     "historicalCompatibilitySymlinks": true,
     "sources": [
       {

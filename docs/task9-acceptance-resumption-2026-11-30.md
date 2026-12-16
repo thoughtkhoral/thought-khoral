@@ -39,12 +39,12 @@ required historical commits were available in canonical local object stores.
 Clean detached shared clones and the deterministic candidate artifact were
 reconstructed without network access. Empty remnants were preserved privately.
 
-The restored inputs now live under the ignored workspace directory
+The restored inputs lived under the ignored workspace directory
 `.worktrees/task9-regression-inputs-20261130/`, with the historical two
 `/private/tmp/codex-conversation-*` locations as compatibility symlinks. A second
-run of the defaults suite passed after that move. Temporary compatibility links
-can be recreated without losing the durable local copies. These checkouts still
-depend on their canonical local object stores and are not release artifacts.
+run of the defaults suite passed after that move. That convenience tree was
+retired on 2026-12-16; rematerialize from recorded commits and archive/lock
+anchors when needed. These checkouts were never release artifacts.
 
 The rebuilt candidate archive and lock match the original anchors:
 

@@ -166,7 +166,10 @@ Codex acceptance scope; the browser observations here cover the base stack only.
 ## Task 1: Restore and verify historical regression inputs
 
 **Files:** Existing platform fixture metadata/runners are read-only. Local
-restored sources live in `.worktrees/task9-regression-inputs-20261130/`.
+restored sources lived in `.worktrees/task9-regression-inputs-20261130/` during
+the November 30 preparation. Disposition — 2026-12-16: that convenience tree was
+removed; rematerialize from the historical commits and archive/lock anchors in
+this How and the dated evidence JSON when a frozen layout is required again.
 
 - [x] Verify all historical commits exist in canonical local object stores.
 - [x] Verify the two old temporary trees contain no regular files or symlinks;

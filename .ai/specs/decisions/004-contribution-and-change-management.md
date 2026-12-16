@@ -36,10 +36,12 @@ vulnerabilities use the private reporting process in `SECURITY.md`, not public
 issues.
 
 Use the [Git workflow](../how/git-workflow.md) to manage change branches,
-verification, merge closeout, and worktree retention across the workspace and
-its component repositories. The maintainer owns remote branch disposition.
-The checkout owner is responsible for preserving or removing their local
-worktree.
+verification, merge closeout, and checkout retention across the workspace and
+its component repositories. Durable evidence is commit SHAs, tags/archives, and
+dated specification or `docs/evidence` records—not long-lived `.worktrees/`
+copies kept only to show that work occurred. The maintainer owns remote branch
+disposition. The checkout owner is responsible for preserving or removing their
+local worktree or convenience snapshot per the Git workflow retirement rules.
 
 ## Consequences
 
