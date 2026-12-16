@@ -131,7 +131,7 @@ the proposed compatibility correction; it supersedes the earlier startup gate.
 
 | Location | Runtime content |
 | --- | --- |
-| Workspace root and organization | Workspace guidance and the organization profile. Workspace `main` tip `e72104f`; organization `main` tip `29eaf11` (2026-12-16) |
+| Workspace root and organization | Workspace guidance and the organization profile. Workspace `main` tip `b8c6bd5`; organization `main` tip `29eaf11` (2026-12-16) |
 | Contracts `main` | Tip `17ac3fe`. Released tooling integrated at `7e1555f` and v1.1 source frozen at `f1c8621` |
 | Room gateway `main` | Tip `6a5aa85`. Released Codex consumer acceptance source `673294e` |
 | Workspace UI `main` | Tip `9802754`. Released Codex consumer acceptance source `29a9400` |
