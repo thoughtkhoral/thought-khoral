@@ -268,6 +268,7 @@ linked feature worktree, scan its source root explicitly, for example:
 - [Decision: slash decisions and facilitator boundary](decisions/008-slash-decisions-and-facilitator-boundary.md)
 - [Decision: independent Codex chat agent](decisions/009-codex-chat-agent.md) — approved milestone-one design; provider-free adapter and durable worker implemented locally.
 - [Decision 010 on controlled multi-agent collaboration in the MVP](decisions/010-controlled-multi-agent-mvp.md)
+- [Decision: Apache License 2.0 for the organization](decisions/011-apache-2-0-organization-license.md)
 - [What: Codex chat conversations](what/codex-chat-agent.md)
 - [How: headless Codex agent](how/codex-chat-agent.md)
 - [Implementation plan: history-aware Codex room participation](how/codex-room-conversations-implementation-plan.md)

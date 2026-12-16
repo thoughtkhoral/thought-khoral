@@ -41,7 +41,10 @@ issue-template, pull-request-template, and community-health defaults.
 3. Status values use the controlled vocabulary defined by the project catalog.
 4. All eight component repositories provide a public
    README with prerequisites, verification commands, compatibility boundaries,
-   and links to local specifications.
+   and links to local specifications. The project home, each of the eight
+   component repositories, and the organization `.github` repository include a
+   root `LICENSE` file under Apache License 2.0 per
+   [decision 011](../decisions/011-apache-2-0-organization-license.md).
 5. Incubating repositories identify which local proof is implemented and which
    capabilities remain deferred; any future specification-only repository
    states that no runtime implementation is authorized.
