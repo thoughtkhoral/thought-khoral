@@ -159,8 +159,10 @@ The maintainer authorized proceeding with prerequisites. The
 [execution report](../../../docs/task9-prerequisites-2026-11-30.md) record:
 
 - Six exact historical inputs and six separate exact packaged inputs are restored
-  under `.worktrees/task9-regression-inputs-20261130/` and
-  `.worktrees/task9-acceptance-inputs-20261130/`. All pins are unchanged.
+  under `.worktrees/task9-regression-inputs-20261130/`. The former
+  `.worktrees/task9-acceptance-inputs-20261130/` convenience clones were
+  retired on 2026-12-16; reproduce those packaged sources from the exact
+  commits in the acceptance resumption How when needed. All pins are unchanged.
 - All 54 offline guards, three actual composed cleanup scenarios and five Compose
   tests pass. Actual packaged source and read-only schema preflight pass.
 - The exact bridge credential was recovered; saved provider authentication was

@@ -58,7 +58,8 @@
     "exactCleanCheckouts": 6,
     "actualPackagedSourcePreflight": "passed",
     "activationApproved": false,
-    "providerCallsApproved": false
+    "providerCallsApproved": false,
+    "localRootDisposition": "retired-2026-12-16-rematerialize-from-packaged-source-commits"
   },
   "verification": {
     "offlineGuards": {

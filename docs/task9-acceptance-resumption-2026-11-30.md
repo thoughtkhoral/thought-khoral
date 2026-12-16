@@ -53,10 +53,13 @@ The rebuilt candidate archive and lock match the original anchors:
 | Historical candidate archive | `fab59a486f6498b843467202debcb0768403bd57ba7dda41be2a01e5f23fdda8` |
 | Historical candidate lock | `7914d32eae2487879a68405b5095a6b9aa91355f87529c43f4055844821902a9` |
 
-Six separate current acceptance checkouts were restored under
+Six separate acceptance checkouts were restored under
 `.worktrees/task9-acceptance-inputs-20261130/`, with `sources.sh` and
 `source-paths.json`. Actual packaged source preflight passed against the unchanged
-compatibility profile and platform `60ec83c`. This is source verification only.
+compatibility profile and platform `60ec83c`. This was source verification only.
+That local tree was retired on 2026-12-16; use the exact packaged-source commits
+in the [acceptance resumption How](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
+to rematerialize if needed.
 
 ## Checks and remaining prerequisites
 

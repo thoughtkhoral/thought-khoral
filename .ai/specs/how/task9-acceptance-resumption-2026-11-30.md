@@ -139,10 +139,13 @@ The original `packaged-v1.1` profile remains unchanged, SHA-256
 | Memory | `7b4651839d1fbb41b426f80ca34712669da667f1` |
 
 The November 30 preparation used six clean detached clones under the ignored workspace directory
-`.worktrees/task9-acceptance-inputs-20261130/`. Its `sources.sh` exports all six
-`TASK9_*_REPO` paths; `source-paths.json` records the mapping. Actual packaged
-source preflight passes with these paths and the clean platform source above.
-These are local convenience copies, not published release artifacts.
+`.worktrees/task9-acceptance-inputs-20261130/`. Its `sources.sh` exported all six
+`TASK9_*_REPO` paths; `source-paths.json` recorded the mapping. Actual packaged
+source preflight passed with those paths and the clean platform source above.
+Those were local convenience copies, not published release artifacts. Disposition
+— 2026-12-16: that directory was removed to reclaim disk; rematerialize by
+checking out the six exact packaged-source commits in the table above when a
+frozen local layout is required again.
 
 The [eleven-image override](../../../docs/evidence/task9-corrected-stack-images-2026-11-25.json)
 records the earlier stack. The historical broker pin `673294e` lacks

@@ -201,10 +201,14 @@ replace historical proof source IDs with the current documentation/main HEAD.
 The [2026-11-30 prerequisite execution](task9-prerequisites-2026-11-30.md)
 resolves the initial blocking observations. All 54 offline guards, three composed
 cleanup scenarios and five Compose tests pass, together with current source,
-schema, exact-image and actual recipient checks. Current exact source copies
-live under `.worktrees/task9-acceptance-inputs-20261130/`; its `sources.sh` supplies
-six frozen component paths. Historical inputs remain separate under
-`.worktrees/task9-regression-inputs-20261130/` with compatibility symlinks.
+schema, exact-image and actual recipient checks. The local
+`.worktrees/task9-acceptance-inputs-20261130/` tree was retired on 2026-12-16
+(large convenience clones, not required for historical reference). Reproduce
+those six packaged sources from the exact commits in the
+[acceptance resumption How](../.ai/specs/how/task9-acceptance-resumption-2026-11-30.md)
+when a frozen local layout is needed again. Historical regression inputs remain
+under `.worktrees/task9-regression-inputs-20261130/` with compatibility
+symlinks.
 
 Private inputs are recovered/reprepared in durable owner-only storage outside
 Git. The bridge/provider values are retained; a distinct invocation replacement
