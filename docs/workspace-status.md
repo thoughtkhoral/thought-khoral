@@ -131,15 +131,15 @@ the proposed compatibility correction; it supersedes the earlier startup gate.
 
 | Location | Runtime content |
 | --- | --- |
-| Workspace root and organization | Workspace guidance and the organization profile. Organization `main` at `2b9283c` |
-| Contracts `main` | Pi profile at `d721154`. Released tooling integrated at `7e1555f` and v1.1 source frozen at `f1c8621` |
-| Room gateway `main` | Pi broker at `7800d60`. Released Codex consumer acceptance source `673294e` |
-| Workspace UI `main` | Pi composer at `bab6797`. Released Codex consumer acceptance source `29a9400` |
-| Agent gateway `main` | Pi mediator at `6af85f0`, alongside deterministic Reference Agent and Codex mediation |
-| Codex agent `main` | Tip `758b241`. Published runtime compatibility source `423d4e8` |
+| Workspace root and organization | Workspace guidance and the organization profile. Workspace `main` tip `e72104f`; organization `main` tip `29eaf11` (2026-12-16) |
+| Contracts `main` | Tip `17ac3fe`. Released tooling integrated at `7e1555f` and v1.1 source frozen at `f1c8621` |
+| Room gateway `main` | Tip `6a5aa85`. Released Codex consumer acceptance source `673294e` |
+| Workspace UI `main` | Tip `9802754`. Released Codex consumer acceptance source `29a9400` |
+| Agent gateway `main` | Tip `bc9c6cf`, alongside deterministic Reference Agent and Codex mediation |
+| Codex agent `main` | Tip `ea57b9e`. Published runtime compatibility source `423d4e8` |
 | Memory engine `main` | Tip `85812ee`. Owns the incubating in-memory ingestion and provenance proof |
-| Platform `main` | Pi overlay and both UI routes at `f89250a`. Published Codex compatibility baseline `60ec83c` |
-| Pi agent `main` | Tip `d370a23`. Owns the independently built SDK worker, lockfile and standalone tests |
+| Platform `main` | Tip `9559288`. Published Codex compatibility baseline `60ec83c` |
+| Pi agent `main` | Tip `fb521d8`. Owns the independently built SDK worker, lockfile and standalone tests |
 
 All projects remain independently versioned. Use the component `main`
 checkouts for current Pi work and the exact revisions and images in the Pi
@@ -161,10 +161,10 @@ removed. Remaining acceptance procedures should use the pinned commits (and
 | Workspace UI | `codex/task9-ui-release-20261120` | `3dc3ec73adf7bdd329fbf60edd317b980c7ed410` |
 | Platform | `codex/task9-packaged-profile-20261120` | `ebc654e9ab96b72a614a344cee258d428b334dfd` |
 
-Remote branch refs with those names may still exist where repository rulesets
-block deletion; they are optional named pointers to the same commits. Prefer
-SHA pins in new procedures.
-[Git workflow and repository maintenance](../.ai/specs/how/git-workflow.md#retain-evidence-and-dependencies)
+On 2026-12-16 the dedicated “Preserve retained Task 9 release branch” rulesets
+were removed and the four remote branch refs were deleted. Prefer SHA pins in
+new procedures; do not recreate those branches for evidence.
+[Git workflow and repository maintenance](../.ai/specs/how/git-workflow.md#durable-evidence-versus-local-convenience-checkouts)
 [Preparation report](task9-packaged-profile-preparation-2026-11-20.md) ·
 [Integration procedure](../.ai/specs/how/task9-integration-2026-11-23.md)
 

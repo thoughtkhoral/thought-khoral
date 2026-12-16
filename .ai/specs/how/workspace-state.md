@@ -373,8 +373,9 @@ Disposition — 2026-12-16: those four tip commits are ancestors of each
 repository's `main`. Local release worktrees were retired. Reproduce historical
 Task 9 inputs from durable commit SHAs recorded in the
 [workspace status historical pins](../../../docs/workspace-status.md#historical-task-9-release-pins-2026-12-16)
-and dated preparation/integration reports. Remote branch names may remain only
-where rulesets block deletion; they are not required for acceptance.
+and dated preparation/integration reports. The preserve-release-branch rulesets
+were removed and the remote branch refs deleted the same day; they are not
+required for acceptance.
 
 ## Published release and local preparation
 
